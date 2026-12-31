@@ -3,3 +3,7 @@ defaultTargets = ["Lakatos"]
 
 [[lean_lib]]
 name = "Lakatos"
+
+[[lean_lib]]
+name = "LakatosTest"
+globs = ["LakatosTest.+"]
