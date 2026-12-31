@@ -1,5 +1,6 @@
 import Lean
-import Lakatos.Interactive
+import Lakatos.Examples.FivePairs
+import Lakatos.Examples.Interactive
 
 /- The fixed acceptance list, run by check.sh. A missing theorem or an axiom
    outside Lean's standard three is an error. -/
@@ -7,37 +8,38 @@ open Lean Elab Command
 
 run_cmd
   for name in [
-      ``Lakatos.FivePairs.counts,
-      ``Lakatos.FivePairs.fixedValid,
-      ``Lakatos.FivePairs.supported,
-      ``Lakatos.FivePairs.insufficient,
-      ``Lakatos.FivePairs.identicalOutput,
-      ``Lakatos.FivePairs.selectedFails,
-      ``Lakatos.FivePairs.incompleteFails,
-      ``Lakatos.FivePairs.changedReportFails,
-      ``Lakatos.Interactive.guardedValid,
-      ``Lakatos.Interactive.leakFails,
-      ``Lakatos.Interactive.resetFails,
-      ``Lakatos.Interactive.simultaneousImpliesSafe,
-      ``Lakatos.Interactive.singlePathOnly,
-      ``Lakatos.Interactive.fork,
-      ``Lakatos.Interactive.forkRisk,
-      ``Lakatos.Interactive.sixSimultaneous,
-      ``Lakatos.Interactive.bothValid,
-      ``Lakatos.Interactive.exactBranchCounts,
-      ``Lakatos.Interactive.tight,
-      ``Lakatos.Interactive.firstBit,
-      ``Lakatos.Interactive.replayPlay,
-      ``Lakatos.Interactive.certifyPlay,
-      ``Lakatos.Interactive.check_iff,
-      ``Lakatos.Interactive.exampleReceipt] do
+      ``Lakatos.Examples.FivePairs.counts,
+      ``Lakatos.Examples.FivePairs.fixedValid,
+      ``Lakatos.Examples.FivePairs.supported,
+      ``Lakatos.Examples.FivePairs.insufficient,
+      ``Lakatos.Examples.FivePairs.identicalOutput,
+      ``Lakatos.Examples.FivePairs.selectedFails,
+      ``Lakatos.Examples.FivePairs.incompleteFails,
+      ``Lakatos.Examples.FivePairs.changedReportFails,
+      ``Lakatos.Examples.Interactive.guardedValid,
+      ``Lakatos.Examples.Interactive.leakFails,
+      ``Lakatos.Examples.Interactive.resetFails,
+      ``Lakatos.Examples.Interactive.simultaneousImpliesSafe,
+      ``Lakatos.Examples.Interactive.singlePathOnly,
+      ``Lakatos.Examples.Interactive.fork,
+      ``Lakatos.Examples.Interactive.forkRisk,
+      ``Lakatos.Examples.Interactive.sixSimultaneous,
+      ``Lakatos.Examples.Interactive.bothValid,
+      ``Lakatos.Examples.Interactive.exactBranchCounts,
+      ``Lakatos.Examples.Interactive.tight,
+      ``Lakatos.Examples.Interactive.firstBit,
+      ``Lakatos.Examples.Interactive.replayPlay,
+      ``Lakatos.Examples.Interactive.certifyPlay,
+      ``Lakatos.Examples.Interactive.check_iff,
+      ``Lakatos.Examples.Interactive.exampleReceipt] do
     let axioms ← liftCoreM (collectAxioms name)
     for used in axioms do
       unless used ∈ [``propext, ``Quot.sound, ``Classical.choice] do
         throwError "{name} depends on the unexpected axiom {used}"
     logInfo m!"{name}: {axioms.toList}"
 
-open Lakatos.Interactive in
+open Lakatos.Examples.Interactive in
 example : replay bothSix sample = some [.miss, .bit true, .supported] := by decide
 
-#eval Lakatos.Interactive.replay Lakatos.Interactive.bothSix Lakatos.Interactive.sample
+open Lakatos.Examples.Interactive in
+#eval replay bothSix sample
