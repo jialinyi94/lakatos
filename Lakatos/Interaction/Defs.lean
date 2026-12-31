@@ -18,7 +18,8 @@ inductive Analyst (Query Reply : Type) where
 
 variable {Data Query Reply : Type}
 
-/-- The queries and replies that follow a given past. -/
+/-- The queries and replies that follow a given past. The past is trusted: it
+must come from this protocol and must not contain a final reply. -/
 def playFrom (m : Protocol Data Query Reply) (d : Data) (past : List (Query × Reply)) :
     Analyst Query Reply → List (Query × Reply)
   | .stop => []
@@ -37,8 +38,9 @@ structure Record (Data Query : Type) where
   data : Data
   queries : List Query
 
-/-- Replies to the queries that follow a given past, or `none` if a query
-follows a final reply. -/
+/-- Replies to the queries that follow a given past, or `none` if one of these
+queries follows a final reply. The past is trusted, as in `playFrom`, and is not
+checked. To check a complete record, use `replay`. -/
 def answersFrom (m : Protocol Data Query Reply) (d : Data) (past : List (Query × Reply)) :
     List Query → Option (List Reply)
   | [] => some []

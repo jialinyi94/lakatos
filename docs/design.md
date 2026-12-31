@@ -61,7 +61,7 @@ A filtration describes the information available to a participant over time. For
 
 Here Y denotes the sequence of messages and the increasing family of σ-algebras G represents other visible information. The protocol must account for observable refusals or timing signals that influence later choices. A particular log records one realization.
 
-Two legal continuations of a shared history can jointly exceed an error limit. A `split` operation belongs in a method library. Its proof must account for the shared past, permitted communication, scheduling and choice of what to report. A simultaneous bound over all eligible branches is one way to justify a split. Assigning branch identifiers or dividing a budget alone provides no such proof.
+Two legal continuations of a shared history can jointly exceed an error limit. A `split` operation belongs in a separate `collaborative` library. Its proof must account for the shared past, permitted communication, scheduling and choice of what to report. A simultaneous bound over all eligible branches is one way to justify a split. Assigning branch identifiers or dividing a budget alone provides no such proof.
 
 ## 3. Overall architecture
 
@@ -101,15 +101,17 @@ The library is a kernel. It contains no probability model and no statistical met
 
 Definitions and proofs are in separate files within a topic. A reviewer must read the definitions to know what a certificate says. Lean checks the proofs. `import Lakatos` provides the whole library and none of the tests.
 
+`check` needs a proof that the protocol meets the guarantee and a report type with decidable equality. It then only compares the replayed result with the report.
+
 ### Interaction
 
 A protocol works with any types of data, query and reply. It has three parts.
 
-- `valid` says which data are well formed.
+- `valid` says which data are well formed. It does not establish the guarantee.
 - `answer` gives the reply to a query from the data and the earlier queries and replies, oldest first. A protocol can therefore enforce a budget or refuse a repeated query.
 - `final` says which replies end the interaction. A refusal is a visible reply, and a protocol may make it final.
 
-`replay` computes every reply again from the data and the recorded queries. It never reads earlier replies from the report under review. It gives `none` for invalid data or for a query after a final reply.
+`replay` computes every reply again from the data and the recorded queries. It never reads earlier replies from the report under review. It gives `none` for invalid data or for a query after a final reply. The helpers `playFrom` and `answersFrom` start from a past that they trust, so they must not be used to check a history supplied by someone else.
 
 `replay_play` proves that replay reproduces any interaction with valid data. `certified_play` turns a proof that a protocol meets a guarantee into a certificate for every such interaction. The guarantee can be any proposition about the replay function.
 
