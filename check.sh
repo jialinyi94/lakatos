@@ -11,7 +11,7 @@ export LEAN_PATH="$build"
 
 # An unfinished proof (`sorry`) is only a warning by default.
 for module in Certificate Methods/Histories Methods/Interaction \
-    Examples/FivePairs Examples/Interactive; do
+    Methods/PairedComparison Examples/FivePairs Examples/Interactive Examples/PairedComparison; do
   "$lean" -DwarningAsError=true -o "$build/Lakatos/$module.olean" "Lakatos/$module.lean"
 done
 echo "--- Acceptance audit"
