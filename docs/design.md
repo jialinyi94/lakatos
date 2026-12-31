@@ -92,23 +92,34 @@ The reviewed [FormalSLT license](https://github.com/Robby955/FormalSLT/blob/1f0d
 
 **Release goal.** An independent reviewer can run one command to check a finite adaptive experiment, a valid certificate and counterexamples.
 
-Port the two Lean files from the prototype in order. The names below refer to their existing declarations, now inside the `Lakatos` namespace. The repository is a Lake package without external dependencies, and `import Lakatos` provides the modules ported so far. Run the acceptance commands from the repository root with `lake` on the executable search path.
+The core must not depend on any example, and examples must not depend on each other. Code that several examples need goes in its own module.
+
+| Module | Contents | Imports |
+|---|---|---|
+| `Lakatos.Certificate` | `Lakatos.Certified` | None |
+| `Lakatos.Examples.Histories` | `histories`, the enumeration both examples use | None |
+| `Lakatos.Examples.FivePairs` | A single report | The two modules above |
+| `Lakatos.Examples.Interactive` | An adaptive interaction | The same two modules |
+
+Each example has a namespace matching its module name. `histories` sits directly in `Lakatos.Examples`. The repository is a Lake package without external dependencies. `import Lakatos` provides only the core, and `lake build` builds only the core. Each example is imported by its own name.
+
+Port the two Lean files from the prototype into this layout. The names below refer to their existing declarations. Run the acceptance commands from the repository root with `lake` on the executable search path.
 
 ### Step 1. Check a single report
 
-Port `Certificate.lean` to `Lakatos/Certificate.lean`. Rename `Research.Certified` to `Lakatos.Certified` and keep it separate from the `Lakatos.FivePairs` example within the file. Add `#print axioms fixedValid` to the example's audit output.
+Split the prototype's `Certificate.lean` into the core, `histories` and the `FivePairs` example. Rename `Research.Certified` to `Lakatos.Certified`. Add `#print axioms fixedValid` to the example's audit output.
 
-Run `lake build Lakatos.Certificate`. Lean must accept `FivePairs.fixedValid`, `supported` and `insufficient`. The pair `identicalOutput` and `selectedFails` must show why matching output alone is insufficient. `incompleteFails` and `changedReportFails` must rule out incomplete input and a substituted verdict.
+Run `lake build Lakatos.Examples.FivePairs`. Lean must accept `FivePairs.fixedValid`, `supported` and `insufficient`. The pair `identicalOutput` and `selectedFails` must show why matching output alone is insufficient. `incompleteFails` and `changedReportFails` must rule out incomplete input and a substituted verdict.
 
 ### Step 2. Check an adaptive interaction
 
-Port `Interactive.lean` to `Lakatos/Interactive.lean`. It imports `Lakatos.Certificate`. Add it to the root `Lakatos.lean`. Use the existing finite decision trees, feedback functions and counterexamples.
+Port `Interactive.lean` to `Lakatos/Examples/Interactive.lean`. Use the existing finite decision trees, feedback functions and counterexamples.
 
 ~~~sh
-lake build Lakatos.Interactive
+lake build Lakatos.Examples.Interactive
 ~~~
 
-The following theorems in `Lakatos.Interactive` must check.
+The following theorems in `Lakatos.Examples.Interactive` must check.
 
 | Behavior | Evidence |
 |---|---|
@@ -119,7 +130,7 @@ The following theorems in `Lakatos.Interactive` must check.
 
 ### Step 3. Make the checks reproducible
 
-Adapt `check.sh` to compile just those two files in a temporary build directory. Use `lean` from the environment, with an optional `LEAN_BIN` override. Remove machine-specific fallbacks. Generate the proof audit output on each run. `Audit.lean` lists the acceptance theorems by full name. Fail on an unfinished proof, a missing theorem, a changed sample replay or an axiom outside Lean's standard `propext`, `Quot.sound` and `Classical.choice`.
+Adapt `check.sh` to compile these four modules in a temporary build directory. Use `lean` from the environment, with an optional `LEAN_BIN` override. Remove machine-specific fallbacks. Generate the proof audit output on each run. `Audit.lean` lists the acceptance theorems by full name. Fail on an unfinished proof, a missing theorem, a changed sample replay or an axiom outside Lean's standard `propext`, `Quot.sound` and `Classical.choice`.
 
 Run `bash check.sh` in a clean checkout. It must exit successfully, show the sample reply sequence `miss, bit true, supported` and leave the checkout clean. Review `#print axioms` for the acceptance theorems. No proof placeholders, `sorryAx` or new project axioms may establish these results.
 

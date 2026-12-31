@@ -1,11 +1,11 @@
 import Lakatos.Certificate
+import Lakatos.Examples.Histories
 
 /- A fixed protected sample of independent fair bits under the null.
    The investigator sees only replies. The service closes on first support.
    A query uses zero-based indices. Comparing two unavailable results yields
    the same answer on every history of the prescribed length. -/
-namespace Lakatos.Interactive
-open FivePairs
+namespace Lakatos.Examples.Interactive
 
 inductive Query where
   | hint (i j : Nat)
@@ -274,4 +274,4 @@ example : replay bothSix sample ≠ some [.miss, .bit false, .supported] := by d
 #print axioms forkRisk
 #print axioms exampleReceipt
 #eval replay bothSix sample
-end Lakatos.Interactive
+end Lakatos.Examples.Interactive

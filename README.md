@@ -28,12 +28,13 @@ The first run downloads the Lean version named in `lean-toolchain`. The script c
 
 | File | Contents |
 |---|---|
-| [`Lakatos/Certificate.lean`](Lakatos/Certificate.lean) | The certificate type `Lakatos.Certified`, and the five-trial example above with its counterexamples. |
-| [`Lakatos/Interactive.lean`](Lakatos/Interactive.lean) | An analyst who chooses each question after seeing earlier replies. Proves which protocols keep the 5% limit for every such analyst, and which do not. |
+| [`Lakatos/Certificate.lean`](Lakatos/Certificate.lean) | The core: the certificate type `Lakatos.Certified`. |
+| [`Lakatos/Examples/FivePairs.lean`](Lakatos/Examples/FivePairs.lean) | The five-trial example above, with its counterexamples. |
+| [`Lakatos/Examples/Interactive.lean`](Lakatos/Examples/Interactive.lean) | An analyst who chooses each question after seeing earlier replies. Proves which protocols keep the 5% limit for every such analyst, and which do not. |
 | [`Audit.lean`](Audit.lean) | The acceptance list: the theorems that must be present and the axioms they may use. |
 | [`docs/design.md`](docs/design.md) | Design, definitions and the first release plan. |
 
-The repository is also a Lake package with no external dependencies. A project that requires it can use `import Lakatos`.
+The repository is also a Lake package with no external dependencies. In a project that requires it, `import Lakatos` provides the core. Import an example by its own name, such as `import Lakatos.Examples.FivePairs`.
 
 ## What a certificate does not show
 

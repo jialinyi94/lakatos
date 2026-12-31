@@ -6,11 +6,11 @@ cd "$(dirname "$0")"
 lean=${LEAN_BIN:-lean}
 build=$(mktemp -d)
 trap 'rm -rf -- "$build"' EXIT
-mkdir "$build/Lakatos"
+mkdir -p "$build/Lakatos/Examples"
 export LEAN_PATH="$build"
 
 # An unfinished proof (`sorry`) is only a warning by default.
-for module in Certificate Interactive; do
+for module in Certificate Examples/Histories Examples/FivePairs Examples/Interactive; do
   "$lean" -DwarningAsError=true -o "$build/Lakatos/$module.olean" "Lakatos/$module.lean"
 done
 echo "--- Acceptance audit"
