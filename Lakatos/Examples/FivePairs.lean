@@ -1,11 +1,12 @@
 import Lakatos.Certificate
-import Lakatos.Examples.Histories
+import Lakatos.Methods.Histories
 
 /- A small *library example*. Under the specified null the five independent
    paired outcomes have no ties and all 32 ordered histories are equiprobable.
    true means A wins the pair. One preselected direction versus choosing the
    winner after observing all five outcomes. No population effect is estimated. -/
 namespace Lakatos.Examples.FivePairs
+open Methods
 
 inductive Verdict where
   | favorA | favorB | inconclusive
