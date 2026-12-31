@@ -119,7 +119,7 @@ The following theorems in `Lakatos.Interactive` must check.
 
 ### Step 3. Make the checks reproducible
 
-Adapt `check.sh` to compile just those two files in a temporary build directory. Use `lean` from the environment, with an optional `LEAN_BIN` override. Remove machine-specific fallbacks. Generate the proof audit output on each run. Fail on an unfinished proof or an axiom outside Lean's standard `propext`, `Quot.sound` and `Classical.choice`.
+Adapt `check.sh` to compile just those two files in a temporary build directory. Use `lean` from the environment, with an optional `LEAN_BIN` override. Remove machine-specific fallbacks. Generate the proof audit output on each run. `Audit.lean` lists the acceptance theorems by full name. Fail on an unfinished proof, a missing theorem, a changed sample replay or an axiom outside Lean's standard `propext`, `Quot.sound` and `Classical.choice`.
 
 Run `bash check.sh` in a clean checkout. It must exit successfully, show the sample reply sequence `miss, bit true, supported` and leave the checkout clean. Review `#print axioms` for the acceptance theorems. No proof placeholders, `sorryAx` or new project axioms may establish these results.
 

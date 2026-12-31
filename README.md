@@ -7,7 +7,12 @@ A certificate for a reported result contains two proofs:
 - **Validity.** The whole research procedure meets the promised guarantee, such as a false alarm rate of at most 5%. This covers feedback, retries, early stopping and the choice of what to report.
 - **Replay.** Running that same procedure on the supplied record gives exactly the reported result.
 
-Both are needed. Suppose instrument A beats B in five out of five trials. A researcher who committed in advance to testing only A has a false alarm rate of 1/32. One who would have reported whichever instrument swept all five has a rate of 2/32, which breaks a 5% limit. Their reports look identical, but only the first can be certified.
+Both are needed. Suppose two researchers each compare instruments A and B in five independent trials with no ties, and A wins all five. Under the null hypothesis, each instrument is equally likely to win each trial.
+
+- The first researcher committed in advance to reporting support only if A won all five. The chance of a false alarm is 1/32, within a 5% limit.
+- The second would have reported whichever instrument won all five. The chance is 2/32, which breaks the limit.
+
+Their reports look identical, but only the first can be certified.
 
 ## Run the checks
 
@@ -17,7 +22,7 @@ Install [elan](https://github.com/leanprover/elan), the Lean version manager. Th
 bash check.sh
 ~~~
 
-The first run downloads the Lean version named in `lean-toolchain`. The script checks every proof, prints the axioms each main theorem uses and replays a sample interaction. It ends with `All checks passed.` It fails if a proof is unfinished or if a listed theorem uses an axiom other than Lean's three standard ones.
+The first run downloads the Lean version named in `lean-toolchain`. The script checks every proof, prints the axioms used by each theorem on the acceptance list and replays a sample interaction. It ends with `All checks passed.` It fails if a proof is unfinished, or if a listed theorem is missing or uses an axiom other than Lean's three standard ones.
 
 ## What is here
 
@@ -25,6 +30,7 @@ The first run downloads the Lean version named in `lean-toolchain`. The script c
 |---|---|
 | [`Lakatos/Certificate.lean`](Lakatos/Certificate.lean) | The certificate type `Lakatos.Certified`, and the five-trial example above with its counterexamples. |
 | [`Lakatos/Interactive.lean`](Lakatos/Interactive.lean) | An analyst who chooses each question after seeing earlier replies. Proves which protocols keep the 5% limit for every such analyst, and which do not. |
+| [`Audit.lean`](Audit.lean) | The acceptance list: the theorems that must be present and the axioms they may use. |
 | [`docs/design.md`](docs/design.md) | Design, definitions and the first release plan. |
 
 The repository is also a Lake package with no external dependencies. A project that requires it can use `import Lakatos`.
