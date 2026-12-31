@@ -135,3 +135,55 @@ Adapt `check.sh` to compile these four modules in a temporary build directory. U
 Run `bash check.sh` in a clean checkout. It must exit successfully, show the sample reply sequence `miss, bit true, supported` and leave the checkout clean. Review `#print axioms` for the acceptance theorems. No proof placeholders, `sorryAx` or new project axioms may establish these results.
 
 **Scope limit.** Leave `Continuation.lean` and generated logs out of the port. The finite branching examples serve as tests. This release adds no general filtration or `split` API, runtime, session storage, access control, data connectors, method selector, certificate file format or Python SDK. Searching for the weakest market assumptions is out of scope. Create directories only when they contain implementation files.
+
+## 5. Second release plan
+
+**Release goal.** An independent reviewer can check a paired comparison of two methods against a proposition the reviewer wrote. The core `Lakatos.Certified` does not change.
+
+### The method
+
+Two methods run on the same `n` tasks. The smaller absolute error wins a task. The reviewer fixes `n` and a win threshold `k` in advance, with `n < 2 * k`. The analyst may ask any number of times whether two tasks had the same winner, then tests one direction once. That direction is supported if it won at least `k` tasks.
+
+Under the null hypothesis there are no ties and the `2 ^ n` win-loss records are equally likely. For every analyst,
+
+\[
+\Pr(\mathrm{falseSupport})\le\frac{T(n,k)}{2^n},
+\qquad
+T(n,k)=\sum_{j=k}^{n}\binom{n}{j}.
+\]
+
+Swapping every winner leaves all hints unchanged, so the analyst tests the same direction on a record and on its swap. A majority threshold can support that direction on at most one of the two. The proof counts `T` by Pascal's recurrence and does not enumerate the records.
+
+For `n = 8` and `k = 7` the bound is 9/256, within 5%. If everything else is fixed but the direction with more wins is chosen after seeing the outcomes, the probability is 18/256. Neither number covers a search over models or tasks. With `n = k = 5` the method is the `guarded` protocol of the first release.
+
+### Modules
+
+Methods hold reusable protocols and theorems. Examples may import methods, and methods must not import examples. `import Lakatos` still provides only the core.
+
+| Module | Contents |
+|---|---|
+| `Lakatos.Methods.Histories` | `histories`, moved from the examples, and counting lemmas |
+| `Lakatos.Methods.Interaction` | Queries, replies, protocols, analysts and replay, moved from the `Interactive` example. The acceptance rule becomes a field of the protocol. |
+| `Lakatos.Methods.PairedComparison` | The method above and its bound for all `n` and `k` |
+
+### The reviewer's file
+
+The reviewer keeps a Lean file that states the expected `Certified G M H R` in full, including the protocol parameters and the record, and imports trusted definitions. It fixes the allowed axioms in the way `Audit.lean` does. A submitted proof must have exactly that type.
+
+The record holds `n` pairs of absolute errors as natural numbers in one unit. Replay computes each winner. A tie or a wrong number of pairs makes the whole record invalid. Dropping or replacing pairs is not allowed.
+
+### External assumptions
+
+- The source, pairing and unit of the errors, and the independence of the tasks.
+- The methods, tasks, `n`, `k` and reporting rule were fixed before anyone choosing them saw related results.
+- The analyst chose the direction using only permitted replies. An analyst who saw the raw errors knows every winner, so the bound cannot be cited directly.
+
+Replay cannot establish what an analyst had already seen.
+
+### Steps
+
+1. Move the shared definitions into `Lakatos.Methods`. The first release's theorems and `bash check.sh` must still pass.
+2. Prove the bound for all `n` and `k`, and add it to `Audit.lean`.
+3. Add a small made-up record, labeled as such, with its certificate and the reviewer's file. `bash check.sh` must accept the certificate. It must reject a goal that is always true, a different protocol, a changed reply, a tie and a wrong number of pairs.
+
+**Scope limit.** This release includes no real measurements, because a made-up record is enough to test the checker. It adds no certificate file format, service, data connector, or claim about mean error or confidence intervals.
