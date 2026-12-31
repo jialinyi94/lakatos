@@ -1,6 +1,7 @@
 import Lean
 import Lakatos.Examples.FivePairs
 import Lakatos.Examples.Interactive
+import Lakatos.Examples.PairedComparison
 
 /- The fixed acceptance list, run by check.sh. A missing theorem or an axiom
    outside Lean's standard three is an error. -/
@@ -19,6 +20,12 @@ run_cmd
       ``Lakatos.Examples.Interactive.guardedValid,
       ``Lakatos.Examples.Interactive.leakFails,
       ``Lakatos.Examples.Interactive.resetFails,
+      ``Lakatos.Methods.paired_errors,
+      ``Lakatos.Methods.paired_tight,
+      ``Lakatos.Methods.paired_safe,
+      ``Lakatos.Methods.paired_either,
+      ``Lakatos.Examples.PairedComparison.eightTasks,
+      ``Lakatos.Examples.PairedComparison.hundredTasks,
       ``Lakatos.Methods.simultaneousImpliesSafe,
       ``Lakatos.Examples.Interactive.singlePathOnly,
       ``Lakatos.Examples.Interactive.fork,
