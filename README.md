@@ -29,6 +29,7 @@ The first run downloads the Lean version named in `lean-toolchain`. The script c
 | File | Contents |
 |---|---|
 | [`Lakatos/Certificate.lean`](Lakatos/Certificate.lean) | The core: the certificate type `Lakatos.Certified`. |
+| [`Lakatos/Methods/`](Lakatos/Methods) | Definitions and theorems shared by the examples, including protocols, analysts and replay. |
 | [`Lakatos/Examples/FivePairs.lean`](Lakatos/Examples/FivePairs.lean) | The five-trial example above, with its counterexamples. |
 | [`Lakatos/Examples/Interactive.lean`](Lakatos/Examples/Interactive.lean) | An analyst who chooses each question after seeing earlier replies. Proves which protocols keep the 5% limit for every such analyst, and which do not. |
 | [`Audit.lean`](Audit.lean) | The acceptance list: the theorems that must be present and the axioms they may use. |

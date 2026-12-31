@@ -19,7 +19,7 @@ run_cmd
       ``Lakatos.Examples.Interactive.guardedValid,
       ``Lakatos.Examples.Interactive.leakFails,
       ``Lakatos.Examples.Interactive.resetFails,
-      ``Lakatos.Examples.Interactive.simultaneousImpliesSafe,
+      ``Lakatos.Methods.simultaneousImpliesSafe,
       ``Lakatos.Examples.Interactive.singlePathOnly,
       ``Lakatos.Examples.Interactive.fork,
       ``Lakatos.Examples.Interactive.forkRisk,
@@ -28,9 +28,9 @@ run_cmd
       ``Lakatos.Examples.Interactive.exactBranchCounts,
       ``Lakatos.Examples.Interactive.tight,
       ``Lakatos.Examples.Interactive.firstBit,
-      ``Lakatos.Examples.Interactive.replayPlay,
-      ``Lakatos.Examples.Interactive.certifyPlay,
-      ``Lakatos.Examples.Interactive.check_iff,
+      ``Lakatos.Methods.replayPlay,
+      ``Lakatos.Methods.certifyPlay,
+      ``Lakatos.Methods.check_iff,
       ``Lakatos.Examples.Interactive.exampleReceipt] do
     let axioms ← liftCoreM (collectAxioms name)
     for used in axioms do
@@ -38,8 +38,8 @@ run_cmd
         throwError "{name} depends on the unexpected axiom {used}"
     logInfo m!"{name}: {axioms.toList}"
 
-open Lakatos.Examples.Interactive in
+open Lakatos.Methods Lakatos.Examples.Interactive in
 example : replay bothSix sample = some [.miss, .bit true, .supported] := by decide
 
-open Lakatos.Examples.Interactive in
+open Lakatos.Methods Lakatos.Examples.Interactive in
 #eval replay bothSix sample

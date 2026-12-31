@@ -1,89 +1,25 @@
-import Lakatos.Certificate
-import Lakatos.Examples.Histories
+import Lakatos.Methods.Interaction
 
 /- A fixed protected sample of independent fair bits under the null.
-   The investigator sees only replies. The service closes on first support.
-   A query uses zero-based indices. Comparing two unavailable results yields
-   the same answer on every history of the prescribed length. -/
+   Support requires one side to win every trial. -/
 namespace Lakatos.Examples.Interactive
+open Methods
 
-inductive Query where
-  | hint (i j : Nat)
-  | verify (side : Bool)
-  deriving Repr
-
-inductive Reply where
-  | bit (value : Bool)
-  | miss
-  | supported
-  | closed
-  deriving Repr, DecidableEq
-
-structure Protocol where
-  size : Nat
-  feedback : List Bool → Nat → Nat → Bool
-  retry : Bool
-
-def agreement (data : List Bool) (i j : Nat) := data[i]? == data[j]?
 def first (data : List Bool) (_ _ : Nat) := data.headD false
 
-def guarded : Protocol := ⟨5, agreement, false⟩
-def leaked : Protocol := ⟨5, first, false⟩
-def resetFive : Protocol := ⟨5, agreement, true⟩
-def bothSix : Protocol := ⟨6, agreement, true⟩
+def sweep (size : Nat) (data : List Bool) (side : Bool) : Bool :=
+  data = List.replicate size side
 
--- This one transition is shared by the public game and offline replay.
-def step (m : Protocol) (data : List Bool) : Query → Reply
-  | .hint i j => .bit (m.feedback data i j)
-  | .verify side =>
-    if data = List.replicate m.size side then .supported
-    else if m.retry then .miss else .closed
-
--- Arbitrary finite decision trees, including early stops. The continuation
--- after a miss can ask more questions or submit another verification.
-inductive Analyst where
-  | stop
-  | ask (q : Query) (next : Reply → Analyst)
-
-def play (m : Protocol) (data : List Bool) : Analyst → List (Query × Reply)
-  | .stop => []
-  | .ask q next =>
-    let r := step m data q
-    (q, r) :: match r with
-      | .supported | .closed => []
-      | _ => play m data (next r)
-
-def ever (m : Protocol) (data : List Bool) (a : Analyst) : Bool :=
-  (play m data a).any (fun event => event.2 == .supported)
-
-theorem everAsk (m : Protocol) (d : List Bool) (q : Query) (k : Reply → Analyst) :
-    ever m d (.ask q k) = match step m d q with
-      | .supported => true
-      | .closed => false
-      | r => ever m d (k r) := by
-  cases h : step m d q <;> simp only [ever, play, h] <;> rfl
-
-def errors (m : Protocol) (a : Analyst) :=
-  (histories m.size).countP fun data => ever m data a
-
-def safe (m : Protocol) : Prop :=
-  ∀ a, 20 * errors m a ≤ (histories m.size).length
+def guarded : Protocol := ⟨5, agreement, sweep 5, false⟩
+def leaked : Protocol := ⟨5, first, sweep 5, false⟩
+def resetFive : Protocol := ⟨5, agreement, sweep 5, true⟩
+def bothSix : Protocol := ⟨6, agreement, sweep 6, true⟩
 
 -- Any accepted path lies in the same two-element set, even with retries.
-theorem extreme (m : Protocol) (d : List Bool) (a : Analyst) :
-    ever m d a = true →
-      d = List.replicate m.size true ∨ d = List.replicate m.size false := by
-  induction a with
-  | stop => simp [ever, play]
-  | ask q next ih =>
-    cases q with
-    | hint i j => rw [everAsk]; exact ih (.bit (m.feedback d i j))
-    | verify side =>
-      by_cases h : d = List.replicate m.size side
-      · cases side <;> simp [h]
-      · by_cases r : m.retry = true
-        · simpa [everAsk, step, h, r] using ih .miss
-        · simp [everAsk, step, h, r]
+theorem extreme (m : Protocol) (rule : m.accept = sweep m.size) (d : List Bool) (a : Analyst)
+    (h : ever m d a = true) :
+    d = List.replicate m.size true ∨ d = List.replicate m.size false := by
+  simpa [rule, sweep] using ever_accept h
 
 def allA := List.replicate 5 true
 def allB := List.replicate 5 false
@@ -103,7 +39,7 @@ theorem cannotSeparate (a : Analyst) :
     | hint i j =>
       simp only [everAsk, step, guarded, sameHints]
       exact ih (.bit (agreement allB i j))
-    | verify side => cases side <;> simp [everAsk, step, guarded, allA, allB]
+    | verify side => cases side <;> simp [everAsk, step, guarded, sweep, allA, allB]
 
 theorem guardedBound (a : Analyst) : errors guarded a ≤ 1 := by
   have count (x : List Bool) (absent : ∀ d, ever guarded d a = true → d = x)
@@ -113,43 +49,25 @@ theorem guardedBound (a : Analyst) : errors guarded a ≤ 1 := by
   rcases cannotSeparate a with ha | hb
   · apply count allB _ (by decide)
     intro d e
-    exact (extreme guarded d a e).resolve_left (by intro eq; subst d; simp_all [allA, guarded])
+    exact (extreme guarded rfl d a e).resolve_left (by intro eq; subst d; simp_all [allA, guarded])
   · apply count allA _ (by decide)
     intro d e
-    exact (extreme guarded d a e).resolve_right (by intro eq; subst d; simp_all [allB, guarded])
+    exact (extreme guarded rfl d a e).resolve_right (by intro eq; subst d; simp_all [allB, guarded])
 
 theorem guardedValid : safe guarded :=
   fun a => Nat.le_trans (Nat.mul_le_mul_left 20 (guardedBound a)) (by decide)
 
--- Stronger than a bound on each single analyst. On the *same* data the
--- winning branch may now be chosen after inspecting all branches. Even
--- allowing the selector to see the raw data is safe if this bound holds.
-def branchErrors (m : Protocol) (pick : List Bool → Analyst) :=
-  (histories m.size).countP fun d => ever m d (pick d)
-
-def simultaneous (m : Protocol) : Prop :=
-  ∀ pick, 20 * branchErrors m pick ≤ (histories m.size).length
-
-theorem simultaneousImpliesSafe {m : Protocol} (h : simultaneous m) : safe m :=
-  fun a => h (fun _ => a)
-
-theorem eitherBound (m : Protocol) (pick : List Bool → Analyst) :
-    branchErrors m pick ≤ (histories m.size).countP
-      (fun d => d == List.replicate m.size true || d == List.replicate m.size false) := by
-  apply List.countP_mono_left
-  intro d _ e
-  rcases extreme m d (pick d) e with h | h <;> simp [h]
-
 -- A common error event covers the entire family, regardless of how the
 -- questions are interleaved or which branch is reported. Same fixed sample.
-theorem sixSimultaneous (m : Protocol) (size : m.size = 6) : simultaneous m := by
+theorem sixSimultaneous (m : Protocol) (size : m.size = 6) (rule : m.accept = sweep 6) :
+    simultaneous m := by
   intro pick
-  apply Nat.le_trans (Nat.mul_le_mul_left 20 (eitherBound m pick))
-  rw [size]
+  apply Nat.le_trans (Nat.mul_le_mul_left 20 (branchErrors_le m pick))
+  rw [size, rule]
   decide
 
 theorem bothValid : safe bothSix :=
-  simultaneousImpliesSafe (sixSimultaneous bothSix rfl)
+  simultaneousImpliesSafe (sixSimultaneous bothSix rfl rfl)
 
 def tryA := Analyst.ask (.verify true) fun _ => .stop
 def followHint := Analyst.ask (.hint 0 1) fun
@@ -189,51 +107,6 @@ theorem resetFails : ¬ safe resetFive :=
   fun h => (by decide : ¬ (20 * errors resetFive tryBoth ≤ (histories resetFive.size).length))
     (h tryBoth)
 
--- A trace records only the actual requests, never the investigator's code.
-structure Record where
-  data : List Bool
-  queries : List Query
-
-def answerLog (m : Protocol) (d : List Bool) : List Query → Option (List Reply)
-  | [] => some []
-  | q :: qs =>
-    let r := step m d q
-    match r with
-    | .supported | .closed => if qs.isEmpty then some [r] else none
-    | _ => (answerLog m d qs).map (r :: ·)
-
-def replay (m : Protocol) (r : Record) : Option (List Reply) :=
-  if r.data.length = m.size then answerLog m r.data r.queries else none
-
-theorem replayPlay (m : Protocol) (d : List Bool) (a : Analyst) (len : d.length = m.size) :
-    replay m ⟨d, (play m d a).map Prod.fst⟩ = some ((play m d a).map Prod.snd) := by
-  simp only [replay, len, if_true]
-  induction a with
-  | stop => rfl
-  | ask q next ih =>
-    cases h : step m d q <;> simp [play, answerLog, h, ih]
-
-def goal (m : Protocol) (f : Record → Option (List Reply)) : Prop :=
-  f = replay m ∧ safe m
-
--- One mechanism proof covers every allowed analyst. Replay requires only
--- their actual queries, with no counterfactual branches or AI source code.
-theorem certifyPlay {m : Protocol} (valid : safe m)
-    (d : List Bool) (a : Analyst) (len : d.length = m.size) :
-    Certified (goal m) (replay m) ⟨d, (play m d a).map Prod.fst⟩
-      ((play m d a).map Prod.snd) :=
-  ⟨⟨rfl, valid⟩, replayPlay m d a len⟩
-
--- A private, stateless check for this example. The reviewer supplies the
--- approved protocol and its proof. The host supplies the complete prefix.
-def check {m : Protocol} (_valid : safe m) (record : Record) (replies : List Reply) : Bool :=
-  decide (replay m record = some replies)
-
-theorem check_iff {m : Protocol} (valid : safe m) (record : Record) (replies : List Reply) :
-    check valid record replies = true ↔ Certified (goal m) (replay m) record replies := by
-  rw [check, decide_eq_true_iff]
-  exact ⟨fun h => ⟨⟨rfl, valid⟩, h⟩, fun cert => cert.replay⟩
-
 -- A host that publishes both successors of one prefix violates the protocol.
 -- No individual branch contains evidence of its sibling.
 theorem fork :
@@ -260,16 +133,12 @@ example : replay bothSix sample ≠ some [.miss, .bit false, .supported] := by d
 #print axioms guardedValid
 #print axioms singlePathOnly
 #print axioms sixSimultaneous
-#print axioms simultaneousImpliesSafe
 #print axioms exactBranchCounts
 #print axioms bothValid
 #print axioms tight
 #print axioms firstBit
 #print axioms leakFails
 #print axioms resetFails
-#print axioms replayPlay
-#print axioms certifyPlay
-#print axioms check_iff
 #print axioms fork
 #print axioms forkRisk
 #print axioms exampleReceipt
