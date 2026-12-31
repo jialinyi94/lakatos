@@ -79,13 +79,12 @@ A stateless checker cannot detect an omitted sibling history. When a guarantee r
 
 ### Dependencies and licensing
 
-Lakatos uses [Apache-2.0](../LICENSE). The first example needs only Lean 4 and its bundled libraries. [Mathlib](https://github.com/leanprover-community/mathlib4) and [FormalSLT](https://github.com/Robby955/FormalSLT) are candidates for reusable mathematical results. An external host such as [EvidenceTree](https://github.com/carbonforgeAI/EvidenceTree) may supply records.
+Lakatos uses [Apache-2.0](../LICENSE). The first example needs only Lean 4 and its bundled libraries. `lean-toolchain` pins Lean 4.32.2, the release used by the reviewed FormalSLT revision. [Mathlib](https://github.com/leanprover-community/mathlib4) and [FormalSLT](https://github.com/Robby955/FormalSLT) are candidates for reusable mathematical results. An external host such as [EvidenceTree](https://github.com/carbonforgeAI/EvidenceTree) may supply records.
 
 The reviewed [FormalSLT license](https://github.com/Robby955/FormalSLT/blob/1f0d416bdd6ea207f545003816b4a4da8e118720/LICENSE) is MIT. Lakatos can depend on it under Apache-2.0. The [Apache Software Foundation's license guidance](https://www.apache.org/legal/resolved.html) lists MIT/X11 in Category A. Retain the upstream copyright and permission notice when distributing copies or substantial portions of FormalSLT. Check the license of the revision actually adopted.
 
 ### Open questions
 
-- Which Lean release should the project pin? The prototype checks with 4.31.0 and 4.32.2.
 - How should a reviewer identify approved definitions, axioms and protocol versions in a portable certificate?
 - Which real measurement protocol should follow the finite example, and what external evidence will its reviewer require?
 
@@ -93,25 +92,23 @@ The reviewed [FormalSLT license](https://github.com/Robby955/FormalSLT/blob/1f0d
 
 **Release goal.** An independent reviewer can run one command to check a finite adaptive experiment, a valid certificate and counterexamples.
 
-Port the two Lean files from the prototype in order. The names below refer to their existing declarations. Run the acceptance commands from the repository root with `lean` on the executable search path.
+Port the two Lean files from the prototype in order. The names below refer to their existing declarations, now inside the `Lakatos` namespace. The repository is a Lake package without external dependencies, and `import Lakatos` provides the modules ported so far. Run the acceptance commands from the repository root with `lake` on the executable search path.
 
 ### Step 1. Check a single report
 
-Port `Certificate.lean` directly. Keep `Research.Certified` separate from the `FivePairs` example within the file. Add `#print axioms FivePairs.fixedValid` to the audit output.
+Port `Certificate.lean` to `Lakatos/Certificate.lean`. Rename `Research.Certified` to `Lakatos.Certified` and keep it separate from the `Lakatos.FivePairs` example within the file. Add `#print axioms fixedValid` to the example's audit output.
 
-Run `lean Certificate.lean`. Lean must accept `FivePairs.fixedValid`, `supported` and `insufficient`. The pair `identicalOutput` and `selectedFails` must show why matching output alone is insufficient. `incompleteFails` and `changedReportFails` must rule out incomplete input and a substituted verdict.
+Run `lake build Lakatos.Certificate`. Lean must accept `FivePairs.fixedValid`, `supported` and `insufficient`. The pair `identicalOutput` and `selectedFails` must show why matching output alone is insufficient. `incompleteFails` and `changedReportFails` must rule out incomplete input and a substituted verdict.
 
 ### Step 2. Check an adaptive interaction
 
-Port `Interactive.lean` directly. It imports `Certificate`. Use the existing finite decision trees, feedback functions and counterexamples.
+Port `Interactive.lean` to `Lakatos/Interactive.lean`. It imports `Lakatos.Certificate`. Add it to the root `Lakatos.lean`. Use the existing finite decision trees, feedback functions and counterexamples.
 
 ~~~sh
-build=$(mktemp -d)
-lean -o "$build/Certificate.olean" Certificate.lean &&
-  LEAN_PATH="$build" lean Interactive.lean
+lake build Lakatos.Interactive
 ~~~
 
-The following theorems in `Interactive` must check.
+The following theorems in `Lakatos.Interactive` must check.
 
 | Behavior | Evidence |
 |---|---|
