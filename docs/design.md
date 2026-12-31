@@ -182,7 +182,7 @@ Replay cannot establish what an analyst had already seen.
 
 ### Steps
 
-1. Move the shared definitions into `Lakatos.Methods`. The first release's theorems and `bash check.sh` must still pass.
+1. Move the shared definitions into `Lakatos.Methods`. Preserve the first release's guarantees for its original protocols, all of which require a sweep. State that assumption explicitly in results such as `sixSimultaneous`, which fail for a lower threshold. All first-release checks must still pass.
 2. Prove the bound for all `n` and `k`, and add it to `Audit.lean`.
 3. Add a small made-up record, labeled as such, with its certificate and the reviewer's file. `bash check.sh` must accept the certificate. It must reject a goal that is always true, a different protocol, a changed reply, a tie and a wrong number of pairs.
 
