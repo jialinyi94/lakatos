@@ -1,16 +1,16 @@
-import Lakatos.Methods.PairedComparison
+import LakatosTest.SignTest
 
 /- A fixed protected sample of independent fair bits under the null. -/
-namespace Lakatos.Examples.Interactive
-open Methods
+namespace LakatosTest.Interactive
+open Lakatos
 
 def first (data : List Bool) (_ _ : Nat) := data.headD false
 
 -- With n = k, support requires one side to win every trial.
-def guarded : Protocol := paired 5 5
-def leaked : Protocol := { guarded with feedback := first }
-def resetFive : Protocol := { guarded with retry := true }
-def bothSix : Protocol := { paired 6 6 with retry := true }
+def guarded : Game := paired 5 5
+def leaked : Game := { guarded with feedback := first }
+def resetFive : Game := { guarded with retry := true }
+def bothSix : Game := { paired 6 6 with retry := true }
 
 theorem guardedValid : safe guarded := paired_safe (by decide) (by decide)
 
@@ -18,7 +18,7 @@ def allB := List.replicate 5 false
 
 -- A common error event covers the entire family, regardless of how the
 -- questions are interleaved or which branch is reported. Same fixed sample.
-theorem sixSimultaneous (m : Protocol) (size : m.size = 6) (rule : m.accept = (paired 6 6).accept) :
+theorem sixSimultaneous (m : Game) (size : m.size = 6) (rule : m.accept = (paired 6 6).accept) :
     simultaneous m := by
   intro pick
   apply Nat.le_trans (Nat.mul_le_mul_left 20 (branchErrors_le m pick))
@@ -28,14 +28,14 @@ theorem sixSimultaneous (m : Protocol) (size : m.size = 6) (rule : m.accept = (p
 theorem bothValid : safe bothSix :=
   simultaneousImpliesSafe (sixSimultaneous bothSix rfl rfl)
 
-def tryA := Analyst.ask (.verify true) fun _ => .stop
-def followHint := Analyst.ask (.hint 0 1) fun
+def tryA : Tester := .ask (.verify true) fun _ => .stop
+def followHint : Tester := .ask (.hint 0 1) fun
   | .bit side => .ask (.verify side) fun _ => .stop
   | _ => .stop
-def tryBoth := Analyst.ask (.verify true) fun _ => .ask (.verify false) fun _ => .stop
+def tryBoth : Tester := .ask (.verify true) fun _ => .ask (.verify false) fun _ => .stop
 
 -- A chooser that reports A's branch if successful, otherwise B's.
-def selectBranch (m : Protocol) (d : List Bool) : Analyst :=
+def selectBranch (m : Game) (d : List Bool) : Tester :=
   if ever m d tryA then tryA else .ask (.verify false) fun _ => .stop
 
 theorem singlePathOnly : safe guarded ∧ ¬ simultaneous guarded := by
@@ -69,25 +69,25 @@ theorem resetFails : ¬ safe resetFive :=
 -- A host that publishes both successors of one prefix violates the protocol.
 -- No individual branch contains evidence of its sibling.
 theorem fork :
-    check guardedValid ⟨allB, [.hint 0 1, .verify true]⟩ [.bit true, .closed] = true ∧
-    check guardedValid ⟨allB, [.hint 0 1, .verify false]⟩ [.bit true, .supported] = true ∧
-    check guardedValid ⟨allB, [.hint 0 1, .verify true, .verify false]⟩
+    check (goal_replay guardedValid) ⟨allB, [.hint 0 1, .verify true]⟩ [.bit true, .closed] = true ∧
+    check (goal_replay guardedValid) ⟨allB, [.hint 0 1, .verify false]⟩ [.bit true, .supported] = true ∧
+    check (goal_replay guardedValid) ⟨allB, [.hint 0 1, .verify true, .verify false]⟩
       [.bit true, .closed, .supported] = false := by decide
 
 theorem forkRisk :
     (histories 5).countP (fun d =>
-      check guardedValid ⟨d, [.hint 0 1, .verify true]⟩ [.bit true, .supported] ||
-      check guardedValid ⟨d, [.hint 0 1, .verify false]⟩ [.bit true, .supported]) = 2 := by
+      check (goal_replay guardedValid) ⟨d, [.hint 0 1, .verify true]⟩ [.bit true, .supported] ||
+      check (goal_replay guardedValid) ⟨d, [.hint 0 1, .verify false]⟩ [.bit true, .supported]) = 2 := by
   decide
 
-def sample : Record := ⟨List.replicate 6 false, [.verify true, .hint 0 1, .verify false]⟩
+def sample : Record (List Bool) Query := ⟨List.replicate 6 false, [.verify true, .hint 0 1, .verify false]⟩
 theorem exampleReceipt :
-    Certified (goal bothSix) (replay bothSix) sample [.miss, .bit true, .supported] :=
-  ⟨⟨rfl, bothValid⟩, by decide⟩
+    Certified (goal bothSix) (replay bothSix.protocol) sample [.miss, .bit true, .supported] :=
+  ⟨goal_replay bothValid, by decide⟩
 
-example : replay guarded ⟨allB, [.verify true, .verify false]⟩ = none := by decide
-example : replay bothSix { sample with data := allB } = none := by decide
-example : replay bothSix sample ≠ some [.miss, .bit false, .supported] := by decide
+example : replay guarded.protocol ⟨allB, [.verify true, .verify false]⟩ = none := by decide
+example : replay bothSix.protocol { sample with data := allB } = none := by decide
+example : replay bothSix.protocol sample ≠ some [.miss, .bit false, .supported] := by decide
 
 #print axioms guardedValid
 #print axioms singlePathOnly
@@ -101,5 +101,5 @@ example : replay bothSix sample ≠ some [.miss, .bit false, .supported] := by d
 #print axioms fork
 #print axioms forkRisk
 #print axioms exampleReceipt
-#eval replay bothSix sample
-end Lakatos.Examples.Interactive
+#eval replay bothSix.protocol sample
+end LakatosTest.Interactive

@@ -1,1 +1,2 @@
-import Lakatos.Certificate
+import Lakatos.Core
+import Lakatos.Interaction.Basic

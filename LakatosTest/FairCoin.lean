@@ -1,5 +1,6 @@
-/- Every ordered record of n two-way comparisons, and how to count them. -/
-namespace Lakatos.Methods
+/- The fair coin null for the tests: every record of n two-way comparisons is
+   equally likely, so probabilities are counts. -/
+namespace LakatosTest
 
 def histories : Nat → List (List Bool)
   | 0 => [[]]
@@ -60,4 +61,4 @@ theorem tail_eq (n k : Nat) :
       rw [countP_histories_succ, tail, ← ih k, ← ih (k + 1)]
       simp
 
-end Lakatos.Methods
+end LakatosTest

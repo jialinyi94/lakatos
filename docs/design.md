@@ -10,7 +10,7 @@ This example motivates four design choices.
 
 - **Make interaction fundamental.** A researcher can choose the next question after seeing a reply. Include feedback, selection, retries and stopping in the guarantee. A single test is a special case.
 - **Keep the core stateless.** The same inputs and definitions must yield the same judgment offline. The caller supplies the history, including any previous disclosures relevant to the guarantee.
-- **Keep the judgment small.** Lakatos defines two proof obligations, Validity and Replay. Lean checks the proofs. New statistical methods belong in libraries.
+- **Keep the judgment small.** Lakatos defines two proof obligations, Validity and Replay. Lean checks the proofs. Statistical methods belong in separate libraries.
 - **Keep the interface readable.** A researcher should be able to confirm the question, comparison, measurement unit and reporting rule in plain language. An assistant can propose a method. The reviewer must be able to see exactly what was certified. For example, winning more often and having lower mean error are different claims.
 
 ## 2. Mathematical definitions
@@ -47,7 +47,7 @@ Write `A` for an analyst who chooses queries from past visible information. A pr
 
 Here P ranges over the allowed data laws and A over the permitted analysts. The event is at least one false declaration of support anywhere in the interaction, including when the analyst stops early. Other guarantees may use the same certificate type.
 
-In the instrument example all 32 outcomes are equally likely under the null. Any support is a false alarm. An analyst is a finite decision tree whose next request depends on earlier replies. The proof covers all such trees. Replay uses the protected sample and actual requests to reconstruct the replies. The researcher's source code stays outside the certificate.
+In the instrument example all 32 outcomes are equally likely under the null. Any support is a false alarm. An analyst is a well-founded decision tree whose next request depends on earlier replies, so every interaction is finite. The proof covers all such trees. Replay uses the protected sample and actual requests to reconstruct the replies. The researcher's source code stays outside the certificate.
 
 The content of a reply matters. Asking whether two trials had the same winner cannot distinguish five wins for A from five wins for B. Asking who won the first trial can. Both answers take one bit, yet the second lets the analyst choose a direction that catches both sweeps.
 
@@ -61,7 +61,7 @@ A filtration describes the information available to a participant over time. For
 
 Here Y denotes the sequence of messages and the increasing family of σ-algebras G represents other visible information. The protocol must account for observable refusals or timing signals that influence later choices. A particular log records one realization.
 
-Two legal continuations of a shared history can jointly exceed an error limit. A `split` operation belongs in the `collaborative` library. Its proof must account for the shared past, permitted communication, scheduling and choice of what to report. A simultaneous bound over all eligible branches is one way to justify a split. Assigning branch identifiers or dividing a budget alone provides no such proof.
+Two legal continuations of a shared history can jointly exceed an error limit. A `split` operation belongs in a separate `collaborative` library. Its proof must account for the shared past, permitted communication, scheduling and choice of what to report. A simultaneous bound over all eligible branches is one way to justify a split. Assigning branch identifiers or dividing a budget alone provides no such proof.
 
 ## 3. Overall architecture
 
@@ -79,7 +79,7 @@ A stateless checker cannot detect an omitted sibling history. When a guarantee r
 
 ### Dependencies and licensing
 
-Lakatos uses [Apache-2.0](../LICENSE). The first example needs only Lean 4 and its bundled libraries. `lean-toolchain` pins Lean 4.32.2, the release used by the reviewed FormalSLT revision. [Mathlib](https://github.com/leanprover-community/mathlib4) and [FormalSLT](https://github.com/Robby955/FormalSLT) are candidates for reusable mathematical results. An external host such as [EvidenceTree](https://github.com/carbonforgeAI/EvidenceTree) may supply records.
+Lakatos uses [Apache-2.0](../LICENSE). The library and its tests need only Lean 4 and its bundled libraries. `lean-toolchain` pins Lean 4.32.2, the release used by the reviewed FormalSLT revision. [Mathlib](https://github.com/leanprover-community/mathlib4) and [FormalSLT](https://github.com/Robby955/FormalSLT) are candidates for method libraries. An external host such as [EvidenceTree](https://github.com/carbonforgeAI/EvidenceTree) may supply records.
 
 The reviewed [FormalSLT license](https://github.com/Robby955/FormalSLT/blob/1f0d416bdd6ea207f545003816b4a4da8e118720/LICENSE) is MIT. Lakatos can depend on it under Apache-2.0. The [Apache Software Foundation's license guidance](https://www.apache.org/legal/resolved.html) lists MIT/X11 in Category A. Retain the upstream copyright and permission notice when distributing copies or substantial portions of FormalSLT. Check the license of the revision actually adopted.
 
@@ -88,102 +88,46 @@ The reviewed [FormalSLT license](https://github.com/Robby955/FormalSLT/blob/1f0d
 - How should a reviewer identify approved definitions, axioms and protocol versions in a portable certificate?
 - Which real measurement protocol should follow the finite example, and what external evidence will its reviewer require?
 
-## 4. First release plan
+## 4. Library and tests
 
-**Release goal.** An independent reviewer can run one command to check a finite adaptive experiment, a valid certificate and counterexamples.
-
-The core must not depend on any example, and examples must not depend on each other. Code that several examples need goes in its own module.
-
-| Module | Contents | Imports |
-|---|---|---|
-| `Lakatos.Certificate` | `Lakatos.Certified` | None |
-| `Lakatos.Examples.Histories` | `histories`, the enumeration both examples use | None |
-| `Lakatos.Examples.FivePairs` | A single report | The two modules above |
-| `Lakatos.Examples.Interactive` | An adaptive interaction | The same two modules |
-
-Each example has a namespace matching its module name. `histories` sits directly in `Lakatos.Examples`. The repository is a Lake package without external dependencies. `import Lakatos` provides only the core, and `lake build` builds only the core. Each example is imported by its own name.
-
-Port the two Lean files from the prototype into this layout. The names below refer to their existing declarations. Run the acceptance commands from the repository root with `lake` on the executable search path.
-
-### Step 1. Check a single report
-
-Split the prototype's `Certificate.lean` into the core, `histories` and the `FivePairs` example. Rename `Research.Certified` to `Lakatos.Certified`. Add `#print axioms fixedValid` to the example's audit output.
-
-Run `lake build Lakatos.Examples.FivePairs`. Lean must accept `FivePairs.fixedValid`, `supported` and `insufficient`. The pair `identicalOutput` and `selectedFails` must show why matching output alone is insufficient. `incompleteFails` and `changedReportFails` must rule out incomplete input and a substituted verdict.
-
-### Step 2. Check an adaptive interaction
-
-Port `Interactive.lean` to `Lakatos/Examples/Interactive.lean`. Use the existing finite decision trees, feedback functions and counterexamples.
-
-~~~sh
-lake build Lakatos.Examples.Interactive
-~~~
-
-The following theorems in `Lakatos.Examples.Interactive` must check.
-
-| Behavior | Evidence |
-|---|---|
-| Any finite sequence of agreement hints followed by one choice meets the 5% limit on five trials. | `guardedValid` |
-| Revealing the first winner or allowing a second direction after failure can break that limit. | `leakFails`, `resetFails` |
-| The five-trial rule admits two individually valid branches with a joint error rate of 2/32. Six trials fixed in advance cover both directions at 2/64. | `singlePathOnly`, `fork`, `forkRisk`, `sixSimultaneous`, `exactBranchCounts` |
-| Replay agrees with the interaction, and the executable check matches the certificate proposition. | `replayPlay`, `certifyPlay`, `check_iff`, `exampleReceipt` |
-
-### Step 3. Make the checks reproducible
-
-Adapt `check.sh` to compile these four modules in a temporary build directory. Use `lean` from the environment, with an optional `LEAN_BIN` override. Remove machine-specific fallbacks. Generate the proof audit output on each run. `Audit.lean` lists the acceptance theorems by full name. Fail on an unfinished proof, a missing theorem, a changed sample replay or an axiom outside Lean's standard `propext`, `Quot.sound` and `Classical.choice`.
-
-Run `bash check.sh` in a clean checkout. It must exit successfully, show the sample reply sequence `miss, bit true, supported` and leave the checkout clean. Review `#print axioms` for the acceptance theorems. No proof placeholders, `sorryAx` or new project axioms may establish these results.
-
-**Scope limit.** Leave `Continuation.lean` and generated logs out of the port. The finite branching examples serve as tests. This release adds no general filtration or `split` API, runtime, session storage, access control, data connectors, method selector, certificate file format or Python SDK. Searching for the weakest market assumptions is out of scope. Create directories only when they contain implementation files.
-
-## 5. Second release plan
-
-**Release goal.** An independent reviewer can check a paired comparison of two methods against a proposition the reviewer wrote. The core `Lakatos.Certified` does not change.
-
-### The method
-
-Two methods run on the same `n` tasks. The smaller absolute error wins a task. The reviewer fixes `n` and a win threshold `k` in advance, with `n < 2 * k`. The analyst may ask any number of times whether two tasks had the same winner, then tests one direction once. That direction is supported if it won at least `k` tasks.
-
-Under the null hypothesis there are no ties and the `2 ^ n` win-loss records are equally likely. For every analyst,
-
-\[
-\Pr(\mathrm{falseSupport})\le\frac{T(n,k)}{2^n},
-\qquad
-T(n,k)=\sum_{j=k}^{n}\binom{n}{j}.
-\]
-
-Swapping every winner leaves all hints unchanged, so the analyst tests the same direction on a record and on its swap. A majority threshold can support that direction on at most one of the two. The proof counts `T` by Pascal's recurrence and does not enumerate the records.
-
-For `n = 8` and `k = 7` the bound is 9/256, within 5%. If everything else is fixed but the direction with more wins is chosen after seeing the outcomes, the probability is 18/256. Neither number covers a search over models or tasks. With `n = k = 5` the method is the `guarded` protocol of the first release.
-
-### Modules
-
-Methods hold reusable protocols and theorems. Examples may import methods, and methods must not import examples. `import Lakatos` still provides only the core.
+The library is a kernel. It contains no probability model and no statistical method. Methods, such as those for adaptive data analysis, belong in separate libraries that depend on Lakatos. Everything in this repository that uses a statistical method is a test.
 
 | Module | Contents |
 |---|---|
-| `Lakatos.Methods.Histories` | `histories`, moved from the examples, and counting lemmas |
-| `Lakatos.Methods.Interaction` | Queries, replies, protocols, analysts and replay, moved from the `Interactive` example. The acceptance rule becomes a field of the protocol. |
-| `Lakatos.Methods.PairedComparison` | The method above and its bound for all `n` and `k` |
+| `Lakatos.Core` | `Certified`, and `check`, an executable check proved equivalent to it by `check_iff` |
+| `Lakatos.Interaction.Defs` | `Protocol`, `Analyst`, `play`, `Record` and `replay` |
+| `Lakatos.Interaction.Basic` | `replay_play` and `certified_play` |
+| `LakatosTest` | The tests and the acceptance list. The library never imports it. |
 
-### The reviewer's file
+Definitions and proofs are in separate files within a topic. A reviewer must read the definitions to know what a certificate says. Lean checks the proofs. `import Lakatos` provides the whole library and none of the tests.
 
-The reviewer keeps a Lean file that states the expected `Certified G M H R` in full, including the protocol parameters and the record, and imports trusted definitions. It fixes the allowed axioms in the way `Audit.lean` does. A submitted proof must have exactly that type.
+`check` needs a proof that the protocol meets the guarantee and a report type with decidable equality. It then only compares the replayed result with the report.
 
-The record holds `n` pairs of absolute errors as natural numbers in one unit. Replay computes each winner. A tie or a wrong number of pairs makes the whole record invalid. Dropping or replacing pairs is not allowed.
+### Interaction
 
-### External assumptions
+A protocol works with any types of data, query and reply. It has three parts.
 
-- The source, pairing and unit of the errors, and the independence of the tasks.
-- The methods, tasks, `n`, `k` and reporting rule were fixed before anyone choosing them saw related results.
-- The analyst chose the direction using only permitted replies. An analyst who saw the raw errors knows every winner, so the bound cannot be cited directly.
+- `valid` says which data are well formed. It does not establish the guarantee.
+- `answer` gives the reply to a query from the data and the earlier queries and replies, oldest first. A protocol can therefore enforce a budget or refuse a repeated query.
+- `final` says which replies end the interaction. A refusal is a visible reply, and a protocol may make it final.
 
-Replay cannot establish what an analyst had already seen.
+`replay` computes every reply again from the data and the recorded queries. It never reads earlier replies from the report under review. It gives `none` for invalid data or for a query after a final reply. The helpers `playFrom` and `answersFrom` start from a past that they trust, so they must not be used to check a history supplied by someone else.
 
-### Steps
+`replay_play` proves that replay reproduces any interaction with valid data. `certified_play` turns a proof that a protocol meets a guarantee into a certificate for every such interaction. The guarantee can be any proposition about the replay function.
 
-1. Move the shared definitions into `Lakatos.Methods`. Preserve the first release's guarantees for its original protocols, all of which require a sweep. State that assumption explicitly in results such as `sixSimultaneous`, which fail for a lower threshold. All first-release checks must still pass.
-2. Prove the bound for all `n` and `k`, and add it to `Audit.lean`.
-3. Add a small made-up record, labeled as such, with its certificate and the reviewer's file. `bash check.sh` must accept the certificate. It must reject a goal that is always true, a different protocol, a changed reply, a tie and a wrong number of pairs.
+A randomized method can place its random input in the protected data. Lakatos then checks replay for that input. The method's own proof must cover its distribution and independence, and the host must keep it from the analyst.
 
-**Scope limit.** This release includes no real measurements, because a made-up record is enough to test the checker. It adds no certificate file format, service, data connector, or claim about mean error or confidence intervals.
+### Tests
+
+`bash check.sh` compiles the library and the tests in a temporary directory with `lean` from the environment, or `LEAN_BIN` if set. It then runs `LakatosTest/Audit.lean`, which lists the acceptance theorems by full name. It fails on an unfinished proof, a missing theorem, a changed sample replay or an axiom outside Lean's standard `propext`, `Quot.sound` and `Classical.choice`. It must leave a clean checkout clean.
+
+| Test | What it shows |
+|---|---|
+| `FivePairs` | The example in section 1. Matching output alone is insufficient. Incomplete input and a substituted verdict are rejected. |
+| `Interactive` | Which protocols on five or six fair trials keep a 5% limit for every analyst, and which leak a direction, allow a second attempt or break when two branches are combined. |
+| `SignTest` | A bound for every number of tasks `n` and majority threshold `k`, so certificates are not limited to cases small enough to enumerate. |
+| `Budget` | Replies that depend on the past. The same query is answered once and then refused. A forged second answer is rejected. |
+
+`FairCoin` and `CoinGame` hold the fair coin null and the protocol that these tests share. They are not a general probability library.
+
+**Scope limit.** The repository has no statistical methods for general use, runtime, session storage, access control, data connectors, method selector, certificate file format or Python SDK.

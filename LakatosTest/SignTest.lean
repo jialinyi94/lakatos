@@ -1,12 +1,13 @@
-import Lakatos.Methods.Interaction
+import LakatosTest.CoinGame
 
 /- Two methods run on the same n tasks. Under the null, each wins each task
    with probability 1/2, independently and without ties. A method is
    supported if it wins at least k tasks. The analyst may ask any number of
    agreement hints, then tests one direction once. -/
-namespace Lakatos.Methods
+namespace LakatosTest
+open Lakatos
 
-def paired (n k : Nat) : Protocol :=
+def paired (n k : Nat) : Game :=
   ⟨n, agreement, fun d side => decide (k ≤ d.count side), false⟩
 
 theorem count_swap (d : List Bool) (side : Bool) :
@@ -28,10 +29,10 @@ theorem agreement_swap (d : List Bool) (i j : Nat) :
 
 /-- Hints agree on a history and its swap, so the analyst tests the same
 direction on both, and a majority threshold can accept at most one. -/
-theorem ever_swap {n k : Nat} (d : List Bool) (len : d.length < 2 * k) (a : Analyst)
+theorem ever_swap {n k : Nat} (d : List Bool) (len : d.length < 2 * k) (a : Tester)
     (h : ever (paired n k) d a = true) : ever (paired n k) (d.map not) a = false := by
   induction a with
-  | stop => simp [ever, play]
+  | stop => simp [ever, play, playFrom]
   | ask q next ih =>
     cases q with
     | hint i j =>
@@ -66,7 +67,7 @@ theorem countP_disjoint {p q r : List Bool → Bool} {l : List (List Bool)}
 
 /-- For every analyst, at most `tail n k` of the 2 ^ n equally likely
 histories end in false support. -/
-theorem paired_errors {n k : Nat} (majority : n < 2 * k) (a : Analyst) :
+theorem paired_errors {n k : Nat} (majority : n < 2 * k) (a : Tester) :
     errors (paired n k) a ≤ tail n k := by
   let won := fun d : List Bool => decide (k ≤ d.count true)
   show (histories n).countP (fun d => ever (paired n k) d a) ≤ _
@@ -118,8 +119,17 @@ theorem paired_either (n k : Nat) (majority : n < 2 * k) :
     simp [paired]
     omega
 
+-- 9/256 is within 5%. Choosing afterwards gives 18/256, which is not.
+theorem eightTasks : safe (paired 8 7) ∧ tail 8 7 = 9 ∧ ¬ 20 * (2 * tail 8 7) ≤ 2 ^ 8 :=
+  ⟨paired_safe (by decide) (by decide), by decide, by decide⟩
+
+-- The threshold check does not enumerate the 2 ^ 100 histories.
+theorem hundredTasks : safe (paired 100 59) := paired_safe (by decide) (by decide +kernel)
+
 #print axioms paired_errors
 #print axioms paired_tight
 #print axioms paired_safe
 #print axioms paired_either
-end Lakatos.Methods
+#print axioms eightTasks
+#print axioms hundredTasks
+end LakatosTest

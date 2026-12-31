@@ -1,12 +1,12 @@
-import Lakatos.Certificate
-import Lakatos.Methods.Histories
+import Lakatos.Core
+import LakatosTest.FairCoin
 
-/- A small *library example*. Under the specified null the five independent
+/- Under the specified null the five independent
    paired outcomes have no ties and all 32 ordered histories are equiprobable.
    true means A wins the pair. One preselected direction versus choosing the
    winner after observing all five outcomes. No population effect is estimated. -/
-namespace Lakatos.Examples.FivePairs
-open Methods
+namespace LakatosTest.FivePairs
+open Lakatos
 
 inductive Verdict where
   | favorA | favorB | inconclusive
@@ -68,4 +68,4 @@ theorem changedReportFails : ¬ Certified level05 fixedA observed .favorB := by
 #print axioms selectedFails
 #print axioms incompleteFails
 #print axioms changedReportFails
-end Lakatos.Examples.FivePairs
+end LakatosTest.FivePairs
