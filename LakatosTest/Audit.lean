@@ -101,6 +101,14 @@ run_cmd
     ``Lakatos.Mechanisms.Thresholdout.Close.step,
     ``Lakatos.Mechanisms.Thresholdout.run_le,
     ``Lakatos.Mechanisms.Thresholdout.record_private,
+    ``Lakatos.Mechanisms.Thresholdout.isProbabilityMeasure_coins,
+    ``Lakatos.Mechanisms.Thresholdout.budget_left,
+    ``Lakatos.Mechanisms.Thresholdout.answer_close,
+    ``Lakatos.Mechanisms.Thresholdout.law_record,
+    ``Lakatos.Mechanisms.Thresholdout.quiet_le,
+    ``Lakatos.Mechanisms.Thresholdout.accurate_of_means,
+    ``Lakatos.Mechanisms.Thresholdout.means_of_private,
+    ``Lakatos.Mechanisms.Thresholdout.accurate,
     ``LakatosTest.ChooseTrial.runs,
     ``LakatosTest.ChooseTrial.adapts,
     ``LakatosTest.ChooseTrial.leaky_info,
@@ -154,7 +162,9 @@ run_cmd
     ``LakatosTest.Thresholdout.far_guess,
     ``LakatosTest.Thresholdout.refused,
     ``LakatosTest.Thresholdout.numbers,
-    ``LakatosTest.Thresholdout.exact_mean_not_private]
+    ``LakatosTest.Thresholdout.exact_mean_not_private,
+    ``LakatosTest.Thresholdout.good_guesses,
+    ``LakatosTest.Thresholdout.hundred_queries]
   for name in accepted do
     for used in (← liftCoreM (collectAxioms name)) do
       unless used ∈ [``propext, ``Quot.sound, ``Classical.choice] do
