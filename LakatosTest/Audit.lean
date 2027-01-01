@@ -11,6 +11,7 @@ import LakatosTest.Privacy
 import LakatosTest.RandomizedResponse
 import LakatosTest.Rows
 import LakatosTest.Selection
+import LakatosTest.Thresholdout
 import LakatosTest.Uncountable
 
 /- The fixed acceptance list, run by check.sh. A missing theorem or an axiom
@@ -90,6 +91,16 @@ run_cmd
     ``Lakatos.Private.swap_row,
     ``Lakatos.Private.upper_le,
     ``Lakatos.Private.mean_le,
+    ``Lakatos.redraw,
+    ``Lakatos.lintegral_redraw,
+    ``Lakatos.laplace_tail,
+    ``Lakatos.isProbabilityMeasure_laplace,
+    ``Lakatos.lintegral_laplace_le,
+    ``Lakatos.laplace_le,
+    ``Lakatos.Mechanisms.Thresholdout.Close.draw,
+    ``Lakatos.Mechanisms.Thresholdout.Close.step,
+    ``Lakatos.Mechanisms.Thresholdout.run_le,
+    ``Lakatos.Mechanisms.Thresholdout.record_private,
     ``LakatosTest.ChooseTrial.runs,
     ``LakatosTest.ChooseTrial.adapts,
     ``LakatosTest.ChooseTrial.leaky_info,
@@ -138,7 +149,12 @@ run_cmd
     ``LakatosTest.MaxInformation.pair_needs_history,
     ``LakatosTest.Privacy.report_private,
     ``LakatosTest.Privacy.table_not_private,
-    ``LakatosTest.Privacy.table_overfits]
+    ``LakatosTest.Privacy.table_overfits,
+    ``LakatosTest.Thresholdout.close_guess,
+    ``LakatosTest.Thresholdout.far_guess,
+    ``LakatosTest.Thresholdout.refused,
+    ``LakatosTest.Thresholdout.numbers,
+    ``LakatosTest.Thresholdout.exact_mean_not_private]
   for name in accepted do
     for used in (← liftCoreM (collectAxioms name)) do
       unless used ∈ [``propext, ``Quot.sound, ``Classical.choice] do

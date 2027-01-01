@@ -1,6 +1,6 @@
 import Lakatos.Privacy
+import Lakatos.Redraw
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.MeasureTheory.Integral.Marginal
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 
@@ -15,20 +15,6 @@ variable {n : ℕ} {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
 section Swap
 variable (μ : Measure X) [IsProbabilityMeasure μ]
 
-/-- Drawing one row again does not change the law of the table. -/
-theorem lintegral_redraw (i : Fin n) {F : (Fin n → X) → ℝ≥0∞} (hF : Measurable F) :
-    ∫⁻ s, ∫⁻ a, F (update s i a) ∂μ ∂Measure.pi (fun _ => μ) =
-      ∫⁻ s, F s ∂Measure.pi fun _ => μ := by
-  rcases isEmpty_or_nonempty X with h | ⟨⟨a₀⟩⟩
-  · exact (IsProbabilityMeasure.ne_zero μ (Measure.eq_zero_of_isEmpty μ)).elim
-  have up : Measurable fun p : (Fin n → X) × X => update p.1 i p.2 := measurable_update'
-  have hG : Measurable fun s => ∫⁻ a, F (update s i a) ∂μ := (hF.comp up).lintegral_prod_right'
-  rw [lintegral_eq_lmarginal_univ (fun _ => a₀), lintegral_eq_lmarginal_univ (fun _ => a₀),
-    lmarginal_erase' _ hG (Finset.mem_univ i), lmarginal_erase' _ hF (Finset.mem_univ i)]
-  congr 2
-  ext s
-  simp
-
 /-- Exchange a row with a fresh draw. The pair of table and draw keeps its law. -/
 theorem swap_row (i : Fin n) : MeasurePreserving
     (fun p : (Fin n → X) × X => (update p.1 i p.2, p.1 i))
@@ -36,6 +22,7 @@ theorem swap_row (i : Fin n) : MeasurePreserving
   have up : Measurable fun p : (Fin n → X) × X => update p.1 i p.2 := measurable_update'
   have hT : Measurable fun p : (Fin n → X) × X => (update p.1 i p.2, p.1 i) :=
     up.prodMk ((measurable_pi_apply i).comp measurable_fst)
+  rw [← Measure.infinitePi_eq_pi]
   refine ⟨hT, Measure.ext_of_lintegral _ fun F hF => ?_⟩
   rw [lintegral_map hF hT,
     lintegral_prod (fun p => F (update p.1 i p.2, p.1 i)) (hF.comp hT).aemeasurable,
