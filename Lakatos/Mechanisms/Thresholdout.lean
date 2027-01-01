@@ -88,12 +88,13 @@ noncomputable def game (hφ : Measurable φ) (hg : Measurable guess) :
 
 end Game
 
-/-- The laws of the three noises of one query. -/
-noncomputable def noise (σ : ℝ) : Measure Noise :=
-  (laplace (4 * σ)).prod ((laplace σ).prod (laplace (2 * σ)))
+/-- The laws of the three noises of one query. `L b` is the law of noise with scale `b`,
+for example `laplace b`. -/
+noncomputable def noise (L : ℝ → Measure ℝ) (σ : ℝ) : Measure Noise :=
+  (L (4 * σ)).prod ((L σ).prod (L (2 * σ)))
 
 /-- All noise is independent. -/
-noncomputable def coins (σ : ℝ) : Measure (ℝ × (ℕ → Noise)) :=
-  (laplace (2 * σ)).prod (Measure.infinitePi fun _ => noise σ)
+noncomputable def coins (L : ℝ → Measure ℝ) (σ : ℝ) : Measure (ℝ × (ℕ → Noise)) :=
+  (L (2 * σ)).prod (Measure.infinitePi fun _ => noise L σ)
 
 end Lakatos.Mechanisms.Thresholdout

@@ -51,11 +51,11 @@ theorem move_measurable (hv : Measurable v) (hb : Measurable b) :
 noncomputable def after (σ T : ℝ) (v b : History → ℝ) :
     ℕ → (History × State → ℝ≥0∞) → History × State → ℝ≥0∞
   | 0, F => F
-  | r+1, F => fun p => ∫⁻ w, after σ T v b r F (move T v b p w) ∂noise σ
+  | r+1, F => fun p => ∫⁻ w, after σ T v b r F (move T v b p w) ∂noise laplace σ
 
 theorem after_measurable (hσ : 0 < σ) (hv : Measurable v) (hb : Measurable b) (r : ℕ)
     {F : History × State → ℝ≥0∞} (hF : Measurable F) : Measurable (after σ T v b r F) := by
-  have := isProbabilityMeasure_noise hσ
+  have := isProbabilityMeasure_noise laplace_shifts hσ
   induction r with
   | zero => exact hF
   | succ r ih =>
@@ -73,7 +73,7 @@ theorem after_succ (r : ℕ) (F : History × State → ℝ≥0∞) :
 /-- Nothing happens without budget. -/
 theorem after_empty (hσ : 0 < σ) (r : ℕ) (F : History × State → ℝ≥0∞) (h : History) (g : ℝ) :
     after σ T v b r F (h, 0, g) = F (h, 0, g) := by
-  have := isProbabilityMeasure_noise hσ
+  have := isProbabilityMeasure_noise laplace_shifts hσ
   induction r with
   | zero => rfl
   | succ r ih => simp [after, move, step, extend_refusal, ih]
@@ -82,16 +82,16 @@ theorem after_empty (hσ : 0 < σ) (r : ℕ) (F : History × State → ℝ≥0�
 theorem exists_law (hσ : 0 < σ) (hv : Measurable v) (hb : Measurable b) (r : ℕ) :
     ∃ K : Kernel (History × State) (History × State), IsMarkovKernel K ∧
       ∀ F : History × State → ℝ≥0∞, Measurable F → ∀ p, ∫⁻ y, F y ∂K p = after σ T v b r F p := by
-  have := isProbabilityMeasure_noise hσ
+  have := isProbabilityMeasure_noise laplace_shifts hσ
   have hm := move_measurable (T := T) hv hb
   induction r with
   | zero => exact ⟨Kernel.id, inferInstance, fun F hF p => by
       rw [Kernel.id_apply, lintegral_dirac' _ hF]; rfl⟩
   | succ r ih =>
     obtain ⟨K, hK, law⟩ := ih
-    refine ⟨K ∘ₖ (Kernel.id ×ₖ Kernel.const _ (noise σ)).map (fun a => move T v b a.1 a.2),
+    refine ⟨K ∘ₖ (Kernel.id ×ₖ Kernel.const _ (noise laplace σ)).map (fun a => move T v b a.1 a.2),
       have := Kernel.IsMarkovKernel.map
-        (Kernel.id ×ₖ Kernel.const (History × State) (noise σ)) hm
+        (Kernel.id ×ₖ Kernel.const (History × State) (noise laplace σ)) hm
       inferInstance, fun F hF p => ?_⟩
     have ha := after_measurable (T := T) hσ hv hb r hF
     rw [Kernel.lintegral_comp _ _ _ hF, lintegral_congr fun y => law F hF y,
@@ -157,8 +157,8 @@ theorem after_split (hσ : 0 < σ) (hv : Measurable v) (hb : Measurable b) (N : 
       (F := fun y => resume σ T v b N F k (y.1, y.2.1)) (hR.comp (by fun_prop))
     have he : Measurable fun a : State × Answer => (extend h a.2, a.1) :=
       (extend_measurable.comp (measurable_const.prodMk measurable_snd)).prodMk measurable_fst
-    have s1 := lintegral_step (T := T) hσ (m1.comp he) k g (v h) (b h)
-    have s2 := lintegral_step (T := T) hσ (m2.comp he) 0 g (v h) (b h)
+    have s1 := lintegral_step laplace_shifts (T := T) hσ (m1.comp he) k g (v h) (b h)
+    have s2 := lintegral_step laplace_shifts (T := T) hσ (m2.comp he) 0 g (v h) (b h)
     refine s1.trans (Eq.trans ?_ s2.symm)
     refine congrArg₂ (· + ·) (congrArg (· * _) (lintegral_congr fun x => ?_))
       (congrArg (· * _) (ih _ _ (by rw [extend_number]; simp only; omega)))
@@ -175,9 +175,10 @@ theorem after_close {v' : History → ℝ} {Δ : ℝ} (hσ : 0 < σ) (hΔ : 0 �
   induction r with
   | zero => exact c
   | succ r ih =>
-    exact ih.step (T := T) hσ hΔ (after_measurable hσ hv hb r hF)
+    exact ih.step laplace_shifts (T := T) hσ hΔ (AddSubgroup.mem_top _)
+      (after_measurable hσ hv hb r hF)
       (after_measurable hσ hv' hb r hF') (add := extend) (v := v) (v' := v') (b := b)
-      (fun h => extend_measurable.comp measurable_prodMk_left) near
+      (fun h => extend_measurable.comp measurable_prodMk_left) near fun _ => AddSubgroup.mem_top _
 
 /-- **One unit of budget.** The comparison of averages for a run with budget 1. -/
 theorem segment_le {v' : History → ℝ} {Δ : ℝ} (hσ : 0 < σ) (hΔ : 0 ≤ Δ) (hv : Measurable v)
@@ -216,7 +217,8 @@ theorem segment_le {v' : History → ℝ} {Δ : ℝ} (hσ : 0 < σ) (hΔ : 0 ≤
       fun _ _ _ => le_mul_of_one_le_left' (by
         rw [← ENNReal.ofReal_one]
         exact ENNReal.ofReal_le_ofReal (Real.one_le_exp (by positivity)))⟩
-    simpa [value] using c.draw hσ hΔ (after_measurable hσ hv' hb r hI') h 1
+    simpa [value] using c.draw laplace_shifts hσ hΔ (AddSubgroup.mem_top _)
+      (after_measurable hσ hv' hb r hI') h 1
   have main := average_le (within hv hv' near avgP avgQ)
     (within hv' hv (fun h => by rw [abs_sub_comm]; exact near h) avgQ avgP) hq hF
   rwa [avgP F hF, avgQ _ (hF.pow_const q)] at main

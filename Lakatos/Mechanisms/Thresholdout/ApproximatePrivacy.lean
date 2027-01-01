@@ -103,10 +103,11 @@ theorem run_agree (t : ℕ) (w : World n X) : Agree t (run T B hφ hg A t w) := 
 /-- The law of the run, in terms of histories. -/
 theorem lintegral_run {σ : ℝ} (hσ : 0 < σ) (s : Fin n → X) (t : ℕ)
     {G : History × State → ℝ≥0∞} (hG : Measurable G) :
-    ∫⁻ c, G (collect t (run T B hφ hg A t (s, c)).1, (run T B hφ hg A t (s, c)).2) ∂coins σ =
+    ∫⁻ c, G (collect t (run T B hφ hg A t (s, c)).1, (run T B hφ hg A t (s, c)).2)
+        ∂coins laplace σ =
       ∫⁻ g, after σ T (fun h => mean φ s (pick A h)) (fun h => guess (pick A h)) t G
         ((0, fun _ => .inl ()), B, g) ∂laplace (2 * σ) := by
-  have := isProbabilityMeasure_noise hσ
+  have := isProbabilityMeasure_noise laplace_shifts hσ
   have hv : Measurable fun h => mean φ s (pick A h) :=
     (mean_measurable hφ).comp (measurable_const.prodMk (pick_measurable A))
   have hb : Measurable fun h => guess (pick A h) := hg.comp (pick_measurable A)
@@ -120,11 +121,12 @@ theorem lintegral_run {σ : ℝ} (hσ : 0 < σ) (s : Fin n → X) (t : ℕ)
       (mc 0 hG).comp ((run_measurable T B hφ hg A 0).comp measurable_prodMk_left)
     rw [coins, lintegral_prod _ h.aemeasurable]
     refine lintegral_congr fun g => ?_
-    show ∫⁻ _, G ((0, fun _ => .inl ()), B, g) ∂Measure.infinitePi (fun _ : ℕ => noise σ) = _
+    show ∫⁻ _, G ((0, fun _ => .inl ()), B, g)
+      ∂Measure.infinitePi (fun _ : ℕ => noise laplace σ) = _
     rw [lintegral_const, measure_univ, mul_one]
     rfl
   | succ t ih =>
-    rw [lintegral_run_succ T B hφ hg A hσ s t (mc (t+1) hG), after_succ,
+    rw [lintegral_run_succ T B hφ hg A laplace_shifts hσ s t (mc (t+1) hG), after_succ,
       ← ih (after_measurable hσ hv hb 1 hG)]
     refine lintegral_congr fun c => lintegral_congr fun w => ?_
     rw [(next_agree T A w (run_agree T B hφ hg A t (s, c))).2]
@@ -132,13 +134,14 @@ theorem lintegral_run {σ : ℝ} (hσ : 0 < σ) (s : Fin n → X) (t : ℕ)
 
 /-- The chance of an event about the record, in terms of histories. -/
 theorem record_value {σ : ℝ} (hσ : 0 < σ) (t : ℕ) (s : Fin n → X) {E : Set (Fin (t+1) → Answer)}
-    (hE : MeasurableSet E) : record T B hφ hg A σ t s E =
+    (hE : MeasurableSet E) : record T B hφ hg A laplace σ t s E =
       value σ T (fun h => mean φ s (pick A h)) (fun h => guess (pick A h)) t
         (fun y => E.indicator 1 (shown t y.1.2)) B (0, fun _ => .inl ()) := by
   have hF : Measurable fun y : History × State =>
       E.indicator (1 : (Fin (t+1) → Answer) → ℝ≥0∞) (shown t y.1.2) :=
     (measurable_one.indicator hE).comp ((shown_measurable t).comp (by fun_prop))
-  rw [record_apply T B hφ hg A hσ t s hE, value, ← lintegral_run T B hφ hg A hσ s t hF]
+  rw [record_apply T B hφ hg A laplace_shifts hσ t s hE, value,
+    ← lintegral_run T B hφ hg A hσ s t hF]
   exact lintegral_congr fun c => congrArg _ (run_agree T B hφ hg A t (s, c)).1
 
 /-- **A second privacy bound.** Let `p` be a power of 2, at least 2, and let
@@ -146,7 +149,7 @@ theorem record_value {σ : ℝ} (hσ : 0 < σ) (t : ℕ) (s : Fin n → X) {E : 
 with parameters `a` and `exp (B p (p-1) u^2 / 2 - a (p-1))`. The second parameter is
 below 1 exactly when `a > B p u^2 / 2`. -/
 theorem record_private_approx {σ : ℝ} (hσ : 0 < σ) (φ_nn : ∀ p, 0 ≤ φ p) (φ_le : ∀ p, φ p ≤ 1)
-    (t : ℕ) (j : ℕ) (a : ℝ) : Private (record (n := n) T B hφ hg A σ t) a
+    (t : ℕ) (j : ℕ) (a : ℝ) : Private (record (n := n) T B hφ hg A laplace σ t) a
       (ENNReal.ofReal (Real.exp (B * (2 ^ (j+1) * (2 ^ (j+1) - 1) * (2 / (σ * n)) ^ 2 / 2) -
         a * (2 ^ (j+1) - 1)))) := by
   intro s i x E hE
