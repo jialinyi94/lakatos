@@ -389,7 +389,7 @@ The guarantee is about the best loss so far, not about the loss of every submiss
 
 Feedback can help with a task and at the same time help to pick a wrong claim. `Lakatos.Selection.Disclosure` says how much it can be worth if the risk is limited. One analyst sees the feedback, uses it to solve the task, and uses the same feedback to choose one claim.
 
-`choiceValue_le_risk` holds for any information \(\mathcal F\). Answer \(u\) solves the task in the worlds \(A_u\), and claim \(h\) is wrong in the worlds \(W_h\). Suppose that there are an event \(S\) and a map \(f\) from answers to claims with \(A_u\subseteq S\cup W_{f(u)}\) for every \(u\). Outside \(S\), a right answer then names a wrong claim. So the chance to solve the task is at most
+`choiceValue_le_risk` holds for any information \(\mathcal F\). Answers and claims are countable with measurable singletons, so every map between them is measurable. Signals may still be of any type. Answer \(u\) solves the task in the worlds \(A_u\), and claim \(h\) is wrong in the measurable set \(W_h\) of worlds. Suppose that there are a measurable event \(S\) and a map \(f\) from answers to claims with \(A_u\subseteq S\cup W_{f(u)}\) for every \(u\). Outside \(S\), a right answer then names a wrong claim. So the chance to solve the task is at most
 
 \[
 P(S)+\text{selectionRisk}.
@@ -399,12 +399,12 @@ For a yes or no fact the bound is reached. Let \(t(w)\) be the fact, let \(R\) b
 
 | Limit | The best feedback |
 |---|---|
-| \(\alpha<P(R)/2\) | None. Every mechanism has a greater risk, because a fixed claim has (`no_mechanism`) |
+| \(\alpha<P(R)/2\) | No mechanism qualifies, even one that reveals nothing. A fixed claim already has risk \(P(R)/2\) (`no_mechanism`) |
 | \(P(R)/2\le\alpha\le P(R)\) | Worth \(P(R^c)+\alpha\), and no mechanism with risk at most \(\alpha\) is worth more (`best_disclosure`) |
 
 The second line is reached by `disclose`. It tells the fact truthfully outside \(R\), and with chance \(\alpha/P(R)\) in \(R\). Otherwise it tells the opposite. Its risk is exactly \(\alpha\). For \(\alpha\ge P(R)\) the truth may always be told, since the risk is never more than \(P(R)\).
 
-In `LakatosTest.Disclosure` there are 32 equally likely worlds, and two claims that are wrong in world 0 and in world 1. The task is to tell whether the world is odd. With a 5% limit the best feedback is worth \(79/80=98.75\%\). It tells the truth with chance \(4/5\) in worlds 0 and 1, and always elsewhere. With a 3% limit no feedback is allowed.
+In `LakatosTest.Disclosure` there are 32 equally likely worlds, and two claims that are wrong in world 0 and in world 1. The task is to tell whether the world is odd. With a 5% limit the best feedback is worth \(79/80=98.75\%\). It tells the truth with chance \(4/5\) in worlds 0 and 1, and always elsewhere. With a 3% limit no mechanism qualifies, even one that reveals nothing: one claim must be chosen, and a fixed claim already has risk \(1/32\).
 
 These results are about one claim. Several claims chosen from the same feedback need another bound, such as `any_report`.
 
@@ -447,7 +447,7 @@ One analyst, discrete time and perfect recall. Section 9 finds the best feedback
 | `LakatosTest.Pitfalls` | The failures listed in section 5 |
 | `LakatosTest.Selection` | Choosing from `info` is choosing from the signals seen. A finished data set may be explored in any order, when each claim has a test with its own timeline. One report and two reports have different risks. |
 | `LakatosTest.Feedback` | Two signals of one fair bit each. Their risks differ, and so does their worth for a given task. |
-| `LakatosTest.Disclosure` | The best feedback on 32 worlds with a 5% limit, and a limit that allows none |
+| `LakatosTest.Disclosure` | The best feedback on 32 worlds with a 5% limit, and a limit that no mechanism meets |
 | `LakatosTest.Leakage` | A yes or no answer, the bound next to the exact risk, and processing that looks at the data again |
 | `LakatosTest.RandomizedResponse` | Two adaptive rounds, and two signals that reveal a secret only together |
 | `LakatosTest.Holdout` | A bound that is reached, the cost of going on after a pass, and exploration data that are not independent |

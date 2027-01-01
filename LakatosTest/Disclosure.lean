@@ -66,8 +66,8 @@ theorem five_percent :
   rw [rest, share] at best
   exact ⟨fun K _ h => best.1 K h, (best (Y := Unit)).2⟩
 
-/-- With a limit of 3% no feedback is allowed, because a fixed claim is wrong with chance
-1/32 already. -/
+/-- With a 3% limit no mechanism qualifies, even one that reveals nothing. One claim must be
+chosen, and a fixed claim already has risk 1/32. -/
 theorem three_percent {Y : Type*} [MeasurableSpace Y] (K : Kernel World Y) [IsMarkovKernel K] :
     ¬ risk P odd risky K ≤ 3/100 :=
   no_mechanism odd_measurable risky_measurable (even_split fair) (by
