@@ -4,6 +4,7 @@ import LakatosTest.FivePairs
 import LakatosTest.OneBit
 import LakatosTest.Pitfalls
 import LakatosTest.Rows
+import LakatosTest.Selection
 import LakatosTest.Uncountable
 
 /- The fixed acceptance list, run by check.sh. A missing theorem or an axiom
@@ -34,6 +35,14 @@ run_cmd
     ``Lakatos.Sequential.Safe.choose,
     ``Lakatos.Sequential.ville,
     ``Lakatos.Sequential.all_analysts,
+    ``Lakatos.Selection.selectionRisk_eq_choiceValue,
+    ``Lakatos.Selection.choiceValue_mono,
+    ``Lakatos.Selection.selectionRisk_mono,
+    ``Lakatos.Selection.le_selectionRisk,
+    ``Lakatos.Selection.selectionRisk_le_union,
+    ``Lakatos.Selection.any_report,
+    ``Lakatos.Selection.choiceValue_coarsen,
+    ``Lakatos.Selection.selectionRisk_coarsen,
     ``LakatosTest.ChooseTrial.runs,
     ``LakatosTest.ChooseTrial.adapts,
     ``LakatosTest.ChooseTrial.leaky_info,
@@ -56,7 +65,11 @@ run_cmd
     ``LakatosTest.Pitfalls.echoed,
     ``LakatosTest.Pitfalls.echo_mean,
     ``LakatosTest.Pitfalls.backdated,
-    ``LakatosTest.Pitfalls.overspent]
+    ``LakatosTest.Pitfalls.overspent,
+    ``LakatosTest.Selection.from_view,
+    ``LakatosTest.Selection.archive,
+    ``LakatosTest.Selection.one_report,
+    ``LakatosTest.Selection.two_reports]
   for name in accepted do
     for used in (← liftCoreM (collectAxioms name)) do
       unless used ∈ [``propext, ``Quot.sound, ``Classical.choice] do

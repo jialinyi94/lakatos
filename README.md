@@ -33,6 +33,10 @@ The third condition is about the conditional mean. A mean of at most one before 
 
 The theorem is `all_analysts` in [`ErrorControl.lean`](Lakatos/Sequential/ErrorControl.lean). [`Rows.lean`](LakatosTest/Rows.lean) applies it, and [`Pitfalls.lean`](LakatosTest/Pitfalls.lean) shows what goes wrong without its conditions, for instance when a signal reveals the next result. [The design document](docs/design.md) states the conditions in full.
 
+## Choosing after seeing feedback
+
+The optional module `Lakatos.Selection` measures what feedback is worth and what it risks. `choiceValue` is the best expected gain from one choice made with given information, and `selectionRisk` is the greatest chance that one chosen claim is wrong. Showing less never raises either. Reporting several claims is different: even with no feedback, reporting all of them is wrong whenever one is. For that case `any_report` bounds the chance of any error by the sum of the separate error bounds over a family of claims fixed in advance.
+
 ## Run the checks
 
 Install [elan](https://github.com/leanprover/elan), the Lean version manager. Then, from the root of a checkout:
@@ -53,6 +57,7 @@ To run `lake build` directly, first run `lake exe cache get`. Otherwise Lake com
 | [`Lakatos/Information.lean`](Lakatos/Information.lean) | The analyst's information as a filtration |
 | [`Lakatos/Coarsen.lean`](Lakatos/Coarsen.lean) | Comparing two feedback mechanisms |
 | [`Lakatos/Sequential/`](Lakatos/Sequential) | Optional. Evidence collected over time, and a bound on false reports for every analyst |
+| [`Lakatos/Selection.lean`](Lakatos/Selection.lean) | Optional. The value and the risk of choosing after seeing feedback |
 | [`LakatosTest/`](LakatosTest) | Small worked games and the list of theorems that `check.sh` requires |
 | [`docs/design.md`](docs/design.md) | Definitions, what is left out and why |
 
