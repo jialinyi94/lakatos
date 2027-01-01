@@ -1,5 +1,5 @@
+import Lakatos.Privacy.Noise
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 
 /- Laplace noise: its tails, and the cost of a shift. -/
 namespace Lakatos
@@ -48,6 +48,8 @@ theorem laplace_tail (hb : 0 < b) {t : ℝ} (ht : 0 ≤ t) :
     simp only [f]
     rw [Set.indicator_of_notMem (show |x| ∉ Set.Ici t from h), ENNReal.ofReal_zero]
 
+theorem laplace_tails : Tails 1 laplace := fun hb _ ht => by simpa using (laplace_tail hb ht).le
+
 theorem isProbabilityMeasure_laplace (hb : 0 < b) : IsProbabilityMeasure (laplace b) :=
   ⟨by simpa using laplace_tail hb le_rfl⟩
 
@@ -68,16 +70,16 @@ theorem lintegral_laplace_le (hb : 0 < b) (c : ℝ) {f : ℝ → ℝ≥0∞} (hf
   gcongr
   linarith [abs_add_le x c]
 
+/-- Laplace noise allows every shift. -/
+theorem laplace_shifts : Shifts ⊤ laplace where
+  prob := isProbabilityMeasure_laplace
+  cost hb c _ _ hf := lintegral_laplace_le hb c hf
+
 /-- The same for events. If `S` shifted by `c` lies in `S'`, then `S` is at most
 the factor `exp (|c| / b)` more likely than `S'`. -/
 theorem laplace_le (hb : 0 < b) (c : ℝ) {S S' : Set ℝ} (hS : MeasurableSet S)
     (hS' : MeasurableSet S') (sub : ∀ x ∈ S, x + c ∈ S') :
-    laplace b S ≤ ENNReal.ofReal (Real.exp (|c| / b)) * laplace b S' := by
-  rw [← lintegral_indicator_one hS, ← lintegral_indicator_one hS']
-  refine (lintegral_mono fun x => ?_).trans
-    (lintegral_laplace_le hb c (measurable_one.indicator hS'))
-  by_cases h : x ∈ S
-  · rw [Set.indicator_of_mem h, Set.indicator_of_mem (sub x h)]; rfl
-  · rw [Set.indicator_of_notMem h]; exact zero_le
+    laplace b S ≤ ENNReal.ofReal (Real.exp (|c| / b)) * laplace b S' :=
+  laplace_shifts.event hb (AddSubgroup.mem_top c) hS hS' sub
 
 end Lakatos

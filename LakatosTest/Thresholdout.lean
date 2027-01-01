@@ -1,5 +1,6 @@
 import Lakatos.Mechanisms.Thresholdout.Accuracy
 import Lakatos.Mechanisms.Thresholdout.ApproximatePrivacy
+import Lakatos.Mechanisms.Thresholdout.Discrete
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /- Thresholdout: single queries, numbers for the privacy bound and the accuracy, and
@@ -28,7 +29,7 @@ parameter 1/10, for every analyst and every number of queries. -/
 theorem numbers {X Q : Type*} [MeasurableSpace X] [MeasurableSpace Q] {φ : Q × X → ℝ}
     {guess : Q → ℝ} (hφ : Measurable φ) (hg : Measurable guess) (A : Analyst Q Answer)
     (φ_nn : ∀ p, 0 ≤ φ p) (φ_le : ∀ p, φ p ≤ 1) (t : ℕ) :
-    Private (record (n := 2000) (3/4) 10 hφ hg A (1/10) t) (1/10) 0 := by
+    Private (record (n := 2000) (3/4) 10 hφ hg A laplace (1/10) t) (1/10) 0 := by
   have := record_private (n := 2000) (3/4) 10 hφ hg A (σ := 1/10) (by norm_num) φ_nn φ_le t
   norm_num at this ⊢
   exact this
@@ -39,8 +40,8 @@ and an error term of at most `exp (-11)`. -/
 theorem large_budget {X Q : Type*} [MeasurableSpace X] [MeasurableSpace Q] {φ : Q × X → ℝ}
     {guess : Q → ℝ} (hφ : Measurable φ) (hg : Measurable guess) (A : Analyst Q Answer)
     (φ_nn : ∀ p, 0 ≤ φ p) (φ_le : ∀ p, φ p ≤ 1) (t : ℕ) :
-    Private (record (n := 20000) (3/4) 10000 hφ hg A (1/10) t) 10 0 ∧
-      Private (record (n := 20000) (3/4) 10000 hφ hg A (1/10) t) (1/2)
+    Private (record (n := 20000) (3/4) 10000 hφ hg A laplace (1/10) t) 10 0 ∧
+      Private (record (n := 20000) (3/4) 10000 hφ hg A laplace (1/10) t) (1/2)
         (ENNReal.ofReal (Real.exp (-11))) := by
   constructor
   · have := record_private (n := 20000) (3/4) 10000 hφ hg A (σ := 1/10) (by norm_num) φ_nn φ_le t
@@ -49,6 +50,47 @@ theorem large_budget {X Q : Type*} [MeasurableSpace X] [MeasurableSpace Q] {φ :
   · refine (record_private_approx (n := 20000) (3/4) 10000 hφ hg A (σ := 1/10) (by norm_num)
       φ_nn φ_le t 5 (1/2)).mono le_rfl (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr ?_))
     norm_num
+
+/-- The chance 255/256 to continue: one byte stops the count with one of its 256 values. -/
+noncomputable def byte : unitInterval := ⟨255/256, by norm_num, by norm_num⟩
+
+private theorem byte_log : 1/256 ≤ Real.log (1 / byte) ∧ Real.log (1 / byte) ≤ 1/255 := by
+  rw [show (1 : ℝ) / byte = 256/255 by norm_num [byte]]
+  have h := Real.one_sub_inv_le_log_of_pos (show (0:ℝ) < 256/255 by norm_num)
+  have h' := Real.log_le_sub_one_of_pos (show (0:ℝ) < 256/255 by norm_num)
+  norm_num at h h' ⊢
+  exact ⟨h, h'⟩
+
+/-- Noise from bytes, budget 1, and queries with values 0 and 1: the record is private with
+parameter 8/255, for a table of any size. -/
+theorem byte_private {n : ℕ} (hn : 0 < n) {X Q : Type*} [MeasurableSpace X] [MeasurableSpace Q]
+    {φ : Q × X → ℝ} {guess : Q → ℝ} (hφ : Measurable φ) (hg : Measurable guess)
+    (A : Analyst Q Answer) (binary : ∀ p, φ p = 0 ∨ φ p = 1) (t : ℕ) :
+    Private (record (n := n) (3/8) 1 hφ hg A (gridNoise (1 / n)) (gridScale (1 / n) byte) t)
+      (8/255) 0 :=
+  (record_private_grid hφ hg A (3/8) 1 hn (by norm_num [byte]) (by norm_num [byte]) binary t).mono
+    (by push_cast; linarith [byte_log.2]) le_rfl
+
+/-- The same noise with 73728 rows: ten queries are answered within 1/2, except with chance
+1/10, until a guess has missed by more than 1/4. -/
+theorem byte_accurate {X Q : Type*} [MeasurableSpace X] [MeasurableSpace Q] {φ : Q × X → ℝ}
+    {guess : Q → ℝ} (μ : Measure X) [IsProbabilityMeasure μ] (hφ : Measurable φ)
+    (hg : Measurable guess) (A : Analyst Q Answer) (binary : ∀ p, φ p = 0 ∨ φ p = 1) :
+    (law (gridNoise (1 / (73728 : ℕ))) μ 73728 (gridScale (1 / (73728 : ℕ)) byte)).real
+      {w | ∃ i < 10, misses μ hφ hg A (1/2) 1 (i+1) w < 1 ∧
+        ¬ ∃ r, signal (game (3*(1/2)/4) 1 hφ hg) A (i+1) w = .inr r ∧
+          |r - population φ μ (action (game (3*(1/2)/4) 1 hφ hg) A i w)| < 1/2} ≤ 1/10 := by
+  have log : Real.log 400 ≤ 6 := by
+    rw [Real.log_le_iff_le_exp (by norm_num), show (6 : ℝ) = (6 : ℕ) * 1 by norm_num,
+      Real.exp_nat_mul]
+    exact le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) Real.exp_one_gt_d9.le 6)
+  refine accurate_grid hφ hg A μ (by norm_num) (by norm_num [byte]) (by norm_num [byte])
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) one_pos binary ?_ ?_
+  · rw [show (4 * ((10 : ℕ) : ℝ) / (1/10)) = 400 by norm_num]
+    push_cast
+    linarith [byte_log.1]
+  · push_cast
+    linarith [byte_log.2]
 
 /-- The mean without noise is not private, for any parameter and any size. -/
 theorem exact_mean_not_private {n : ℕ} (i : Fin n) (ε : ℝ) {δ : ℝ≥0∞} (hδ : δ < 1) :
@@ -76,7 +118,7 @@ theorem good_guesses {n m : ℕ} {τ β : ℝ} (hτ : 0 < τ) (hτ' : τ ≤ 1) 
     (hm : 0 < m) (hφ : Measurable φ) (hg : Measurable guess) (A : Analyst Q Answer)
     (φ_nn : ∀ p, 0 ≤ φ p) (φ_le : ∀ p, φ p ≤ 1) (size : 2 / (scale τ β m * (τ / 8)) ≤ n)
     (good : ∀ q, |population φ μ q - guess q| ≤ τ / 2) :
-    (law μ n (scale τ β m)).real {w | ∃ i < m, ¬ ∃ r,
+    (law laplace μ n (scale τ β m)).real {w | ∃ i < m, ¬ ∃ r,
       signal (game (3*τ/4) 1 hφ hg) A (i+1) w = .inr r ∧
         |r - population φ μ (action (game (3*τ/4) 1 hφ hg) A i w)| < τ} ≤ β := by
   have := accurate (B := 1) μ hτ hτ' hβ hβ' hm one_pos hφ hg A φ_nn φ_le (by simpa using size)
@@ -86,7 +128,7 @@ theorem good_guesses {n m : ℕ} {τ β : ℝ} (hτ : 0 < τ) (hτ' : τ ≤ 1) 
 0.1, with chance 95%, as long as no guess has missed by more than 0.05. -/
 theorem hundred_queries (hφ : Measurable φ) (hg : Measurable guess) (A : Analyst Q Answer)
     (φ_nn : ∀ p, 0 ≤ φ p) (φ_le : ∀ p, φ p ≤ 1) :
-    (law μ 1382400 (scale (1/10) (1/20) 100)).real {w | ∃ i < 100,
+    (law laplace μ 1382400 (scale (1/10) (1/20) 100)).real {w | ∃ i < 100,
       misses μ hφ hg A (1/10) 1 (i+1) w < 1 ∧ ¬ ∃ r,
         signal (game (3*(1/10)/4) 1 hφ hg) A (i+1) w = .inr r ∧
           |r - population φ μ (action (game (3*(1/10)/4) 1 hφ hg) A i w)| < 1/10} ≤ 1/20 := by
