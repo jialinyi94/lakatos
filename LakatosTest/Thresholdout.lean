@@ -10,12 +10,12 @@ open Lakatos Mechanisms Thresholdout MeasureTheory ProbabilityTheory ResearchGam
 open scoped ENNReal
 
 /-- A close guess is returned and uses no budget. -/
-theorem close_guess : step (3/4) (1, 0) (1/2) (1/4) (0, 0, 0) = ((1, 0), .inr (1/4)) := by
+theorem close_guess : step (3/4 : ℝ) (1, 0) (1/2) (1/4) (0, 0, 0) = ((1, 0), .inr (1/4)) := by
   have : ¬ (3/4 : ℝ) + 0 + 0 < |1/2 - 1/4| := by rw [abs_of_nonneg] <;> norm_num
   simp only [step, one_ne_zero, if_false, this]
 
 /-- A guess far from the mean on the table uses budget, and the noisy mean is returned. -/
-theorem far_guess : step (3/4) (1, 0) 1 0 (0, 1/8, 5) = ((0, 5), .inr (9/8)) := by
+theorem far_guess : step (3/4 : ℝ) (1, 0) 1 0 (0, 1/8, 5) = ((0, 5), .inr (9/8)) := by
   have : (3/4 : ℝ) + 0 + 0 < |1 - 0| := by rw [abs_of_nonneg] <;> norm_num
   simp only [step, one_ne_zero, if_false, this, if_true]
   norm_num

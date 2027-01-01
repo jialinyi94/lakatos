@@ -1,3 +1,4 @@
+import LakatosTest.Encoding
 import LakatosRuntime
 import Mathlib.Data.Rat.Floor
 import Lakatos.Mechanisms.BernoulliTesting
@@ -9,13 +10,6 @@ import Lakatos.Mechanisms.AlphaSpending
 models fresh independent observations. It is an assumption of these demos. -/
 namespace LakatosTest
 open Lakatos LakatosRuntime Lean
-
-scoped instance : ToJson ℚ := ⟨fun x => toJson (x.num, x.den)⟩
-
-scoped instance : FromJson ℚ where
-  fromJson? j := do
-    let (n,d) ← fromJson? (α := Int × Nat) j
-    if h : d = 0 then throw "Zero denominator" else return Rat.normalize n d h
 
 scoped instance : ToJson Fraction := ⟨fun x => toJson x.val⟩
 

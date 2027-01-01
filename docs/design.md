@@ -331,7 +331,7 @@ Thresholdout (Dwork, Feldman, Hardt, Pitassi, Reingold, Roth 2015) answers queri
 - If \(|\bar\phi_q-g(q)|\le T+\gamma+\eta\), it answers \(g(q)\).
 - Otherwise it answers \(\bar\phi_q+\xi\), uses one unit of budget, and draws \(\gamma\) again.
 
-Here \(\eta\), \(\gamma\) and \(\xi\) are independent Laplace noise with scales \(4\sigma\), \(2\sigma\) and \(\sigma\). Without budget it refuses to answer. `Lakatos.Mechanisms.Thresholdout` defines this as a game, whose world is the table together with all the noise.
+For the continuous version, \(\eta\), \(\gamma\) and \(\xi\) are independent Laplace noise with scales \(4\sigma\), \(2\sigma\) and \(\sigma\). Without budget it refuses to answer. `Lakatos.Mechanisms.Thresholdout` defines this as a game, whose world is the table together with all the noise.
 
 `Thresholdout.record_private` proves that, for every analyst and every number of queries, the record of all answers is private with parameter \(2B/(\sigma n)\) and \(\delta=0\). The guesses and the analyst are fixed and do not depend on the table. The record does not include the noise \(\gamma\), which several queries share.
 
@@ -380,6 +380,30 @@ These factors multiply over the units of budget. `Lakatos.Mechanisms.Thresholdou
 This says something only if \(\delta<1\), that is, if \(a>B\,p\,u^2/2\). For fixed \(n\) and \(\sigma\) the bound does not in general give an \(a\) that grows like \(\sqrt B\). The square root is in the number of rows. Fix \(a>0\), \(\sigma>0\) and a target \(\delta_0\in(0,1)\), and fix a power \(p\ge 2\) of 2 with \(p-1\ge 2\ln(1/\delta_0)/a\). Then \(n\ge\frac{2}{\sigma}\sqrt{Bp/a}\) rows give \(\delta\le\delta_0\).
 
 The paper uses a composition theorem and a transfer theorem of Nissim and Stemmer here. Its proof needs \(\tau\) and \(\beta\) to be small enough for the constant 80. The proof here uses neither theorem, and the constant 80 holds for all \(0<\tau\le 1\) and \(0<\beta\le 1\).
+
+### Thresholdout on a grid
+
+The local host can answer binary queries with exact rational arithmetic. A question may include the training estimate itself. A new question can depend on all earlier replies. Assume a fixed analyst with no other access to the private table. In the executable version the table entries and questions have countable types with measurable singletons.
+
+The proofs share two facts across noise distributions. `Shifts` bounds the cost of translating noise by a permitted distance. `Tails` bounds the chance of large noise. The continuous Laplace law allows every shift. For binary row scores the table mean changes by zero or one grid step in either direction when replacing a single row. The three shifts needed for the privacy proof are therefore on the grid with step \(h=1/n\). The guesses and the threshold can be arbitrary rationals. A general fractional row score may require a finer grid and a new proof.
+
+Take a byte cutoff \(c\) from 1 through 255 and set \(q=c/256\). Count consecutive blocks of \(d\) bytes in which every byte is below \(c\). With fresh independent uniform bytes the chance of continuing is \(q^d\). The loop terminates almost surely. The difference of two independent counts times \(h\) gives two-sided geometric noise. Use separate draws with block lengths 1 for the comparison, 4 for the noisy mean, and 2 for the initial and refreshed thresholds. The effective scale is \(\sigma=h/(4\ln(1/q))\). The tail bound has an additional factor of two, allowed by the general proof.
+
+- `drawAll_law` and `noise_law` identify the joint law of all draws. The model supplies one independent tape per count. The [SampCert check](../integrations/SampCert/README.md) independently relates each count to the upstream geometric sampler.
+- `rule_game` gives equality for any recorded prefix. `play_game` extends it to adaptive play, matching every action and every public signal. Both games use the same `step` and `state` functions.
+- `private_bytes` bounds the probability ratio for any event in any finite public transcript under replacement of one row, for \(n\ge1\). The privacy parameters are \(\varepsilon=8B\ln(1/q)\) and \(\delta=0\). Keep the counts and ledger private.
+- `accurate_bytes` applies for independent rows drawn from one population, independent of the random tapes, with \(m,B\ge1\), \(0<\tau,\beta\le1\) and \(T=3\tau/4\). It suffices that
+
+\[
+24\ln(4m/\beta)\le n\tau\ln(1/q),\qquad
+64B\ln(1/q)\le\tau.
+\]
+
+Except with probability at most \(\beta\), among the first \(m\) queries each query with fewer than \(B\) misses through that query receives a number within \(\tau\) of its population mean. A refusal there counts as failure. The square-root sample bound in the continuous section has only been proved for continuous noise.
+
+The demo uses 1,100 synthetic rain rows, \(T=1/25\), \(B=2\) and \(c=248\). The privacy bound applies, while the accuracy conditions above do not hold for this configuration. Round zero records four signed integers, the starting threshold draw and the three draws for the query. Later rounds use zero in the first position. All fresh counts for a round are drawn before scoring that question. On a correction the next threshold draw replaces the current one. Once the budget reaches zero, the next query receives a refusal and the host closes the ledger.
+
+The implementation assumes independent uniform bytes from the operating system. The Lean results concern the mathematical byte streams and the pure rule. They leave the host's I/O, timing, access control and ledger integrity to the operator. The logical count assigns a default on a null event. The host never substitutes a value after a timeout.
 
 ### Ladder
 
@@ -470,7 +494,7 @@ The Ladder uses one scoring function over ordered fields with rounding. The exec
 
 `Mechanisms.Disclosure.rule_law` identifies the first answer distribution at each world with `Selection.disclose` for a coin with the stated probability of heads. The rule always uses the first coin and the host closes after one request. The demo fixes world 1 to illustrate the noisy branch. The optimality calculation in Section 9 assumes a uniform world.
 
-Thresholdout still uses real arithmetic and continuous Laplace laws. SampCert provides a verified [discrete Laplace sampler](https://github.com/leanprover/SampCert/blob/main/SampCert/Samplers/Laplace/Properties.lean) and [private threshold queries](https://github.com/leanprover/SampCert/blob/main/SampCert/DifferentialPrivacy/Queries/AboveThresh/Privacy.lean). An implementation using those primitives would need to account for quantization, the distribution of numerical answers and the effect of adaptive queries on the whole transcript. The current continuous guarantees do not establish those properties for a discrete implementation.
+Thresholdout runs on a grid. The [discrete results](#thresholdout-on-a-grid) use the same threshold comparison as the continuous version and account for the discrete sampling law. To select a noise family explicitly, the definitions `noise`, `coins`, `record` and `law` now take a noise law argument. Pass `laplace` to recover the continuous definitions. For calls to `step` or `state` made only with numeric literals, annotate the threshold as `ℝ` or `ℚ` to select the arithmetic.
 
 ### Local execution
 
@@ -516,6 +540,9 @@ In the sequential examples the host assumes fresh independent uniform bytes. The
 | `Lakatos.Mechanisms.Ladder` | Optional. A leaderboard whose score follows the best population loss |
 | `Lakatos.Privacy` | Optional. Differential privacy of a mechanism, and processing |
 | `Lakatos.Privacy.Generalization` | Optional. A statistic chosen by a private mechanism is close to its population mean |
+| `Lakatos.Privacy.Noise` | Optional. Shift and tail conditions shared by the two noise families |
+| `Lakatos.Privacy.Geometric` | Optional. Two-sided geometric noise and its guarantees |
+| `Lakatos.Privacy.ByteSampler` | Optional. From independent uniform bytes to geometric counts |
 | `Lakatos.Privacy.Laplace` | Optional. Laplace noise: tails, and the cost of a shift |
 | `Lakatos.Mechanisms.Thresholdout` | Optional. The mechanism as a game |
 | `Lakatos.Mechanisms.Thresholdout.Privacy` | Optional. Its answers are private |
@@ -523,6 +550,11 @@ In the sequential examples the host assumes fresh independent uniform bytes. The
 | `Lakatos.Mechanisms.Thresholdout.Segments` | Optional. A run as a sequence of runs with budget 1 |
 | `Lakatos.Mechanisms.Thresholdout.ApproximatePrivacy` | Optional. A second privacy bound, with an explicit \(\delta\) |
 | `Lakatos.Mechanisms.Thresholdout.Accuracy` | Optional. Its answers are close to the population means |
+| `Lakatos.Mechanisms.Thresholdout.Discrete` | Optional. Privacy and accuracy for binary scores on a grid |
+| `Lakatos.Mechanisms.Thresholdout.Exact` | Optional. Exact rule, replay and adaptive correspondence |
+| `Lakatos.Mechanisms.Thresholdout.Tapes` | Optional. Joint law of integer inputs |
+| `Lakatos.Mechanisms.Thresholdout.Execution` | Optional. Privacy and accuracy for the rational transcript under independent bytes |
+| `LakatosRuntime.Thresholdout` | Optional. Input source for a trusted host |
 | `LakatosTest.ChooseTrial` | A game whose signals depend on the analyst's choice of trial, and a game that reveals the world at once, for which the conclusion of `info_le` fails |
 | `LakatosTest.FivePairs` | Five independent fair trials without ties, so 32 equally likely outcomes. Every analyst who knows only which trials agree has exactly one false alarm. By `transfer`, so does every analyst who sees nothing. Some analyst who sees the outcomes has two, by naming the winner of the first trial. |
 | `LakatosTest.OneBit` | Two bits of feedback with the same distribution and different guarantees |
@@ -537,13 +569,14 @@ In the sequential examples the host assumes fresh independent uniform bytes. The
 | `LakatosTest.RandomizedResponse` | Two adaptive rounds, and two signals that reveal a secret only together |
 | `LakatosTest.Holdout` | A bound that is reached, the cost of going on after a pass, and exploration data that are not independent |
 | `LakatosTest.Rain` | A fixed integer test and the probability of a false pass across five adaptive submissions |
-| `LakatosTest.Environments`, `LakatosTest.SequentialEnvironments`, `LakatosTest.Runtime` | Eight executable fixtures, their ledger checks and replay tests |
+| `LakatosTest.Environments`, `LakatosTest.SequentialEnvironments`, `LakatosTest.ThresholdoutEnvironment`, `LakatosTest.Runtime` | Nine executable fixtures, their ledger checks and replay tests |
 | `LakatosTest.MaxInformation` | The additive error, dependence on the law of the data, and rounds bounded without the history |
 | `LakatosTest.Privacy` | Randomized response is private. Showing the table is not, and its means need not carry over |
 | `LakatosTest.Thresholdout` | Single queries, numbers for the privacy bound and the accuracy, and the exact mean is not private |
+| `LakatosTest.ThresholdoutExact` | Exact comparisons at the boundary, refresh, negative answers and refusal |
 | `LakatosTest.Ladder` | Single submissions, numbers for the sample size, and a board with exact scores that fails |
 | `LakatosTest.Audit` | The acceptance list. It fails on a missing theorem or an axiom outside `propext`, `Quot.sound` and `Classical.choice`. |
 
-`import Lakatos` provides the core and none of the optional modules or tests. `bash check.sh` builds every module under `Lakatos/` and the tests, with every warning treated as an error. It then runs all eight examples on the local host. It must leave a clean checkout clean.
+`import Lakatos` provides the core and none of the optional modules or tests. `bash check.sh` builds every module under `Lakatos/` and the tests, with every warning treated as an error. It then runs all nine examples on the local host. It must leave a clean checkout clean.
 
 The only direct dependency is Mathlib v4.32.2, which supplies measurability, filtrations and adapted processes. `lean-toolchain` pins Lean 4.32.2. Lakatos and Mathlib both use Apache-2.0.

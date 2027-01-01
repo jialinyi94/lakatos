@@ -1,3 +1,4 @@
+import LakatosTest.ThresholdoutEnvironment
 import LakatosTest.Environments
 import LakatosTest.SequentialEnvironments
 
@@ -103,5 +104,32 @@ def checkRuntime : IO Unit := IO.FS.withTempDir fun dir => do
   let ledger ← IO.FS.readFile spend.path
   IO.FS.writeFile spend.path (ledger.replace "[[1,40],true]" "[[1,40],false]")
   rejects "Signal mismatch" spend.replay
+
+  -- On these questions the true table mean is 7/10. The first guess is
+  -- exactly on the noisy boundary, so only rounds two and four spend budget.
+  let study := thresholdout (dir / "thresholdout")
+  let fixed := { study with input := fun i => pure <| match i with
+    | 0 => (11, 0, 0, 0)
+    | 1 => (0, -1, 11, 220)
+    | 3 => (0, 0, -22, 0)
+    | _ => (0, 0, 0, 0) }
+  expect ((← fixed.create) == .inl ())
+  expect ((← fixed.step (0, 3/4)) == .inr (3/4))
+  expect ((← fixed.step (0, 3/4)) == .inr (71/100))
+  expect ((← fixed.step (0, 3/5)) == .inr (3/5))
+  expect ((← fixed.step (0, 0)) == .inr (17/25))
+  expect ((← fixed.step (0, 0)) == .inl ())
+  let reopened := { study with input := fun _ => throw (IO.userError "Unexpected draw") }
+  expect ((← reopened.replay) ==
+    #[.inr (3/4), .inr (71/100), .inr (3/5), .inr (17/25), .inl ()])
+  rejects "Study closed" (reopened.step (0, 0))
+  let record ← IO.FS.readFile study.path
+  IO.FS.writeFile study.path (record.replace "[71,100]" "[7,10]")
+  rejects "Signal mismatch" reopened.replay
+
+  let live := thresholdout (dir / "live")
+  discard live.create
+  let y ← live.step (2, 1/2)
+  expect (y.isRight && (← live.replay) == #[y])
 
 end LakatosTest

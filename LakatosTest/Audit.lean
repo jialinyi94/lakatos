@@ -21,6 +21,7 @@ import LakatosTest.Selection
 import LakatosTest.SequentialEnvironments
 import LakatosTest.SequentialMean
 import LakatosTest.Thresholdout
+import LakatosTest.ThresholdoutExact
 import LakatosTest.TwoRounds
 import LakatosTest.Uncountable
 
@@ -285,6 +286,22 @@ run_cmd
     ``LakatosTest.Ladder.above_one,
     ``LakatosTest.Ladder.thousand_submissions,
     ``LakatosTest.Ladder.exact_scores_fail,
+    ``Lakatos.ByteSampler.keep_prob,
+    ``Lakatos.ByteSampler.survives_prob,
+    ``Lakatos.ByteSampler.stops,
+    ``Lakatos.ByteSampler.count_eq,
+    ``Lakatos.ByteSampler.count_prob,
+    ``Lakatos.ByteSampler.count_law,
+    ``Lakatos.ByteSampler.signed_law,
+    ``Lakatos.ByteSampler.drawAll_law,
+    ``Lakatos.Mechanisms.Thresholdout.step_cast,
+    ``Lakatos.Mechanisms.Thresholdout.rule_game,
+    ``Lakatos.Mechanisms.Thresholdout.reply_embedding,
+    ``Lakatos.Mechanisms.Thresholdout.play_game,
+    ``Lakatos.Mechanisms.Thresholdout.noise_law,
+    ``Lakatos.Mechanisms.Thresholdout.private_bytes,
+    ``Lakatos.Mechanisms.Thresholdout.accurate_bytes,
+    ``LakatosTest.ThresholdoutExact.replies,
     ``LakatosTest.Thresholdout.close_guess,
     ``LakatosTest.Thresholdout.far_guess,
     ``LakatosTest.Thresholdout.refused,
