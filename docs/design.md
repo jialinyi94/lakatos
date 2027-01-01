@@ -385,11 +385,34 @@ The proof counts histories and does not use privacy. Scores never rise, and afte
 
 The guarantee is about the best loss so far, not about the loss of every submission. In `LakatosTest.Ladder`, a board that shows the exact mean loss of every submission fails for every \(n\ge 1\). With \(2n\) possible rows, the analyst learns from \(2n\) submissions which rows are in the table. Submission \(2n+1\) has mean loss 0 on the table, while every submission has population loss at least \(1/2\).
 
-## 9. Scope
+## 9. The best feedback under a risk limit
 
-One analyst, discrete time and perfect recall. Later optional modules are planned for mechanisms that are optimal under an error limit. None of that is proved here yet. The library has no catalogue of statistical tests, runtime, session storage, access control, data connectors or record format. It does not say whether a real study followed a given game.
+Feedback can help with a task and at the same time help to pick a wrong claim. `Lakatos.Selection.Disclosure` says how much it can be worth if the risk is limited. One analyst sees the feedback, uses it to solve the task, and uses the same feedback to choose one claim.
 
-## 10. Library and tests
+`choiceValue_le_risk` holds for any information \(\mathcal F\). Answers and claims are countable with measurable singletons, so every map between them is measurable. Signals may still be of any type. Answer \(u\) solves the task in the worlds \(A_u\), and claim \(h\) is wrong in the measurable set \(W_h\) of worlds. Suppose that there are a measurable event \(S\) and a map \(f\) from answers to claims with \(A_u\subseteq S\cup W_{f(u)}\) for every \(u\). Outside \(S\), a right answer then names a wrong claim. So the chance to solve the task is at most
+
+\[
+P(S)+\text{selectionRisk}.
+\]
+
+For a yes or no fact the bound is reached. Let \(t(w)\) be the fact, let \(R\) be an event, and let claim \(h\) be wrong in the worlds of \(R\) where \(t(w)=h\). A mechanism is a Markov kernel from worlds to signals of any type. It may use \(t\), \(R\) and fresh randomness, and the analyst sees only the signal. `worth` is the best chance to name \(t(w)\) from the signal, and `risk` is the greatest chance that a claim chosen from the signal is wrong. Suppose that both values of \(t\) have chance \(P(R)/2\) in \(R\), with \(P(R)>0\). Then, for a limit \(\alpha\) on the risk:
+
+| Limit | The best feedback |
+|---|---|
+| \(\alpha<P(R)/2\) | No mechanism qualifies, even one that reveals nothing. A fixed claim already has risk \(P(R)/2\) (`no_mechanism`) |
+| \(P(R)/2\le\alpha\le P(R)\) | Worth \(P(R^c)+\alpha\), and no mechanism with risk at most \(\alpha\) is worth more (`best_disclosure`) |
+
+The second line is reached by `disclose`. It tells the fact truthfully outside \(R\), and with chance \(\alpha/P(R)\) in \(R\). Otherwise it tells the opposite. Its risk is exactly \(\alpha\). For \(\alpha\ge P(R)\) the truth may always be told, since the risk is never more than \(P(R)\).
+
+In `LakatosTest.Disclosure` there are 32 equally likely worlds, and two claims that are wrong in world 0 and in world 1. The task is to tell whether the world is odd. With a 5% limit the best feedback is worth \(79/80=98.75\%\). It tells the truth with chance \(4/5\) in worlds 0 and 1, and always elsewhere. With a 3% limit no mechanism qualifies, even one that reveals nothing: one claim must be chosen, and a fixed claim already has risk \(1/32\).
+
+These results are about one claim. Several claims chosen from the same feedback need another bound, such as `any_report`.
+
+## 10. Scope
+
+One analyst, discrete time and perfect recall. Section 9 finds the best feedback for one round, one claim and a yes or no fact. For more rounds no mechanism is proved to be the best. The library has no catalogue of statistical tests, runtime, session storage, access control, data connectors or record format. It does not say whether a real study followed a given game.
+
+## 11. Library and tests
 
 | Module | Contents |
 |---|---|
@@ -399,6 +422,7 @@ One analyst, discrete time and perfect recall. Later optional modules are planne
 | `Lakatos.Sequential.Evidence` | Optional. `Safe`, adaptive choice and Ville's inequality |
 | `Lakatos.Sequential.ErrorControl` | Optional. `evidence`, `falseReport` and `all_analysts`. `import Lakatos.Sequential` loads both. |
 | `Lakatos.Selection` | Optional. `choiceValue`, `selectionRisk`, their exact values, their comparison across feedback, and `any_report` |
+| `Lakatos.Selection.Disclosure` | Optional. What feedback can be worth under a risk limit, and the best mechanism for a yes or no fact |
 | `Lakatos.Leakage` | Optional. `leakage`, processing of signals, and bounds on `selectionRisk` |
 | `Lakatos.Leakage.Composition` | Optional. Leakage over several rounds and in a game |
 | `Lakatos.Leakage.MaxInformation` | Optional. Approximate max-information, risk, processing and composition |
@@ -423,6 +447,7 @@ One analyst, discrete time and perfect recall. Later optional modules are planne
 | `LakatosTest.Pitfalls` | The failures listed in section 5 |
 | `LakatosTest.Selection` | Choosing from `info` is choosing from the signals seen. A finished data set may be explored in any order, when each claim has a test with its own timeline. One report and two reports have different risks. |
 | `LakatosTest.Feedback` | Two signals of one fair bit each. Their risks differ, and so does their worth for a given task. |
+| `LakatosTest.Disclosure` | The best feedback on 32 worlds with a 5% limit, and a limit that no mechanism meets |
 | `LakatosTest.Leakage` | A yes or no answer, the bound next to the exact risk, and processing that looks at the data again |
 | `LakatosTest.RandomizedResponse` | Two adaptive rounds, and two signals that reveal a secret only together |
 | `LakatosTest.Holdout` | A bound that is reached, the cost of going on after a pass, and exploration data that are not independent |

@@ -1,5 +1,6 @@
 import Lean
 import LakatosTest.ChooseTrial
+import LakatosTest.Disclosure
 import LakatosTest.Feedback
 import LakatosTest.FivePairs
 import LakatosTest.Holdout
@@ -59,6 +60,15 @@ run_cmd
     ``Lakatos.Selection.selectionRisk_bot,
     ``Lakatos.Selection.selectionRisk_visible,
     ``Lakatos.Selection.selectionRisk_table,
+    ``Lakatos.Selection.choiceValue_le_risk,
+    ``Lakatos.Selection.worth_le,
+    ``Lakatos.Selection.fixed_le_risk,
+    ``Lakatos.Selection.disclose_markov,
+    ``Lakatos.Selection.disclose_cell,
+    ``Lakatos.Selection.risk_disclose,
+    ``Lakatos.Selection.worth_disclose,
+    ``Lakatos.Selection.best_disclosure,
+    ``Lakatos.Selection.no_mechanism,
     ``Lakatos.Leakage.one_le_leakage,
     ``Lakatos.Leakage.leakage_indep,
     ``Lakatos.Leakage.leakage_le_card,
@@ -172,6 +182,8 @@ run_cmd
     ``LakatosTest.Feedback.choosing_matters,
     ``LakatosTest.Feedback.limit,
     ``LakatosTest.Feedback.worth,
+    ``LakatosTest.Disclosure.five_percent,
+    ``LakatosTest.Disclosure.three_percent,
     ``LakatosTest.Leakage.binary,
     ``LakatosTest.Leakage.bound_and_risk,
     ``LakatosTest.Leakage.reread,
