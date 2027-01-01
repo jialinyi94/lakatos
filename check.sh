@@ -4,8 +4,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 # Download the compiled Mathlib files imported here instead of building them.
-sed -n 's/^import \(Mathlib[^ ]*\).*/\1/p' Lakatos/*.lean LakatosTest/*.lean |
+find Lakatos LakatosTest -name '*.lean' -exec sed -n 's/^import \(Mathlib[^ ]*\).*/\1/p' {} + |
   sort -u | xargs lake exe cache get
-lake build --wfail
+# `import Lakatos` leaves out the optional modules, so name every module here.
+find Lakatos -name '*.lean' | sed 's|/|.|g; s|\.lean$||' | sort |
+  xargs lake build --wfail Lakatos
 lake build --wfail LakatosTest
 echo "All checks passed."

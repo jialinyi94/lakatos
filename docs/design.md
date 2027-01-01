@@ -74,28 +74,52 @@ The amount of feedback does not settle whether it is safe. In `OneBit`, an analy
 
 ## 4. What is left to each theorem
 
-The following are arguments of a theorem, not parts of a game: a probability law or class of laws, the admissible analysts, the hypotheses, the meaning of a report, the error criterion and its level. They cannot be derived from the signals.
+A game contains no statistics. The following are arguments of a theorem, not parts of a game: a probability law or class of laws, the admissible analysts, the hypotheses, the meaning of a report, the error criterion and its level. They cannot be derived from the signals.
 
 Stopping times come from Mathlib. A game has no stopping time of its own.
 
 A theorem in probability should ask for a filtration or a probability space where that is enough, and receive `info` when it is applied to a game.
 
-## 5. Scope
+## 5. Evidence over time
 
-One analyst, discrete time and perfect recall. The library has no statistical methods, runtime, session storage, access control, data connectors or record format. It does not say whether a real study followed a given game.
+`Lakatos.Sequential` is an optional part of the library for guarantees that hold however an analyst reacts to results. `import Lakatos` does not load it. It adds no field to a game and needs no dependency beyond Mathlib.
 
-## 6. Library and tests
+Its unit is a multiplier \(g\ge 0\) applied to the evidence after one new observation. For a probability law \(P\) and the information \(\mathcal H\) held before the observation, `Safe P H g` says that
+
+\[
+\int_B g\,dP\le P(B)\quad\text{for every event } B\in\mathcal H,
+\]
+
+so the conditional mean of \(g\) given \(\mathcal H\) is at most one.
+
+| Theorem | Statement |
+|---|---|
+| `Safe.wealth` | Multiplying a weight known in \(\mathcal H\) by a safe multiplier does not increase its mean on any event in \(\mathcal H\). |
+| `Safe.choose` | If each fixed choice gives a safe multiplier, so does a choice made from the information in \(\mathcal H\), provided there are countably many choices. |
+| `ville` | If a nonnegative process never grows on average given what is known, the probability that it ever reaches one is at most its initial mean. |
+
+`Safe.choose` is the step that covers adaptivity. Its hypothesis is about fixed choices, and how the analyst chooses does not enter it. Countability cannot be dropped. In `LakatosTest.Uncountable`, every fixed choice is safe and a choice copied from the known data reaches any threshold with certainty. Games themselves have no such restriction.
+
+The library defines no particular test and assumes nothing about real data. Whoever supplies a multiplier must prove that it is safe under the stated hypothesis and data model.
+
+## 6. Scope
+
+One analyst, discrete time and perfect recall. The library has no catalogue of statistical tests, runtime, session storage, access control, data connectors or record format. It does not say whether a real study followed a given game.
+
+## 7. Library and tests
 
 | Module | Contents |
 |---|---|
 | `Lakatos.Game` | `ResearchGame`, `Analyst`, `view`, `signal`, `action` and their equations |
 | `Lakatos.Information` | `info`, adaptedness and external availability |
 | `Lakatos.Coarsen` | `coarsen`, `simulate` and the transfer of guarantees |
+| `Lakatos.Sequential.Evidence` | Optional. `Safe`, adaptive choice and Ville's inequality |
 | `LakatosTest.ChooseTrial` | A game whose signals depend on the analyst's choice of trial, and a game that reveals the world at once, for which the conclusion of `info_le` fails |
 | `LakatosTest.FivePairs` | Five independent fair trials without ties, so 32 equally likely outcomes. Every analyst who knows only which trials agree has exactly one false alarm. By `transfer`, so does every analyst who sees nothing. Some analyst who sees the outcomes has two, by naming the winner of the first trial. |
 | `LakatosTest.OneBit` | Two bits of feedback with the same distribution and different guarantees |
+| `LakatosTest.Uncountable` | With uncountably many choices, safety of each fixed choice does not carry over to an adaptive one |
 | `LakatosTest.Audit` | The acceptance list. It fails on a missing theorem or an axiom outside `propext`, `Quot.sound` and `Classical.choice`. |
 
-`import Lakatos` provides the library and none of the tests. `bash check.sh` builds both with every warning treated as an error, and must leave a clean checkout clean.
+`import Lakatos` provides the core and none of the optional modules or tests. `bash check.sh` builds every module under `Lakatos/` and the tests, with every warning treated as an error, and must leave a clean checkout clean.
 
 The only direct dependency is Mathlib v4.32.2, which supplies measurability, filtrations and adapted processes. `lean-toolchain` pins Lean 4.32.2. Lakatos and Mathlib both use Apache-2.0.

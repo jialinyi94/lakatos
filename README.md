@@ -39,10 +39,11 @@ To run `lake build` directly, first run `lake exe cache get`. Otherwise Lake com
 | [`Lakatos/Game.lean`](Lakatos/Game.lean) | Games, analysts and the interaction they determine |
 | [`Lakatos/Information.lean`](Lakatos/Information.lean) | The analyst's information as a filtration |
 | [`Lakatos/Coarsen.lean`](Lakatos/Coarsen.lean) | Comparing two feedback mechanisms |
+| [`Lakatos/Sequential/`](Lakatos/Sequential) | Optional. Evidence collected over time, with choices that depend on earlier results |
 | [`LakatosTest/`](LakatosTest) | Small worked games and the list of theorems that `check.sh` requires |
 | [`docs/design.md`](docs/design.md) | Definitions, what is left out and why |
 
-In a project that requires Lakatos, `import Lakatos` provides the library without the tests.
+In a project that requires Lakatos, `import Lakatos` provides the core. Import the optional modules by name, for example `import Lakatos.Sequential.Evidence`.
 
 Earlier versions defined certificates, replay and finite protocols. Those definitions have been removed. Projects that use them can stay on commit [`61e4d3a`](https://github.com/jialinyi94/lakatos/tree/61e4d3a55272bcb58887941da1bc992b82493017).
 

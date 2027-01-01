@@ -2,6 +2,7 @@ import Lean
 import LakatosTest.ChooseTrial
 import LakatosTest.FivePairs
 import LakatosTest.OneBit
+import LakatosTest.Uncountable
 
 /- The fixed acceptance list, run by check.sh. A missing theorem or an axiom
 outside Lean's standard three is an error. -/
@@ -27,6 +28,9 @@ run_cmd
     ``Lakatos.ResearchGame.coupling,
     ``Lakatos.ResearchGame.info_coarsen_le,
     ``Lakatos.ResearchGame.transfer,
+    ``Lakatos.Sequential.Safe.wealth,
+    ``Lakatos.Sequential.Safe.choose,
+    ``Lakatos.Sequential.ville,
     ``LakatosTest.ChooseTrial.runs,
     ``LakatosTest.ChooseTrial.adapts,
     ``LakatosTest.ChooseTrial.leaky_info,
@@ -36,7 +40,10 @@ run_cmd
     ``LakatosTest.FivePairs.level,
     ``LakatosTest.OneBit.hidden,
     ``LakatosTest.OneBit.disclosed,
-    ``LakatosTest.OneBit.same_counts]
+    ``LakatosTest.OneBit.same_counts,
+    ``LakatosTest.Uncountable.fixed_safe,
+    ``LakatosTest.Uncountable.chosen_unsafe,
+    ``LakatosTest.Uncountable.chosen_crosses]
   for name in accepted do
     for used in (← liftCoreM (collectAxioms name)) do
       unless used ∈ [``propext, ``Quot.sound, ``Classical.choice] do
