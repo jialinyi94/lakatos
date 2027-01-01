@@ -6,7 +6,7 @@
 
 <!-- Look for existing code before writing. Name the module or theorem for each item. "Reused existing code" is not enough. -->
 
-- Existing code you looked at: <!-- e.g. `Lakatos.Certified`, `List.countP_mono_left`, a Mathlib or FormalSLT lemma -->
+- Existing code you looked at: <!-- e.g. `Lakatos.ResearchGame.view`, `MeasurableSpace.comap_le_comap_of_eq_comp`, another Mathlib lemma -->
 - Where each new item comes from. Pick one:
   - Reused: which definition or theorem it calls.
   - Moved to a shared module: from where to where, and whether the old callers now use it.
@@ -16,7 +16,7 @@
 
 ## Definitions, statements and axioms
 
-<!-- If none changed, say so, and explain below how you checked. Otherwise list each definition or theorem statement that changed, how and why. A changed definition can change what every certificate means. List any new axiom or dependency. -->
+<!-- If none changed, say so, and explain below how you checked. Otherwise list each definition or theorem statement that changed, how and why. A changed definition can change what every theorem means. List any new axiom or dependency. -->
 
 ## Size
 

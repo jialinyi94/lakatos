@@ -1,2 +1,2 @@
-import Lakatos.Core
-import Lakatos.Interaction.Basic
+import Lakatos.Game
+import Lakatos.Information
