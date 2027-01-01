@@ -1,19 +1,24 @@
 import Lean
+import LakatosTest.AlphaSpending
+import LakatosTest.BernoulliTesting
 import LakatosTest.ChooseTrial
 import LakatosTest.Disclosure
 import LakatosTest.Environments
 import LakatosTest.Feedback
 import LakatosTest.FivePairs
+import LakatosTest.Fresh
 import LakatosTest.Holdout
 import LakatosTest.Ladder
 import LakatosTest.Leakage
 import LakatosTest.MaxInformation
 import LakatosTest.OneBit
+import LakatosTest.PairedComparison
 import LakatosTest.Pitfalls
 import LakatosTest.Privacy
 import LakatosTest.RandomizedResponse
 import LakatosTest.Rows
 import LakatosTest.Selection
+import LakatosTest.SequentialMean
 import LakatosTest.Thresholdout
 import LakatosTest.TwoRounds
 import LakatosTest.Uncountable
@@ -45,10 +50,15 @@ run_cmd
     ``Lakatos.ResearchGame.along_withInputs,
     ``Lakatos.ResearchGame.view_withInputs,
     ``Lakatos.ResearchGame.withInputs_congr,
+    ``Lakatos.ResearchGame.available_withInputs,
     ``Lakatos.Sequential.Safe.wealth,
     ``Lakatos.Sequential.Safe.choose,
     ``Lakatos.Sequential.ville,
     ``Lakatos.Sequential.all_analysts,
+    ``Lakatos.Sequential.wealth_nonneg,
+    ``Lakatos.Sequential.growth_safe,
+    ``Lakatos.Sequential.wealth_mean_le,
+    ``Lakatos.Sequential.wealth_crosses_le,
     ``Lakatos.Selection.selectionRisk_eq_choiceValue,
     ``Lakatos.Selection.choiceValue_mono,
     ``Lakatos.Selection.selectionRisk_mono,
@@ -102,6 +112,17 @@ run_cmd
     ``Lakatos.Mechanisms.Holdout.claim_le,
     ``Lakatos.Mechanisms.Holdout.reported_le,
     ``Lakatos.Mechanisms.Holdout.passed_card,
+    ``Lakatos.Mechanisms.BernoulliTesting.crosses_le,
+    ``Lakatos.Mechanisms.BernoulliTesting.mean_le,
+    ``Lakatos.Mechanisms.SequentialMean.crosses_le,
+    ``Lakatos.Mechanisms.SequentialMean.mean_le,
+    ``Lakatos.Mechanisms.PairedComparison.growth_score,
+    ``Lakatos.Mechanisms.PairedComparison.crosses_le,
+    ``Lakatos.Mechanisms.PairedComparison.mean_le,
+    ``Lakatos.Mechanisms.AlphaSpending.left_ge,
+    ``Lakatos.Mechanisms.AlphaSpending.shares_le,
+    ``Lakatos.Mechanisms.AlphaSpending.refused,
+    ``Lakatos.Mechanisms.AlphaSpending.certified_le,
     ``Lakatos.lintegral_le_of_events,
     ``Lakatos.Private.lintegral_le,
     ``Lakatos.Private.process,
@@ -212,6 +233,24 @@ run_cmd
     ``LakatosTest.Holdout.peeking,
     ``LakatosTest.Holdout.counts,
     ``LakatosTest.Holdout.replies,
+    ``LakatosTest.Fresh.draw_measurable,
+    ``LakatosTest.Fresh.draw_indep,
+    ``LakatosTest.Fresh.condExp_draw,
+    ``LakatosTest.BernoulliTesting.replies,
+    ``LakatosTest.BernoulliTesting.five_heads,
+    ``LakatosTest.BernoulliTesting.zero_chance,
+    ``LakatosTest.BernoulliTesting.independent,
+    ``LakatosTest.BernoulliTesting.repeated,
+    ``LakatosTest.SequentialMean.replies,
+    ``LakatosTest.SequentialMean.independent,
+    ``LakatosTest.SequentialMean.late_stake,
+    ``LakatosTest.PairedComparison.replies,
+    ``LakatosTest.PairedComparison.fair_baseline,
+    ``LakatosTest.PairedComparison.repeated,
+    ``LakatosTest.AlphaSpending.replies,
+    ``LakatosTest.AlphaSpending.fresh,
+    ``LakatosTest.AlphaSpending.alone,
+    ``LakatosTest.AlphaSpending.reuse_fails,
     ``LakatosTest.MaxInformation.error_counts,
     ``LakatosTest.MaxInformation.one_law,
     ``LakatosTest.MaxInformation.pair_needs_history,
