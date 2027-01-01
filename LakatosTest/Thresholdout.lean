@@ -33,7 +33,7 @@ theorem numbers {X Q : Type*} [MeasurableSpace X] [MeasurableSpace Q] {φ : Q ×
   norm_num at this ⊢
   exact this
 
-/-- For a large budget the second privacy bound is much better. With 20000 rows, noise
+/-- For a large budget the second privacy bound can be much better. With 20000 rows, noise
 1/10 and budget 10000, the first bound has parameter 10. The second has parameter 1/2
 and an error term of at most `exp (-11)`. -/
 theorem large_budget {X Q : Type*} [MeasurableSpace X] [MeasurableSpace Q] {φ : Q × X → ℝ}

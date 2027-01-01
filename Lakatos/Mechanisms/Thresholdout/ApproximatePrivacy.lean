@@ -1,7 +1,7 @@
 import Lakatos.Mechanisms.Thresholdout.Segments
 
-/- The record of Thresholdout is approximately private, with a parameter that grows
-with the square root of the budget. The record is read off a run on histories. -/
+/- An approximate privacy bound for the record of Thresholdout, with an explicit `δ`.
+The record is read off a run on histories. -/
 namespace Lakatos.Mechanisms.Thresholdout
 open MeasureTheory ProbabilityTheory ResearchGame
 open scoped ENNReal
@@ -143,7 +143,8 @@ theorem record_value {σ : ℝ} (hσ : 0 < σ) (t : ℕ) (s : Fin n → X) {E : 
 
 /-- **A second privacy bound.** Let `p` be a power of 2, at least 2, and let
 `u = 2 / (σ n)` be the cost of one unit of budget. For every `a`, the record is private
-with parameters `a` and `exp (B p (p-1) u^2 / 2 - a (p-1))`. -/
+with parameters `a` and `exp (B p (p-1) u^2 / 2 - a (p-1))`. The second parameter is
+below 1 exactly when `a > B p u^2 / 2`. -/
 theorem record_private_approx {σ : ℝ} (hσ : 0 < σ) (φ_nn : ∀ p, 0 ≤ φ p) (φ_le : ∀ p, φ p ≤ 1)
     (t : ℕ) (j : ℕ) (a : ℝ) : Private (record (n := n) T B hφ hg A σ t) a
       (ENNReal.ofReal (Real.exp (B * (2 ^ (j+1) * (2 ^ (j+1) - 1) * (2 / (σ * n)) ^ 2 / 2) -

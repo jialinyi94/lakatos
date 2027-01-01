@@ -1,10 +1,9 @@
 import Lakatos.Mechanisms.Thresholdout.Privacy
 import Lakatos.Privacy.Moments
 
-/- A second privacy bound for Thresholdout, which grows with the square root of the
-budget. A run with budget `k+1` is a run with budget 1, followed by a run with budget
-`k` from the point where the first one stopped. The comparison of averages for
-budget 1 then multiplies. -/
+/- Steps towards a second privacy bound for Thresholdout. A run with budget `k+1` is a
+run with budget 1, followed by a run with budget `k` from the point where the first one
+stopped. The comparison of averages for budget 1 then multiplies. -/
 namespace Lakatos.Mechanisms.Thresholdout
 open MeasureTheory ProbabilityTheory ResearchGame
 open scoped ENNReal
