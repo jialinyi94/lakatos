@@ -54,6 +54,24 @@ The two families are separate so that one can change while the other stays fixed
 
 `info_le` has a hypothesis that is easy to overlook. A game's signal maps read the whole world, so a game can reveal a future outcome at time zero. The definition allows this so that such a game can be written down and shown to fail. Ordering signals before actions does not rule it out. To claim that data were not available early, supply a filtration that says when they become available and prove that each signal respects it.
 
+### Comparing feedback
+
+Let \(K_t:Y^{t+1}\to Z\) be measurable maps that turn the signals seen so far into a coarser signal. `coarsen G K` is the game that shows \(K_t(y_{\le t})\) in place of \(y_t\).
+
+| Theorem | Statement |
+|---|---|
+| `coupling` | Any analyst of the coarser game can be simulated in the original game, with the same actions in every world. |
+| `info_coarsen_le` | The analyst of the coarser game knows no more than the simulation. |
+| `transfer` | A property of worlds and actions that holds for every analyst of the original game holds for every analyst of the coarser one. |
+
+Three limits apply to `transfer`.
+
+- The converse need not hold. Showing more can break a guarantee.
+- If the original guarantee covers only some analysts, `transfer` does not apply as stated. Use `coupling`, and show that the simulation is one of them.
+- The same predicate on the world-indexed action sequence must be used on both sides. Fixed parameters such as an external filtration are allowed. Replacing the original signals or induced filtration by those of the coarser game requires a separate argument.
+
+The amount of feedback does not settle whether it is safe. In `OneBit`, an analyst sees one fair bit and then stops or continues. If the bit is independent of the outcome, every stopping decision has expected payoff 1. If it is the outcome, some decision reaches 3/2. The two bits have the same distribution.
+
 ## 4. What is left to each theorem
 
 The following are arguments of a theorem, not parts of a game: a probability law or class of laws, the admissible analysts, the hypotheses, the meaning of a report, the error criterion and its level. They cannot be derived from the signals.
@@ -72,7 +90,10 @@ One analyst, discrete time and perfect recall. The library has no statistical me
 |---|---|
 | `Lakatos.Game` | `ResearchGame`, `Analyst`, `view`, `signal`, `action` and their equations |
 | `Lakatos.Information` | `info`, adaptedness and external availability |
+| `Lakatos.Coarsen` | `coarsen`, `simulate` and the transfer of guarantees |
 | `LakatosTest.ChooseTrial` | A game whose signals depend on the analyst's choice of trial, and a game that reveals the world at once, for which the conclusion of `info_le` fails |
+| `LakatosTest.FivePairs` | Five independent fair trials without ties, so 32 equally likely outcomes. Every analyst who knows only which trials agree has exactly one false alarm. By `transfer`, so does every analyst who sees nothing. Some analyst who sees the outcomes has two, by naming the winner of the first trial. |
+| `LakatosTest.OneBit` | Two bits of feedback with the same distribution and different guarantees |
 | `LakatosTest.Audit` | The acceptance list. It fails on a missing theorem or an axiom outside `propext`, `Quot.sound` and `Classical.choice`. |
 
 `import Lakatos` provides the library and none of the tests. `bash check.sh` builds both with every warning treated as an error, and must leave a clean checkout clean.
