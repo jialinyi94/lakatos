@@ -47,7 +47,7 @@ The optional module `Lakatos.Selection` measures what feedback is worth and what
 
 `Lakatos.Privacy` defines differential privacy for mechanisms that read a table of rows. `Lakatos.Privacy.Generalization` is about a table whose rows are independent draws from one population. If a private mechanism chooses a statistic with values in [0,1], then its mean over the rows is close to its population mean with high chance. The sample size and the privacy parameters needed are explicit.
 
-`Lakatos.Mechanisms.Thresholdout` is the Thresholdout mechanism for answering many queries about means from one holdout table. Its record of answers is proved private, with a parameter that depends on the budget and not on the number of queries. If the rows are independent draws from one population and there are enough of them, then with high chance every query gets an answer close to its population mean, until the budget's number of guesses have been far off. The sample size is explicit and grows in proportion to the budget.
+`Lakatos.Mechanisms.Thresholdout` is the Thresholdout mechanism for answering many queries about means from one holdout table. Its record of answers is proved private, with a parameter that depends on the budget and not on the number of queries. If the rows are independent draws from one population and there are enough of them, then with high chance every query gets an answer close to its population mean, until the budget's number of guesses have been far off. The sample size is explicit. It grows in proportion to the budget or, for large budgets, with its square root.
 
 ## Run the checks
 

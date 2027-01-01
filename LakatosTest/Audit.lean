@@ -109,6 +109,8 @@ run_cmd
     ``Lakatos.Mechanisms.Thresholdout.accurate_of_means,
     ``Lakatos.Mechanisms.Thresholdout.means_of_private,
     ``Lakatos.Mechanisms.Thresholdout.accurate,
+    ``Lakatos.Mechanisms.Thresholdout.accurate_sqrt,
+    ``Lakatos.Mechanisms.Thresholdout.accurate_min,
     ``Lakatos.square_le,
     ``Lakatos.moment_le,
     ``Lakatos.average_le,
@@ -178,7 +180,8 @@ run_cmd
     ``LakatosTest.Thresholdout.exact_mean_not_private,
     ``LakatosTest.Thresholdout.large_budget,
     ``LakatosTest.Thresholdout.good_guesses,
-    ``LakatosTest.Thresholdout.hundred_queries]
+    ``LakatosTest.Thresholdout.hundred_queries,
+    ``LakatosTest.Thresholdout.square_root_wins]
   for name in accepted do
     for used in (← liftCoreM (collectAxioms name)) do
       unless used ∈ [``propext, ``Quot.sound, ``Classical.choice] do

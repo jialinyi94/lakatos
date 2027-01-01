@@ -327,7 +327,13 @@ T=\frac{3\tau}{4},\qquad \sigma=\frac{\tau}{96\ln(4m/\beta)} .
 
 A guess misses if \(|P[\phi_q]-g(q)|>\tau/2\). Let \(Z_i\) be the number of misses among the queries up to and including query \(i\). `Thresholdout.accurate` proves that, if \(n\ge 2B/(\sigma\,\tau/8)=1536\,B\ln(4m/\beta)/\tau^2\), then except with chance \(\beta\) the following holds for every \(i\) with \(Z_i<B\): query \(i\) gets a number, and the number is within \(\tau\) of \(P[\phi_q]\). A refusal counts as a failure here, so a mechanism that never answers does not satisfy the statement.
 
-This is Theorem 25 of the paper under the first of its two conditions on \(n\). In the paper that condition also asks for \(n\ge\ln(6/b)/(\tau/8)^2\) with \(b=\beta/(2m)\), which is not needed. The second condition, where \(n\) grows with \(\sqrt B\), is not proved yet.
+This is Theorem 25 of the paper under the first of its two conditions on \(n\). In the paper that condition also asks for \(n\ge\ln(6/b)/(\tau/8)^2\) with \(b=\beta/(2m)\), which is not needed. `Thresholdout.accurate_sqrt` has the same conclusion under the second condition. With \(a=\tau/8\) and \(b=\beta/(2m)\), it asks for
+
+\[
+n\ge\frac{80\sqrt{B\ln(1/(ab))}}{a\,\sigma}.
+\]
+
+`Thresholdout.accurate_min` is the theorem as in the paper: either condition is enough. The second asks for fewer rows than \(n\ge 2B/(\sigma a)\) only if \(B>1600\ln(1/(ab))\).
 
 The proof has three parts.
 
@@ -335,7 +341,7 @@ The proof has three parts.
 - `quiet_le` bounds the chance of large noise. The paper bounds a union of two events by a maximum at this point. The proof here adds the chances.
 - `means_of_private` applies `Private.mean_le` to the record before each query.
 
-`accurate_of_means` combines them for any way to control the table means, so the second condition on \(n\) can use it as well. The guesses and the analyst are fixed. If they are random but independent of the table and the noise, the statement holds for each of their values, and so on average.
+`accurate_of_means` combines them for any way to control the table means, and both conditions on \(n\) use it. The guesses and the analyst are fixed. If they are random but independent of the table and the noise, the statement holds for each of their values, and so on average.
 
 **Approximate privacy.** The second condition needs another privacy bound. Write \(P\) and \(Q\) for two laws whose chances agree up to the factor \(e^u\) in both directions. Let \(p\) be a power of 2, with conjugate exponent \(q\). `average_le`, in `Lakatos.Privacy.Moments`, proves for every \(f\ge 0\)
 
@@ -353,7 +359,7 @@ These factors multiply over the units of budget. `Lakatos.Mechanisms.Thresholdou
 
 This says something only if \(\delta<1\), that is, if \(a>B\,p\,u^2/2\). For fixed \(n\) and \(\sigma\) the bound does not in general give an \(a\) that grows like \(\sqrt B\). The square root is in the number of rows. Fix \(a>0\), \(\sigma>0\) and a target \(\delta_0\in(0,1)\), and fix a power \(p\ge 2\) of 2 with \(p-1\ge 2\ln(1/\delta_0)/a\). Then \(n\ge\frac{2}{\sigma}\sqrt{Bp/a}\) rows give \(\delta\le\delta_0\).
 
-The paper uses a composition theorem and a transfer theorem of Nissim and Stemmer here. The proof here uses neither theorem.
+The paper uses a composition theorem and a transfer theorem of Nissim and Stemmer here. Its proof needs \(\tau\) and \(\beta\) to be small enough for the constant 80. The proof here uses neither theorem, and the constant 80 holds for all \(0<\tau\le 1\) and \(0<\beta\le 1\).
 
 ## 9. Scope
 

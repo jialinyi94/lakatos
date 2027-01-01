@@ -108,5 +108,27 @@ theorem hundred_queries (hφ : Measurable φ) (hg : Measurable guess) (A : Analy
   push_cast
   linarith
 
+/-- For a budget of a million, the second condition on the number of rows asks for
+less than the first. Here there are a million queries, `τ = 0.1` and `β = 0.05`. -/
+theorem square_root_wins : 80 * √(((10^6 : ℕ) : ℝ) *
+      Real.log (1 / ((1/10) / 8 * ((1/20) / (2 * (10^6 : ℕ)))))) /
+      ((1/10) / 8 * scale (1/10) (1/20) (10^6)) <
+    2 * ((10^6 : ℕ) : ℝ) / (scale (1/10) (1/20) (10^6) * ((1/10) / 8)) := by
+  have hσ : 0 < scale (1/10) (1/20) (10^6) := by
+    have : 0 < Real.log (4 * ((10^6 : ℕ) : ℝ) / (1/20)) := Real.log_pos (by norm_num)
+    unfold scale; positivity
+  rw [mul_comm (scale _ _ _)]
+  refine div_lt_div_of_pos_right ?_ (by positivity)
+  have h : Real.log (1 / ((1/10) / 8 * ((1/20) / (2 * ((10^6 : ℕ) : ℝ))))) ≤ 22 := by
+    rw [Real.log_le_iff_le_exp (by norm_num), show (22 : ℝ) = (22 : ℕ) * 1 by norm_num,
+      Real.exp_nat_mul]
+    exact le_trans (by norm_num : _ ≤ (2.718 : ℝ) ^ 22)
+      (pow_le_pow_left₀ (by norm_num) (by linarith [Real.exp_one_gt_d9]) 22)
+  have root : √(((10^6 : ℕ) : ℝ) *
+      Real.log (1 / ((1/10) / 8 * ((1/20) / (2 * (10^6 : ℕ)))))) ≤ 5000 :=
+    Real.sqrt_le_iff.mpr ⟨by norm_num, by push_cast at h ⊢; linarith⟩
+  push_cast at root ⊢
+  linarith
+
 end Accuracy
 end LakatosTest.Thresholdout
