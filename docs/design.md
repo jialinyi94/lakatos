@@ -230,9 +230,9 @@ Given the past, each signal needs its own bound. Bounds on each signal alone do 
 |---|---|
 | `leakage_respond` | If both true answers are possible, one reply has factor exactly \(2p\). |
 | `respond_le` | The bound \(2p\) holds given any event of the past, if the coin is independent of the past. The question may depend on the past. |
-| `respond_view` | After \(n\) adaptive replies with fresh coins the whole history has factor at most \((2p)^n\). |
+| `respond_view` | After \(n\) adaptive replies the whole history has factor at most \((2p)^n\), if each coin is independent of the data and the earlier coins together. |
 
-The reports are then wrong with chance at most \((2p)^n\beta\), by `selectionRisk_le_leakage`, when the errors depend on the data only. This is useful when claims are judged on the data that gave the replies. If replies only help to choose questions, and every claim is tested on data independent of them, the error bound comes from that test, and no leakage bound is needed.
+Suppose one claim is finally chosen from the full history, each fixed claim is wrong with chance at most \(\beta\), and each error depends on the data only. By `selectionRisk_le_leakage` the chosen claim is wrong with chance at most \((2p)^n\beta\). This is a bound for one claim, not for several claims reported together. This is useful when claims are judged on the data that gave the replies. If replies only help to choose questions, and every claim is tested on data independent of them, the error bound comes from that test, and no leakage bound is needed.
 
 ## 8. Scope
 
