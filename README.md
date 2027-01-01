@@ -39,7 +39,7 @@ The optional module `Lakatos.Selection` measures what feedback is worth and what
 
 `Lakatos.Leakage` bounds the same risk from less information. The leakage factor of a signal with countably many values measures how much it reveals about the data. If every fixed claim has error probability at most β and each error depends only on the data, the error probability of one claim selected from the signal is at most the leakage factor times β. Post-processing does not raise the factor, and may use noise independent of the data and signal jointly. A signal with at most M possible values has factor at most M.
 
-`Lakatos.Leakage.Composition` covers questions that depend on earlier answers. The product of uniform bounds on the conditional leakage factors bounds the leakage of the full history. `Lakatos.Mechanisms.RandomizedResponse` applies this to yes or no questions answered truthfully with chance p.
+`Lakatos.Leakage.Composition` covers questions that depend on earlier answers. The product of uniform bounds on the conditional leakage factors bounds the leakage of the full history. `Lakatos.Leakage.MaxInformation` has a weaker notion with an additive error, which also fits signals with uncountably many values. `Lakatos.Mechanisms.RandomizedResponse` applies this to yes or no questions answered truthfully with chance p.
 
 `Lakatos.Mechanisms.Holdout` tests adaptive claims on holdout data and replies only pass or fail. Suppose the holdout is independent of the exploration data, and each fixed false claim passes with chance at most β. If at most m claims are tested and testing stops at the first pass, a false claim is ever passed with chance at most mβ. There are also bounds for up to k passes.
 

@@ -21,6 +21,19 @@ section Pad
 /-- A secret bit and an independent fair coin. -/
 noncomputable def pad : Measure (Bool × Bool) := (coin (1/2) (1/2)).prod (coin (1/2) (1/2))
 
+instance : IsProbabilityMeasure (coin (1/2) (1/2)) := coin_law (ENNReal.add_halves 1)
+instance : IsProbabilityMeasure pad := by unfold pad; infer_instance
+
+theorem pad_fst (b : Bool) : pad (Prod.fst ⁻¹' {b}) = 1/2 := by
+  rw [← Set.prod_univ, pad, Measure.prod_prod, measure_univ, mul_one]
+  cases b <;> simp [coin]
+
+theorem pad_snd (b : Bool) : pad (Prod.snd ⁻¹' {b}) = 1/2 := by
+  rw [← Set.univ_prod, pad, Measure.prod_prod, measure_univ, one_mul]
+  cases b <;> simp [coin]
+
+theorem pad_indep : IndepFun Prod.fst Prod.snd pad := indepFun_prod measurable_id measurable_id
+
 /-- **Single replies do not bound the pair.** The coin alone and the encrypted
 secret alone leak nothing. Together they give the secret. The second reply
 reuses the coin, so its leakage given the first is 2 and not 1. -/
@@ -29,23 +42,15 @@ theorem together :
     leakage pad (MeasurableSpace.comap Prod.fst inferInstance) (fun w => respond w.1 w.2) = 1 ∧
     leakage pad (MeasurableSpace.comap Prod.fst inferInstance)
       (fun w => (w.2, respond w.1 w.2)) = 2 := by
-  have half : (1/2 : ℝ≥0∞) + 1/2 = 1 := ENNReal.add_halves 1
-  have := coin_law half
-  have : IsProbabilityMeasure pad := by unfold pad; infer_instance
   have sub : MeasurableSpace.comap (Prod.fst : Bool × Bool → Bool) inferInstance ≤
       (inferInstance : MeasurableSpace (Bool × Bool)) := measurable_fst.comap_le
   have ind : Indep (MeasurableSpace.comap (Prod.fst : Bool × Bool → Bool) inferInstance)
       (MeasurableSpace.comap Prod.snd inferInstance) pad :=
-    (IndepFun_iff_Indep _ _ _).mp (indepFun_prod measurable_id measurable_id)
-  have chance (b : Bool) : coin (1/2) (1/2) {b} = 1/2 := by cases b <;> simp [coin]
-  have fst (b : Bool) : pad (Prod.fst ⁻¹' {b}) = 1/2 := by
-    rw [← Set.prod_univ, pad, Measure.prod_prod, chance, measure_univ, mul_one]
-  have snd (b : Bool) : pad (Prod.snd ⁻¹' {b}) = 1/2 := by
-    rw [← Set.univ_prod, pad, Measure.prod_prod, chance, measure_univ, one_mul]
+    (IndepFun_iff_Indep _ _ _).mp pad_indep
   have alone := leakage_indep measurable_snd ind
   refine ⟨alone, ?_, le_antisymm ?_ ?_⟩
-  · rw [leakage_respond sub (comap_measurable _) measurable_snd ind (snd true) (snd false).le
-      fun b => by rw [fst]; simp]
+  · rw [leakage_respond sub (comap_measurable _) measurable_snd ind (pad_snd true)
+      (pad_snd false).le fun b => by rw [pad_fst]; simp]
     exact ENNReal.mul_div_cancel (by simp) (by simp)
   · have both := leakage_pair (P := pad) (D := MeasurableSpace.comap Prod.fst inferInstance)
       (z := fun w : Bool × Bool => respond w.1 w.2) (c := 2) measurable_snd fun v _ => by
@@ -59,7 +64,7 @@ theorem together :
     have back : (fun w : Bool × Bool => respond (respond w.1 w.2) w.2) = Prod.fst := by
       funext ⟨a, b⟩; cases a <;> cases b <;> rfl
     rw [back, leakage_visible fun v => comap_measurable _ (measurableSet_singleton v), tsum_fintype,
-      Fintype.sum_bool, fst, fst] at read
+      Fintype.sum_bool, pad_fst, pad_fst] at read
     refine le_trans ?_ read
     norm_num
 

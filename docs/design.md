@@ -252,6 +252,32 @@ The sums count the records after which a pass is possible. For \(k=1\) there is 
 
 `LakatosTest.Holdout` has three examples on 32 equally likely outcomes. The bound \(m\beta\) is reached for \(m=2\). Going on after a pass can cost more than \(m\beta\): two true claims followed by one false claim give a false pass with chance at least 4/32, where \(m\beta\) is 3/32. If the exploration data are the holdout data, one claim gives a false pass in every world.
 
+### Approximate max-information
+
+`Lakatos.Leakage.MaxInformation` states a bound that also fits signals with uncountably many values. Let \(x\) be the data and \(y\) a signal. `MaxInfo P x y C d` says that for every measurable set \(R\)
+
+\[
+P((x,y)\in R)\le C\,(P_x\otimes P_y)(R)+\delta .
+\]
+
+Here \(P_x\otimes P_y\) is the law data and signal would have if they were independent. This is the \(\delta\)-approximate max-information of [Dwork et al.](https://arxiv.org/abs/1506.02629), with \(C=2^k\) for \(k\) bits.
+
+| Theorem | Statement |
+|---|---|
+| `MaxInfo.risk_le` | If, for each fixed value of the signal, the data are bad with chance at most \(\beta\), then data and signal together are bad with chance at most \(\min(1,C\beta+\delta)\). |
+| `MaxInfo.selectionRisk_le` | The same bound for the risk of one claim chosen from the signal, out of countably many, if errors depend on the data only. |
+| `MaxInfo.process` | Processing keeps \((C,\delta)\). It may use noise independent of data and signal together. |
+| `maxInfo_indep`, `leakage_maxInfo` | An independent signal has \((1,0)\). A signal with leakage factor at most \(C\) has \((C/\delta,\delta)\) for every finite \(\delta>0\). |
+| `MaxInfo.pair`, `MaxInfo.view` | If each round has \((C_i,\delta_i)\) given each history of positive probability, the whole history has \((\prod C_i,\sum\delta_i)\). |
+
+Three points matter in use:
+
+- **The error counts.** The parity in `LakatosTest.Feedback` has \((1,1/2)\), and its risk is 2/32 although \(\beta\) is 1/32.
+- **The bound is for one law of the data.** Showing the data has \((1,0)\) if the data are fixed in advance, and not if they are a fair coin. The paper defines the quantity for an algorithm by asking for the bound under every law of the data. In Lean this is a statement for all `P`.
+- **Rounds are bounded given the history.** The coin and the encrypted secret of `LakatosTest.RandomizedResponse` have \((1,0)\) each, and the pair does not. In `MaxInfo.pair` and `MaxInfo.view` the history has countably many values with measurable points, so that one can condition on each value. In `MaxInfo.pair` the last signal may take any values.
+
+In the proof of composition the bound for the second round is first cut off at 1, which is why \(\delta_1\) is not multiplied by \(C_2\).
+
 ## 8. Scope
 
 One analyst, discrete time and perfect recall. Later optional modules are planned for further feedback mechanisms, and for mechanisms that are optimal under an error limit. None of that is proved here yet. The library has no catalogue of statistical tests, runtime, session storage, access control, data connectors or record format. It does not say whether a real study followed a given game.
@@ -268,6 +294,7 @@ One analyst, discrete time and perfect recall. Later optional modules are planne
 | `Lakatos.Selection` | Optional. `choiceValue`, `selectionRisk`, their exact values, their comparison across feedback, and `any_report` |
 | `Lakatos.Leakage` | Optional. `leakage`, processing of signals, and bounds on `selectionRisk` |
 | `Lakatos.Leakage.Composition` | Optional. Leakage over several rounds and in a game |
+| `Lakatos.Leakage.MaxInformation` | Optional. Approximate max-information, risk, processing and composition |
 | `Lakatos.Mechanisms.RandomizedResponse` | Optional. Truthful with chance p, over one or many rounds |
 | `Lakatos.Mechanisms.Holdout` | Optional. Pass or fail on holdout data, with a limit on passes and claims |
 | `LakatosTest.ChooseTrial` | A game whose signals depend on the analyst's choice of trial, and a game that reveals the world at once, for which the conclusion of `info_le` fails |
@@ -281,6 +308,7 @@ One analyst, discrete time and perfect recall. Later optional modules are planne
 | `LakatosTest.Leakage` | A yes or no answer, the bound next to the exact risk, and processing that looks at the data again |
 | `LakatosTest.RandomizedResponse` | Two adaptive rounds, and two signals that reveal a secret only together |
 | `LakatosTest.Holdout` | A bound that is reached, the cost of going on after a pass, and exploration data that are not independent |
+| `LakatosTest.MaxInformation` | The additive error, dependence on the law of the data, and rounds bounded without the history |
 | `LakatosTest.Audit` | The acceptance list. It fails on a missing theorem or an axiom outside `propext`, `Quot.sound` and `Classical.choice`. |
 
 `import Lakatos` provides the core and none of the optional modules or tests. `bash check.sh` builds every module under `Lakatos/` and the tests, with every warning treated as an error, and must leave a clean checkout clean.
