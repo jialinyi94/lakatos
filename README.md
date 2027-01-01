@@ -35,7 +35,7 @@ The theorem is `all_analysts` in [`ErrorControl.lean`](Lakatos/Sequential/ErrorC
 
 ## Choosing after seeing feedback
 
-The optional module `Lakatos.Selection` measures what feedback is worth and what it risks. `choiceValue` is the best expected gain from one choice made with given information, and `selectionRisk` is the greatest chance that one chosen claim is wrong. Showing less never raises either. Reporting several claims is different: even with no feedback, reporting all of them is wrong whenever one is. For that case `any_report` bounds the chance of any error by the sum of the separate error bounds over a family of claims fixed in advance.
+The optional module `Lakatos.Selection` measures what feedback is worth and what it risks. `choiceValue` is the best expected gain from one choice made with given information, and `selectionRisk` is the greatest chance that one chosen claim is wrong. Showing less never raises either, and both have exact formulas for any given feedback. Two signals of one fair bit each can carry different risks, as [`Feedback.lean`](LakatosTest/Feedback.lean) shows. Reporting several claims is different: even with no feedback, reporting all of them is wrong whenever one is. For that case `any_report` bounds the chance of any error by the sum of the separate error bounds over a family of claims fixed in advance.
 
 ## Run the checks
 
