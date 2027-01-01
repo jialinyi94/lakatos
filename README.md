@@ -1,18 +1,24 @@
 # Lakatos
 
-Lakatos makes statistical claims from empirical research machine-checkable. It is built on [Lean 4](https://lean-lang.org/).
+Lakatos is a [Lean 4](https://lean-lang.org/) library for stating and proving guarantees about adaptive research. It gives a mathematical definition of an interaction in which a researcher, human or AI, chooses each step after seeing earlier results.
 
-A certificate for a reported result contains two proofs:
+A reported result does not say how it was chosen. Suppose two researchers each compare instruments A and B in five independent trials with no ties, and A wins all five. Under the null hypothesis, each instrument is equally likely to win each trial.
 
-- **Validity.** The whole research procedure meets the promised guarantee, such as a false alarm rate of at most 5%. This covers feedback, retries, early stopping and the choice of what to report.
-- **Replay.** Running that same procedure on the supplied record gives exactly the reported result.
+- The first researcher decided in advance to report support only if A won all five. The chance of a false alarm is 1/32.
+- The second would have reported whichever instrument won all five. The chance is 2/32.
 
-Both are needed. Suppose two researchers each compare instruments A and B in five independent trials with no ties, and A wins all five. Under the null hypothesis, each instrument is equally likely to win each trial.
+Their reports look identical. The difference lies in what each would have done had the data come out otherwise. A guarantee must therefore cover every possible world and every possible reply, so a log of one run is not enough to state it.
 
-- The first researcher committed in advance to reporting support only if A won all five. The chance of a false alarm is 1/32, within a 5% limit.
-- The second would have reported whichever instrument won all five. The chance is 2/32, which breaks the limit.
+## The definition
 
-Their reports look identical, but only the first can be certified.
+A **research game** says what the analyst sees next, for every world and every sequence of past actions. An **analyst** says what to do next, for every sequence of signals seen so far. Both are families of measurable maps:
+
+~~~text
+signal n = G n (world, actions before n)
+action n = A n (signals up to and including n)
+~~~
+
+The library proves that these equations have exactly one solution for each world, that a longer interaction extends a shorter one, and that the visible signals generate the smallest filtration describing what the analyst knows. An interaction may continue forever. No probability law, hypothesis or stopping rule is built in. A theorem that needs one takes it as an argument.
 
 ## Run the checks
 
@@ -22,26 +28,26 @@ Install [elan](https://github.com/leanprover/elan), the Lean version manager. Th
 bash check.sh
 ~~~
 
-The first run downloads the Lean version named in `lean-toolchain`. The script checks every proof, prints the axioms used by each theorem on the acceptance list and replays a sample interaction. It ends with `All checks passed.` It fails if a proof is unfinished, or if a listed theorem is missing or uses an axiom other than Lean's three standard ones.
+The first run downloads the Lean version named in `lean-toolchain`, [Mathlib](https://github.com/leanprover-community/mathlib4) and the compiled Mathlib files that Lakatos needs. Expect about 3.5 GB in `.lake`, plus the Lean toolchain and a download cache. The script builds the library and the tests and ends with `All checks passed.` It fails if a proof is unfinished, or if a theorem on the acceptance list is missing or uses an axiom other than Lean's three standard ones.
+
+To run `lake build` directly, first run `lake exe cache get`. Otherwise Lake compiles Mathlib from source, which can take hours.
 
 ## What is here
 
 | Path | Contents |
 |---|---|
-| [`Lakatos/Core.lean`](Lakatos/Core.lean) | The certificate type `Lakatos.Certified` and an executable check. |
-| [`Lakatos/Interaction/`](Lakatos/Interaction) | Protocols, analysts who choose each query after seeing earlier replies, and replay. Works with any data, query and reply types. |
-| [`LakatosTest/`](LakatosTest) | Tests, including the example above and the list of theorems that `check.sh` requires. |
-| [`docs/design.md`](docs/design.md) | Design, definitions and scope. |
+| [`Lakatos/Game.lean`](Lakatos/Game.lean) | Games, analysts and the interaction they determine |
+| [`Lakatos/Information.lean`](Lakatos/Information.lean) | The analyst's information as a filtration |
+| [`LakatosTest/`](LakatosTest) | A small worked game and the list of theorems that `check.sh` requires |
+| [`docs/design.md`](docs/design.md) | Definitions, what is left out and why |
 
-Lakatos is a kernel. It contains no statistical methods. Those belong in separate libraries built on it.
+In a project that requires Lakatos, `import Lakatos` provides the library without the tests.
 
-The repository is a Lake package with no external dependencies. In a project that requires it, `import Lakatos` provides the library without the tests.
+Earlier versions defined certificates, replay and finite protocols. Those definitions have been removed. Projects that use them can stay on commit [`61e4d3a`](https://github.com/jialinyi94/lakatos/tree/61e4d3a55272bcb58887941da1bc992b82493017).
 
-## What a certificate does not show
+## What a proof does not show
 
-Lakatos checks the reasoning from a record to a claim. It cannot tell whether the data were collected honestly, whether the trials were really independent, or whether other attempts were left out of the record. A reviewer must establish those separately, and must also choose the guarantee and protocol to check against.
-
-Lakatos has no certificate file format or data connectors.
+A theorem here is about the game as written. It cannot show that a real study followed that game, that the data were collected honestly, or that nothing else was disclosed to the researcher.
 
 ## License
 
