@@ -1,0 +1,34 @@
+import LakatosTest.Runtime
+
+/- Commands for the trusted host. An analyst can drive an existing game
+over stdin with one JSON action per line, receiving only the replies. -/
+open Lean LakatosRuntime LakatosTest
+
+private def send [ToJson Y] (y : Y) : IO Unit := do
+  let out ← IO.getStdout
+  out.putStrLn (toJson y).compress
+  out.flush
+
+private def run {D Q I Y : Type} [MeasurableSpace D] [MeasurableSpace Q]
+    [MeasurableSpace I] [MeasurableSpace Y]
+    [ToJson Q] [FromJson Q] [DecidableEq Q] [ToJson I] [FromJson I] [DecidableEq I]
+    [ToJson Y] [FromJson Y] [DecidableEq Y] (env : Env D Q I Y) (cmd : String) : IO Unit := do
+  match cmd with
+  | "create" => send (← env.create)
+  | "replay" => send (← env.replay)
+  | "run" =>
+    let stdin ← IO.getStdin
+    repeat
+      let line ← stdin.getLine
+      if line.isEmpty then break
+      let .ok q := Json.parse line >>= fromJson? (α := Q)
+        | throw (IO.userError "Invalid action")
+      send (← env.step q)
+  | _ => throw (IO.userError "Choose create, run or replay")
+
+def main (args : List String) : IO Unit := do
+  match args with
+  | ["check"] => checkRuntime
+  | ["rain", path, cmd] => run (rain path) cmd
+  | ["response", path, cmd] => run (response path) cmd
+  | _ => throw (IO.userError "Usage: Demo.lean (rain|response) FILE (create|run|replay)")

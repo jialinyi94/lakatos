@@ -12,3 +12,10 @@ name = "Lakatos"
 [[lean_lib]]
 name = "LakatosTest"
 globs = ["LakatosTest.+"]
+
+[[lean_lib]]
+name = "LakatosRuntime"
+
+[[lean_exe]]
+name = "lakatos-demo"
+root = "Demo"
