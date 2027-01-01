@@ -41,4 +41,17 @@ theorem withInputs_congr {n : ℕ} {w v : Ω} (data : d w = d v) (inputs : ∀ i
     (R.withInputs d hd x hx n).val (w, q) = (R.withInputs d hd x hx n).val (v, q) := by
   simp only [withInputs, data, fun i : Fin n => inputs i.val i.isLt]
 
+open scoped MeasureTheory in
+/-- If input `i` becomes available by time `i+1`, no signal reveals more than is
+available. This is the condition `available` of `view_adapted`. -/
+theorem available_withInputs {Ω : Type*} {m : MeasurableSpace Ω} (F : MeasureTheory.Filtration ℕ m)
+    (R : ResearchGame D (Q × I) Y) {d : Ω → D} (hd : Measurable[m] d) {x : ℕ → Ω → I}
+    (hx : ∀ n, Measurable[m] (x n)) (hd' : Measurable[F 0] d)
+    (hx' : ∀ n, Measurable[F (n+1)] (x n)) (n : ℕ) :
+    Measurable[(F n).prod inferInstance] (R.withInputs d hd x hx n).val := by
+  letI : MeasurableSpace Ω := F n
+  exact (R n).property.comp (((hd'.mono (F.mono n.zero_le) le_rfl).comp measurable_fst).prodMk
+    (measurable_pi_lambda _ fun i => ((measurable_pi_apply i).comp measurable_snd).prodMk
+      (((hx' i.val).mono (F.mono i.isLt) le_rfl).comp measurable_fst)))
+
 end Lakatos.ResearchGame

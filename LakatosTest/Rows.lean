@@ -1,5 +1,5 @@
 import Lakatos.Sequential
-import Mathlib.Probability.Independence.InfinitePi
+import LakatosTest.Fresh
 import Mathlib.Probability.Independence.Integration
 
 /- Countably many instruments each win or lose once per round. Rounds are
@@ -8,6 +8,7 @@ other in any way. After every round the analyst sees all results so far, and may
 claim that some instrument favours some side, skip, or pause the running tests. -/
 namespace LakatosTest.Rows
 open Lakatos ResearchGame Sequential MeasureTheory ProbabilityTheory
+open Fresh
 open scoped ENNReal
 
 /-- Fresh data: a multiplier computed from an observation independent of the
@@ -37,12 +38,6 @@ abbrev Act := Option Claim × Bool
 instance : MeasurableSpace (Option Claim) := ⊤
 instance : MeasurableSingletonClass (Option Claim) := ⟨fun _ => trivial⟩
 
-/-- Rows before round n. -/
-def past : Filtration ℕ (inferInstance : MeasurableSpace World) where
-  seq n := ⨆ r ∈ Set.Iio n, MeasurableSpace.comap (fun w : World => w r) inferInstance
-  mono' _ _ h := biSup_mono fun _ hr => lt_of_lt_of_le hr h
-  le' _ := iSup₂_le fun r _ => (measurable_pi_apply r).comap_le
-
 /-- Signal n + 1 shows the whole of row n. -/
 def rows : ResearchGame World Act Row
   | 0 => ⟨fun _ _ => false, measurable_const⟩
@@ -68,9 +63,7 @@ theorem rows_safe (ν : Measure Row) [IsProbabilityMeasure ν]
     (share : (i : ℕ) → (Fin (i+1) → Act) → ℝ≥0∞) {α : ℝ≥0∞}
     (budget : ∀ a : ℕ → Act, ∑' i, share i (fun j => a j.val) ≤ α) (A : Analyst Act Row) :
     Measure.infinitePi (fun _ : ℕ => ν) (falseReport rows A mult (wrong ν) share) ≤ α := by
-  have hrow (k : ℕ) : Measurable[past (k+1)] (fun w : World => w k) :=
-    Measurable.of_comap_le (le_iSup₂_of_le (f := fun r (_ : r ∈ Set.Iio (k+1)) =>
-      MeasurableSpace.comap (fun w : World => w r) inferInstance) k (Nat.lt_succ_self k) le_rfl)
+  have hrow (k : ℕ) : Measurable[past (k+1)] (fun w : World => w k) := draw_measurable k
   have hset (c : Claim) : MeasurableSet {x : Row | x c.1 = c.2} :=
     (measurable_pi_apply (X := fun _ : ℕ => Bool) c.1) (measurableSet_singleton c.2)
   have hbet (c : Claim) : Measurable (bet c) := Measurable.ite (hset c) measurable_const measurable_const
@@ -97,23 +90,19 @@ theorem rows_safe (ν : Measure Row) [IsProbabilityMeasure ν]
       simp [this]
     have : mult i k u = fun w => bet c (w k) := by ext; simp [mult, h, hc, pause]
     rw [this]
-    refine safe_of_indep (past.le k) (measurable_pi_apply k) ?_ (hbet c) ?_
-    · have := indep_iSup_of_disjoint (fun r => (measurable_pi_apply (X := fun _ : ℕ => Row) r).comap_le)
-        ((iIndepFun_iff_iIndep _ _ _).mp (iIndepFun_infinitePi (P := fun _ : ℕ => ν) (X := fun _ x => x)
-          fun _ => measurable_id)) (S := Set.Iio k) (T := {k}) (by simp)
-      rw [iSup_singleton] at this; exact this
-    · rw [(measurePreserving_eval_infinitePi (fun _ : ℕ => ν) k).lintegral_comp (hbet c)]
-      have e (x : Row) : bet c x = 1/2 + Set.indicator {x | x c.1 = c.2} 1 x := by
-        by_cases won : x c.1 = c.2
-        · simp only [bet, won, if_true, Set.indicator, Set.mem_setOf_eq, Pi.one_apply]
-          rw [show (3:ℝ≥0∞) = 1 + 2 by norm_num, ENNReal.add_div,
-            ENNReal.div_self (by norm_num) (by norm_num)]
-        · simp [bet, won, Set.indicator]
-      simp only [e]
-      rw [lintegral_add_left measurable_const, lintegral_indicator_one (hset _)]
-      simp only [lintegral_const, measure_univ, mul_one]
-      calc _ ≤ (1/2 : ℝ≥0∞) + 1/2 := by gcongr
-        _ = 1 := ENNReal.add_halves 1
+    refine safe_of_indep (past.le k) (measurable_pi_apply k) (draw_indep ν k) (hbet c) ?_
+    rw [(measurePreserving_eval_infinitePi (fun _ : ℕ => ν) k).lintegral_comp (hbet c)]
+    have e (x : Row) : bet c x = 1/2 + Set.indicator {x | x c.1 = c.2} 1 x := by
+      by_cases won : x c.1 = c.2
+      · simp only [bet, won, if_true, Set.indicator, Set.mem_setOf_eq, Pi.one_apply]
+        rw [show (3:ℝ≥0∞) = 1 + 2 by norm_num, ENNReal.add_div,
+          ENNReal.div_self (by norm_num) (by norm_num)]
+      · simp [bet, won, Set.indicator]
+    simp only [e]
+    rw [lintegral_add_left measurable_const, lintegral_indicator_one (hset _)]
+    simp only [lintegral_const, measure_univ, mul_one]
+    calc _ ≤ (1/2 : ℝ≥0∞) + 1/2 := by gcongr
+      _ = 1 := ENNReal.add_halves 1
 
 /- ## A budget that depends on the actions so far -/
 
