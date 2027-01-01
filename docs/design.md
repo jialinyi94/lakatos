@@ -126,7 +126,21 @@ None of the conditions mentions the analyst. They concern the game, the data mod
 
 The bound is on the chance of one or more false reports in the study. It is not the probability that a given reported claim is false, and it says nothing about the chance of finding a true effect. To cover a class of laws, prove the conditions for each law in it. Claims suggested by data that are then also used as evidence fall outside the theorem, unless the multipliers are shown to be safe given those data.
 
-The library defines no particular test and assumes nothing about real data. Whoever supplies a multiplier must prove that it is safe under the stated hypothesis and data model.
+The general theorem leaves the choice of test open. Whoever supplies a multiplier must prove that it is safe under the stated hypothesis and data model.
+
+### Sequential tests
+
+The host receives an action before drawing the next observation. In the first three games the analyst chooses a fraction \(b\) of current evidence to stake. Evidence starts at one. `Sequential.wealth` computes the product in exact rational arithmetic. The following null conditions apply in each round given all information available before its observation.
+
+| Rule | Multiplier | Null condition |
+|---|---|---|
+| `BernoulliTesting.rule c` | \(1-b+bx/c\), with \(x\) the indicator of success | The probability of success is at most \(c\). |
+| `SequentialMean.rule c` | \(1-b+bx/c\), with \(0\le x\le 1\) | The expected observation is at most \(c\). |
+| `PairedComparison.rule loss hl` | \(1+b(L_{base}-L_{candidate})\) | For the pair submitted, expected candidate loss is at least expected baseline loss. Both losses use the same outcome and lie in [0,1]. |
+
+Use \(0<c\le 1\) for the first two rules. Each observation must be available by the following round. Under these assumptions, for each fixed \(0<\alpha\le 1\), `crosses_le` bounds the probability of ever reaching \(1/\alpha\) by \(\alpha\). The analyst may adapt the stakes and, in the paired game, the two predictions. The claim concerns the sequence played. `mean_le` bounds expected evidence by one after any fixed number of rounds.
+
+`AlphaSpending.rule` tests a new claim in each round. The analyst chooses the claim and the requested share before the next observation. Start with a budget between zero and one. The mechanism charges any affordable request, regardless of the outcome. A zero or excessive request leaves the balance unchanged and cannot certify a claim. A positive grant certifies exactly when the p-value is at most the grant. For countably many possible claims with measurable singletons, `certified_le` bounds the chance of ever certifying a wrong claim by the initial budget. This requires a conditionally valid p-value for each wrong claim given the past. Reusing an observation can break this condition, as `LakatosTest.AlphaSpending.reuse_fails` shows.
 
 ## 6. Choosing after seeing feedback
 
@@ -450,7 +464,13 @@ Every concrete research game Lakatos ships must run in Lean. This is a release c
 
 Define each operational rule once as a pure Lean function. The game used in the proof and the external runtime call that same function with the history, observations and randomness available at that step. The statistical guarantee must cover the arithmetic, rounding and sampling law used in execution. State any assumptions about external sources of randomness explicitly.
 
-For each mechanism, compile and run its public entry point on a concrete sequence of inputs and check the replies against an expected history. This is a target for the existing library. `Ladder` and `Thresholdout` still use noncomputable real arithmetic.
+For each mechanism, compile and run its public entry point on a concrete sequence of inputs and check the replies against an expected history.
+
+The Ladder uses one scoring function over ordered fields with rounding. The executable rule uses rational losses and grid size. `Ladder.rule_game` identifies the result with the original real game on every table and submission history, including ties. In the example the initial signal is 102, a sentinel. Later signals count hundredths of loss.
+
+`Mechanisms.Disclosure.rule_law` identifies the first answer distribution at each world with `Selection.disclose` for a coin with the stated probability of heads. The rule always uses the first coin and the host closes after one request. The demo fixes world 1 to illustrate the noisy branch. The optimality calculation in Section 9 assumes a uniform world.
+
+Thresholdout still uses real arithmetic and continuous Laplace laws. SampCert provides a verified [discrete Laplace sampler](https://github.com/leanprover/SampCert/blob/main/SampCert/Samplers/Laplace/Properties.lean) and [private threshold queries](https://github.com/leanprover/SampCert/blob/main/SampCert/DifferentialPrivacy/Queries/AboveThresh/Privacy.lean). An implementation using those primitives would need to account for quantization, the distribution of numerical answers and the effect of adaptive queries on the whole transcript. The current continuous guarantees do not establish those properties for a discrete implementation.
 
 ### Local execution
 
@@ -466,6 +486,8 @@ The empty prefix produces signal zero. Input \(i\) first contributes to signal \
 
 The host serializes cooperating writers with a file lock and flushes each record to the operating system before releasing the reply. A new call is a new round. After a lost reply, inspect the ledger before resubmitting. Replay checks the supplied prefix. The owner must protect the file against copying, replacement, truncation and unauthorized reads. In particular, revealing a random bit alongside its randomized answer can reveal the truth. A deployment needs its own protection against power loss, side channels and untrusted clients. The local examples use synthetic data.
 
+In the sequential examples the host assumes fresh independent uniform bytes. The Bernoulli and paired examples compare each byte to 128 to get a fair bit. The mean example divides each byte by 255. In the spending example a byte i gives p-values (256−i)/256 for the upper tail and (i+1)/256 for the lower tail. `LakatosTest.byteTail_valid` bounds the fraction of all 256 bytes with a p-value at most any given cutoff, for either tail. The disclosure example rejects byte 255 and keeps the fact in four of the five remaining residue classes modulo five. These source assumptions must be justified separately for a deployment. Replay checks the arithmetic with the recorded values.
+
 ## 11. Library and tests
 
 | Module | Contents |
@@ -477,12 +499,18 @@ The host serializes cooperating writers with a file lock and flushes each record
 | `LakatosRuntime` | Optional. External host for running and replaying small local studies |
 | `Lakatos.Sequential.Evidence` | Optional. `Safe`, adaptive choice and Ville's inequality |
 | `Lakatos.Sequential.ErrorControl` | Optional. `evidence`, `falseReport` and `all_analysts`. `import Lakatos.Sequential` loads both. |
+| `Lakatos.Sequential.Wealth` | Optional. Exact products of evidence multipliers and their guarantees |
 | `Lakatos.Selection` | Optional. `choiceValue`, `selectionRisk`, their exact values, their comparison across feedback, and `any_report` |
 | `Lakatos.Selection.Disclosure` | Optional. What feedback can be worth under a risk limit, and the best mechanism for a yes or no fact |
 | `Lakatos.Leakage` | Optional. `leakage`, processing of signals, and bounds on `selectionRisk` |
 | `Lakatos.Leakage.Composition` | Optional. Leakage over several rounds and in a game |
 | `Lakatos.Leakage.MaxInformation` | Optional. Approximate max-information, risk, processing and composition |
 | `Lakatos.Mechanisms.RandomizedResponse` | Optional. Truthful with chance p, over one or many rounds |
+| `Lakatos.Mechanisms.Disclosure` | Optional. One release with a private coin and its law |
+| `Lakatos.Mechanisms.BernoulliTesting` | Optional. Evidence from binary outcomes |
+| `Lakatos.Mechanisms.SequentialMean` | Optional. Evidence from bounded measurements |
+| `Lakatos.Mechanisms.PairedComparison` | Optional. Evidence from predictions on a common outcome |
+| `Lakatos.Mechanisms.AlphaSpending` | Optional. A shared error budget for a sequence of claims |
 | `Lakatos.Mechanisms.Holdout` | Optional. Pass or fail on holdout data, with a limit on passes and claims |
 | `Lakatos.Means` | Optional. Means over the rows of a table, population means, and Hoeffding's inequality |
 | `Lakatos.Mechanisms.Ladder` | Optional. A leaderboard whose score follows the best population loss |
@@ -509,13 +537,13 @@ The host serializes cooperating writers with a file lock and flushes each record
 | `LakatosTest.RandomizedResponse` | Two adaptive rounds, and two signals that reveal a secret only together |
 | `LakatosTest.Holdout` | A bound that is reached, the cost of going on after a pass, and exploration data that are not independent |
 | `LakatosTest.Rain` | A fixed integer test and the probability of a false pass across five adaptive submissions |
-| `LakatosTest.Environments`, `LakatosTest.Runtime` | Two executable fixtures, their ledger checks and replay tests |
+| `LakatosTest.Environments`, `LakatosTest.SequentialEnvironments`, `LakatosTest.Runtime` | Eight executable fixtures, their ledger checks and replay tests |
 | `LakatosTest.MaxInformation` | The additive error, dependence on the law of the data, and rounds bounded without the history |
 | `LakatosTest.Privacy` | Randomized response is private. Showing the table is not, and its means need not carry over |
 | `LakatosTest.Thresholdout` | Single queries, numbers for the privacy bound and the accuracy, and the exact mean is not private |
 | `LakatosTest.Ladder` | Single submissions, numbers for the sample size, and a board with exact scores that fails |
 | `LakatosTest.Audit` | The acceptance list. It fails on a missing theorem or an axiom outside `propext`, `Quot.sound` and `Classical.choice`. |
 
-`import Lakatos` provides the core and none of the optional modules or tests. `bash check.sh` builds every module under `Lakatos/` and the tests, with every warning treated as an error. It then runs both examples on the local host. It must leave a clean checkout clean.
+`import Lakatos` provides the core and none of the optional modules or tests. `bash check.sh` builds every module under `Lakatos/` and the tests, with every warning treated as an error. It then runs all eight examples on the local host. It must leave a clean checkout clean.
 
 The only direct dependency is Mathlib v4.32.2, which supplies measurability, filtrations and adapted processes. `lean-toolchain` pins Lean 4.32.2. Lakatos and Mathlib both use Apache-2.0.

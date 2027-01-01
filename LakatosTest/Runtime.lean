@@ -1,4 +1,5 @@
 import LakatosTest.Environments
+import LakatosTest.SequentialEnvironments
 
 namespace LakatosTest
 
@@ -13,7 +14,7 @@ private def rejects (msg : String) (op : IO α) : IO Unit := do
     throw err
   throw (IO.userError s!"Expected {msg}")
 
-/-- Exercise two protocols through the same file-backed interface. -/
+/-- Exercise all examples through the same file-backed interface. -/
 def checkRuntime : IO Unit := IO.FS.withTempDir fun dir => do
   let path := dir / "rain"
   let env := rain path
@@ -51,5 +52,56 @@ def checkRuntime : IO Unit := IO.FS.withTempDir fun dir => do
     "\"signal\":false" "\"signal\":true").replace "\"signal\":null" "\"signal\":false"
   IO.FS.writeFile coin.path (flip data)
   rejects "Signal mismatch" noDraw.replay
+
+  let board := ladder (dir / "ladder")
+  expect ((← board.create) == 102)
+  for q in [:5] do discard (board.step q)
+  expect ((← board.replay) == #[30, 26, 22, 20, 20])
+
+  let reveal := { disclosure (dir / "disclosure") with input := fun _ => pure false }
+  expect ((← reveal.create) == false)
+  expect ((← reveal.step ()) == false)
+  expect ((← (disclosure reveal.path).replay) == #[false])
+  rejects "Study closed" (reveal.step ())
+
+  -- Freeze inputs only in these tests to check exact replies on known paths.
+  let half := PairedComparison.half
+  let full := PairedComparison.one
+  let zero := PairedComparison.zero
+  let parse := fun s => Lean.Json.parse s >>= Lean.fromJson? (α := Lakatos.Fraction)
+  for s in ["[1,0]", "[-1,2]", "[3,2]", "[1,-2]", "0.5"] do
+    expect ((parse s).isOk == false)
+  expect ((parse "[2,4]").toOption == some half)
+
+  let bits := { bernoulli (dir / "bernoulli") with input := fun i => pure (i == 0) }
+  expect ((← bits.create) == 1)
+  expect ((← bits.step half) == 3/2)
+  expect ((← bits.step half) == 3/4)
+  expect ((← bits.replay) == #[3/2, 3/4])
+
+  let samples := { meanTest (dir / "mean") with
+    input := fun _ => pure ⟨1/3, by norm_num⟩ }
+  expect ((← samples.create) == 1)
+  expect ((← samples.step full) == 2/3)
+  expect ((← samples.replay) == #[2/3])
+
+  let pairs := { paired (dir / "paired") with input := fun _ => pure true }
+  expect ((← pairs.create) == 1)
+  expect ((← pairs.step ((PairedComparison.most, half), full)) == 19/16)
+  expect ((← pairs.step ((half, PairedComparison.most), half)) == 551/512)
+  expect ((← pairs.replay) == #[19/16, 551/512])
+
+  let spend := { alpha (dir / "alpha") with input := fun _ => pure full }
+  let part : Lakatos.Fraction := ⟨1/40, by norm_num⟩
+  expect ((← spend.create) == (1/20, false))
+  expect ((← spend.step (true, part)) == (1/40, true))
+  expect ((← spend.step (true, half)) == (1/40, false))
+  expect ((← spend.step (true, zero)) == (1/40, false))
+  expect ((← spend.step (false, part)) == (0, false))
+  expect ((← (alpha spend.path).replay) ==
+    #[(1/40, true), (1/40, false), (1/40, false), (0, false)])
+  let ledger ← IO.FS.readFile spend.path
+  IO.FS.writeFile spend.path (ledger.replace "[[1,40],true]" "[[1,40],false]")
+  rejects "Signal mismatch" spend.replay
 
 end LakatosTest

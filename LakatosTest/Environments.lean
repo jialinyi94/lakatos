@@ -1,8 +1,11 @@
+import Lakatos.Mechanisms.Disclosure
+import Lakatos.Mechanisms.Ladder
+import LakatosTest.Disclosure
 import LakatosRuntime
 import LakatosTest.Rain
 import LakatosTest.RandomizedResponse
 
-/- Both environments use the same local host. The identifiers name fixed
+/- These environments use the same local host. The identifiers name fixed
 synthetic data and rules defined in this module and its imports. -/
 namespace LakatosTest
 open LakatosRuntime Lean
@@ -50,5 +53,32 @@ def response (path : System.FilePath) : Env ChooseTrial.World Bool Bool Bool whe
     let bytes ← IO.getRandomBytes 1
     return bytes[0]! < 192
   closed ys := ys.size >= 2
+
+/-- The same rain table, scored by mistakes on a grid of hundredths. -/
+def ladder (path : System.FilePath) : Env Rain.U ℕ Unit ℕ where
+  path := path
+  bundle := "rain-board/v1"
+  initial := Rain.table
+  rule := Lakatos.Mechanisms.Ladder.rule
+    (loss := fun a : ℕ × Rain.Row => 1 - Rain.hit a.1 a.2) (1/100)
+    (measurable_of_countable _)
+  input _ := pure ()
+
+/-- One disclosure in world 1 of the 32-world example. The fact is true
+and the world is in the risk set. Reject byte 255 for five equal classes. -/
+def disclosure (path : System.FilePath) : Env Disclosure.World Unit Bool Bool where
+  path := path
+  bundle := "parity-one/v1"
+  initial := 1
+  rule := by
+    letI : DecidablePred (· ∈ Disclosure.risky) := by unfold Disclosure.risky; infer_instance
+    exact Lakatos.Mechanisms.Disclosure.rule Disclosure.odd_measurable Disclosure.risky_measurable
+  input _ := do
+    repeat
+      let bytes ← IO.getRandomBytes 1
+      let b := bytes[0]!
+      if b < 255 then return b % 5 != 0
+    throw (IO.userError "No disclosure coin")
+  closed ys := !ys.isEmpty
 
 end LakatosTest

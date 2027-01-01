@@ -4,7 +4,7 @@
 
 Lakatos is a [Lean 4](https://lean-lang.org/) library for stating and proving guarantees about adaptive research. It gives a mathematical definition of an interaction in which a researcher, human or AI, chooses each step after seeing earlier results.
 
-The [local host](LakatosRuntime.lean) runs two examples today, Generic Holdout and Randomized Response. The proofs, live replies and replay all use the same Lean rules. Other games need an executable rule and a source of inputs.
+The [local host](LakatosRuntime.lean) runs eight examples, including adaptive tests, a leaderboard and a shared error budget. The proofs, live replies and replay all use the same Lean rules. Other games need an executable rule and a source of inputs.
 
 A reported result does not say how it was chosen. Suppose two researchers each compare instruments A and B in five independent trials with no ties, and A wins all five. Under the null hypothesis, each instrument is equally likely to win each trial.
 
@@ -39,6 +39,31 @@ lake env lean --run Demo.lean response "$study/response" replay
 Replies vary across studies. Replay uses the original bits. The [two-round theorem](LakatosTest/RandomizedResponse.lean) bounds the leakage factor by 9/4 under its independence assumptions.
 
 These are trusted host commands. A researcher sends one JSON action per line to `run` and receives only the replies. Keep the ledger private. See [the trust assumptions](docs/design.md#local-execution) before working with protected data.
+
+### Six more games
+
+Use the same commands with a fresh file for each study. A rational number is a pair of integers `[numerator,denominator]` with a positive denominator. Shares and forecasts must be in [0,1]. Replies use reduced fractions.
+
+| Game | One JSON action | Private input in the example | Reply |
+|---|---|---|---|
+| [`bernoulli`](Lakatos/Mechanisms/BernoulliTesting.lean) | `[1,2]` stakes half | Fair bit | Cumulative evidence against a success probability at most 1/2 |
+| [`mean`](Lakatos/Mechanisms/SequentialMean.lean) | `[1,2]` stakes half | Uniform byte divided by 255 | Cumulative evidence against a mean at most 1/2 |
+| [`paired`](Lakatos/Mechanisms/PairedComparison.lean) | `[[[3,4],[1,2]],[1,1]]` forecasts 3/4 versus 1/2 and stakes all | One fair bit for both forecasts | Cumulative evidence that the candidate improves on the baseline in squared error |
+| [`alpha`](Lakatos/Mechanisms/AlphaSpending.lean) | `[true,[1,40]]` requests 1/40 for the upper tail | Fresh uniform byte | Remaining budget and whether the claim passed |
+| [`ladder`](Lakatos/Mechanisms/Ladder.lean) | `3` submits a rain threshold | Fixed rain table | Best board score in hundredths of loss |
+| [`disclosure`](Lakatos/Mechanisms/Disclosure.lean) | `null` requests one disclosure | Fixed world 1 and a coin with probability 4/5 of heads | A randomized parity bit |
+
+For example, compare two probability forecasts on two successive observations.
+
+~~~sh
+study=$(mktemp -d)
+lake env lean --run Demo.lean paired "$study/pairs" create
+printf '[[[3,4],[1,2]],[1,1]]\n[[[3,4],[1,2]],[1,2]]\n' |
+  lake env lean --run Demo.lean paired "$study/pairs" run
+lake env lean --run Demo.lean paired "$study/pairs" replay
+~~~
+
+The three evidence processes start at 1. Under their [conditional null hypotheses](docs/design.md#sequential-tests), the chance of ever reaching 20 is at most 5% for one process. The `alpha` game handles a stream of new claims with a shared 5% budget. Each accepted request spends its allocation even if the claim fails. Separate ledgers have separate guarantees.
 
 ## The definition
 
@@ -94,7 +119,7 @@ Install [elan](https://github.com/leanprover/elan), the Lean version manager. Th
 bash check.sh
 ~~~
 
-The first run downloads the Lean version named in `lean-toolchain`, [Mathlib](https://github.com/leanprover-community/mathlib4) and the compiled Mathlib files that Lakatos needs. Expect about 3.5 GB in `.lake`, plus the Lean toolchain and a download cache. The script builds the library and the tests, runs both examples on the local host, and ends with `All checks passed.` It fails if a proof is unfinished, or if a theorem on the acceptance list is missing or uses an axiom other than Lean's three standard ones.
+The first run downloads the Lean version named in `lean-toolchain`, [Mathlib](https://github.com/leanprover-community/mathlib4) and the compiled Mathlib files that Lakatos needs. Expect about 3.5 GB in `.lake`, plus the Lean toolchain and a download cache. The script builds the library and the tests, runs all eight examples on the local host, and ends with `All checks passed.` It fails if a proof is unfinished, or if a theorem on the acceptance list is missing or uses an axiom other than Lean's three standard ones.
 
 To run `lake build` directly, first run `lake exe cache get`. Otherwise Lake compiles Mathlib from source, which can take hours.
 
