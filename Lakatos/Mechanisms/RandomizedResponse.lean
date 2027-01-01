@@ -1,3 +1,4 @@
+import Lakatos.Inputs
 import Lakatos.Leakage.Composition
 
 /- Randomized response: answer a yes or no question truthfully with chance `p`,
@@ -12,6 +13,18 @@ def respond (x u : Bool) : Bool := if u then x else !x
 private theorem respond_measurable {X : Type*} [MeasurableSpace X] {x u : X → Bool}
     (hx : Measurable x) (hu : Measurable u) : Measurable fun w => respond (x w) (u w) :=
   (measurable_of_finite fun q : Bool × Bool => respond q.1 q.2).comp (hx.prodMk hu)
+
+/-- The rule that computes each reply from the data, the questions so far and one
+coin for each question. Only the last question and its coin matter. Signal zero
+is constant. -/
+def respondRule {D Q : Type*} [MeasurableSpace D] [MeasurableSpace Q] (ask : Q → D → Bool)
+    (hask : Measurable fun a : D × Q => ask a.2 a.1) : ResearchGame D (Q × Bool) Bool
+  | 0 => ⟨fun _ => false, measurable_const⟩
+  | n+1 => ⟨fun a => respond (ask (a.2 (Fin.last n)).1 a.1) (a.2 (Fin.last n)).2, by
+      have last : Measurable fun a : D × (Fin (n+1) → Q × Bool) => a.2 (Fin.last n) :=
+        (measurable_pi_apply _).comp measurable_snd
+      exact respond_measurable (hask.comp (measurable_fst.prodMk (measurable_fst.comp last)))
+        (measurable_snd.comp last)⟩
 
 section Round
 variable {Ω : Type*} {D K : MeasurableSpace Ω} [m : MeasurableSpace Ω] {P : Measure Ω}
@@ -89,12 +102,18 @@ variable {D : MeasurableSpace Ω} [m : MeasurableSpace Ω] {P : Measure Ω} [IsP
 /-- The analyst names a question after each reply. Coin `n` is used for reply
 `n+1`. Signal zero is constant. -/
 def respondGame (ask : Q → Ω → Bool) (hask : Measurable fun a : Ω × Q => ask a.2 a.1)
-    (u : ℕ → Ω → Bool) (hu : ∀ n, Measurable (u n)) : ResearchGame Ω Q Bool
-  | 0 => ⟨fun _ => false, measurable_const⟩
-  | n+1 => ⟨fun a => respond (ask (a.2 (Fin.last n)) a.1) (u n a.1),
-      respond_measurable
-        (hask.comp (measurable_fst.prodMk ((measurable_pi_apply _).comp measurable_snd)))
-        ((hu n).comp measurable_fst)⟩
+    (u : ℕ → Ω → Bool) (hu : ∀ n, Measurable (u n)) : ResearchGame Ω Q Bool :=
+  (respondRule ask hask).withInputs id measurable_id u hu
+
+/-- If the questions concern only the data `d w`, the game is the rule on the
+data alone. The rule is then run without the rest of the world. -/
+theorem respondGame_data {X : Type*} [MeasurableSpace X] {d : Ω → X} (hd : Measurable d)
+    {ask : Q → X → Bool} (hask : Measurable fun a : X × Q => ask a.2 a.1)
+    (hu : ∀ n, Measurable (u n)) :
+    respondGame (fun q w => ask q (d w))
+      (hask.comp ((hd.comp measurable_fst).prodMk measurable_snd)) u hu =
+    (respondRule ask hask).withInputs d hd u hu := by
+  funext n; cases n <;> rfl
 
 /-- The data and the first `n` coins. -/
 abbrev past (D : MeasurableSpace Ω) (u : ℕ → Ω → Bool) (n : ℕ) : MeasurableSpace Ω :=

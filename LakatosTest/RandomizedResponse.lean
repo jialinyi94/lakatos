@@ -140,5 +140,35 @@ theorem two_rounds :
   · rw [← ENNReal.toReal_eq_toReal_iff' (by finiteness) (by finiteness)]
     norm_num
 
+/-- The rule behind this game. It reads the two trials but not the coins. -/
+def rule : ResearchGame ChooseTrial.World (Bool × Bool) Bool :=
+  respondRule (fun q w => ChooseTrial.winner w q) (measurable_of_finite _)
+
+/-- **The bound is about the rule that is run.** In every world the record of the
+game above is what the rule gives on the trials, the questions and the coins. -/
+theorem same_rule (w : (ChooseTrial.World × Bool) × Bool) (n : ℕ) :
+    let G := respondGame (fun q (w : (ChooseTrial.World × Bool) × Bool) =>
+      ChooseTrial.winner w.1.1 q) (measurable_of_finite _) coins fun _ => measurable_of_finite _
+    G.view ChooseTrial.follow n w =
+      rule.along (w.1.1, fun i : Fin n =>
+        (G.action ChooseTrial.follow i.val w, coins i.val w)) := by
+  intro G
+  have same : G = rule.withInputs (fun w => w.1.1) (measurable_of_finite _) coins
+      fun _ => measurable_of_finite _ :=
+    respondGame_data (d := fun w : (ChooseTrial.World × Bool) × Bool => w.1.1)
+      (measurable_of_finite _) (ask := fun q w => ChooseTrial.winner w q) _ _
+  rw [same]
+  exact ResearchGame.view_withInputs ..
+
+/-- The rule on recorded values: ask trial one, then trial two twice. -/
+def recorded : Fin 4 → Bool :=
+  rule.along ((true, false), ![(false, true), (true, true), (true, false)])
+
+/-- The first two coins keep the true answers and the third reverses one. -/
+theorem replies : recorded = ![false, true, false, true] := by decide
+
+-- The same check by running the rule instead of proving the equation.
+#guard recorded = ![false, true, false, true]
+
 end Adaptive
 end LakatosTest.RandomizedResponse
