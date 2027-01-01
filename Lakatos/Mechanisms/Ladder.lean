@@ -221,9 +221,10 @@ noncomputable def best (hφ : Measurable φ) (A : Analyst Q ℕ) (η : ℝ) (t :
   (Finset.range (t+1)).inf' Finset.nonempty_range_add_one
     fun i => population φ μ (action (game η hφ) A i s)
 
-/-- **Leaderboard error (Blum, Hardt 2015, Theorem 3.1).** At every time up to `k` the
-score is within `ε + η` of the best population loss so far, except with the chance
-shown. -/
+/-- **Leaderboard error.** For a fixed analyst, the score is within `ε + η` of the best
+population loss so far at every time up to `k`, except with the chance shown. This is a
+simultaneous version of Theorem 3.1 of Blum and Hardt (2015), with a different counting
+bound. -/
 theorem error_le (hη : 0 < η) (hφ : Measurable φ) (φ_nn : ∀ p, 0 ≤ φ p) (φ_le : ∀ p, φ p ≤ 1)
     (A : Analyst Q ℕ) (k : ℕ) {ε : ℝ} (hε : 0 ≤ ε) :
     (Measure.pi fun _ : Fin n => μ).real {s | ∃ t < k, ε + η ≤

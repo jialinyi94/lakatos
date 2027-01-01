@@ -372,14 +372,14 @@ The signals of the game count steps, so a score \(R\) is the signal \(R/\eta\). 
 
 `Ladder.score_close` fixes the table. After one or more submissions, \(R\) is at least the smallest mean loss so far minus \(\eta/2\), and at most the smallest mean loss so far plus \(\eta\).
 
-`Ladder.error_le` is Theorem 3.1 of the paper, for all times at once. Let the rows be independent draws from one population, and let \(P[\phi_q]\) be the population loss. For every analyst, every \(k\) and every \(\varepsilon\ge 0\),
+`Ladder.error_le` is a simultaneous version of Theorem 3.1 of the paper, with a different counting bound. Let the rows be independent draws from one population, and let \(P[\phi_q]\) be the population loss. Fix an analyst before the table is drawn. The analyst may react to every score. For every \(k\) and every \(\varepsilon\ge 0\),
 
 \[
 \Pr\Bigl(\exists\,t\le k:\ \bigl|R_t-\min_{i\le t}P[\phi_{q_i}]\bigr|\ge\varepsilon+\eta\Bigr)
 \le 2\,k^{\lceil 1/\eta\rceil+1}e^{-2n\varepsilon^2}.
 \]
 
-So \(n\ge\bigl((\lceil 1/\eta\rceil+1)\ln k+\ln(2/\beta)\bigr)/(2\varepsilon^2)\) rows are enough for chance \(\beta\) (`Ladder.rows`). The number of submissions enters through its logarithm only.
+The paper bounds the chance for one fixed time \(t\), with \(>\) in place of \(\ge\), by \(\exp\bigl(-2\varepsilon^2n+(1/\eta+2)\log(4t/\eta)+1\bigr)\). For \(k\ge 1\), \(\varepsilon>0\) and \(\beta>0\), \(n\ge\bigl((\lceil 1/\eta\rceil+1)\ln k+\ln(2/\beta)\bigr)/(2\varepsilon^2)\) rows are enough for chance \(\beta\) (`Ladder.rows`). The number of submissions enters through its logarithm only.
 
 The proof counts histories and does not use privacy. Scores never rise, and after the first submission they are among the values \(0,\dots,\lceil 1/\eta\rceil\). Such a history is known once it is known, for each \(v<\lceil 1/\eta\rceil\), how many scores so far were above \(v\) (`read_counts`). So before each submission at most \(k^{\lceil 1/\eta\rceil}\) histories are possible. For each of them the next submission is fixed, and Hoeffding's inequality applies to it. It is `mean_far_le` in `Lakatos.Means`, which also defines the two kinds of mean for Thresholdout and the Ladder.
 
