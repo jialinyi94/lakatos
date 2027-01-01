@@ -234,6 +234,24 @@ Given the past, each signal needs its own bound. Bounds on each signal alone do 
 
 Suppose one claim is finally chosen from the full history, each fixed claim is wrong with chance at most \(\beta\), and each error depends on the data only. By `selectionRisk_le_leakage` the chosen claim is wrong with chance at most \((2p)^n\beta\). This is a bound for one claim, not for several claims reported together. This is useful when claims are judged on the data that gave the replies. If replies only help to choose questions, and every claim is tested on data independent of them, the error bound comes from that test, and no leakage bound is needed.
 
+### A holdout that answers pass or fail
+
+In `Lakatos.Mechanisms.Holdout` the analyst sees the exploration data \(e\) as signal 0. Each action names a claim \(q\), and the next signal says whether the claim passed a test on the holdout data \(u\). The game gives no more passes after \(k\) passes or after \(m\) claims. The exploration data may include the analyst's own random numbers.
+
+Assume that \(e\) and \(u\) are independent, and that each fixed claim in a set \(B\) passes its test with chance at most \(\beta\). For a generic holdout, \(B\) is the set of false claims.
+
+| Theorem | Statement |
+|---|---|
+| `any_le` | Over the whole interaction, a claim in \(B\) is ever reported as passed with chance at most \(\beta\sum_{j=1}^{k}\binom mj\). |
+| `first_le` | With \(k=1\), stopping at the first pass, this is \(m\beta\). |
+| `any_le_pow` | It is at most \(m^k\beta\), the bound of the [generic holdout paper](https://arxiv.org/abs/1809.05596), Theorem 1. |
+| `reported_le` | The claim made after \(n\) replies is in \(B\) and is reported as passed with chance at most \(\beta\sum_{j=0}^{k-1}\binom nj\). |
+| `claim_le` | The claim made after \(n\) replies is in \(B\) and passes its test with chance at most \(\beta\sum_{j=0}^{k}\binom nj\). This is the bound of SparseValidate in [Dwork et al.](https://arxiv.org/abs/1506.02629), Theorem 27. |
+
+The sums count the records after which a pass is possible. For \(k=1\) there is one for each number of earlier replies, since all of these failed. `claim_le` also counts records with \(k\) passes, because it concerns the test result and not the reply. In SparseValidate a "pass" is any positive answer of a chosen predicate, and often means that a validation failed. The displayed formula in that paper has \(\binom ij\) for \(i-1\) earlier replies, which is larger than the count in its text. `claim_le` bounds each claim on its own. For a statement about the whole interaction, use `any_le`.
+
+`LakatosTest.Holdout` has three examples on 32 equally likely outcomes. The bound \(m\beta\) is reached for \(m=2\). Going on after a pass can cost more than \(m\beta\): two true claims followed by one false claim give a false pass with chance at least 4/32, where \(m\beta\) is 3/32. If the exploration data are the holdout data, one claim gives a false pass in every world.
+
 ## 8. Scope
 
 One analyst, discrete time and perfect recall. Later optional modules are planned for further feedback mechanisms, and for mechanisms that are optimal under an error limit. None of that is proved here yet. The library has no catalogue of statistical tests, runtime, session storage, access control, data connectors or record format. It does not say whether a real study followed a given game.
@@ -251,6 +269,7 @@ One analyst, discrete time and perfect recall. Later optional modules are planne
 | `Lakatos.Leakage` | Optional. `leakage`, processing of signals, and bounds on `selectionRisk` |
 | `Lakatos.Leakage.Composition` | Optional. Leakage over several rounds and in a game |
 | `Lakatos.Mechanisms.RandomizedResponse` | Optional. Truthful with chance p, over one or many rounds |
+| `Lakatos.Mechanisms.Holdout` | Optional. Pass or fail on holdout data, with a limit on passes and claims |
 | `LakatosTest.ChooseTrial` | A game whose signals depend on the analyst's choice of trial, and a game that reveals the world at once, for which the conclusion of `info_le` fails |
 | `LakatosTest.FivePairs` | Five independent fair trials without ties, so 32 equally likely outcomes. Every analyst who knows only which trials agree has exactly one false alarm. By `transfer`, so does every analyst who sees nothing. Some analyst who sees the outcomes has two, by naming the winner of the first trial. |
 | `LakatosTest.OneBit` | Two bits of feedback with the same distribution and different guarantees |
@@ -261,6 +280,7 @@ One analyst, discrete time and perfect recall. Later optional modules are planne
 | `LakatosTest.Feedback` | Two signals of one fair bit each. Their risks differ, and so does their worth for a given task. |
 | `LakatosTest.Leakage` | A yes or no answer, the bound next to the exact risk, and processing that looks at the data again |
 | `LakatosTest.RandomizedResponse` | Two adaptive rounds, and two signals that reveal a secret only together |
+| `LakatosTest.Holdout` | A bound that is reached, the cost of going on after a pass, and exploration data that are not independent |
 | `LakatosTest.Audit` | The acceptance list. It fails on a missing theorem or an axiom outside `propext`, `Quot.sound` and `Classical.choice`. |
 
 `import Lakatos` provides the core and none of the optional modules or tests. `bash check.sh` builds every module under `Lakatos/` and the tests, with every warning treated as an error, and must leave a clean checkout clean.

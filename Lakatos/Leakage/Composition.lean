@@ -94,7 +94,7 @@ theorem leakage_view [Countable Y] [MeasurableSpace Y] [MeasurableSingletonClass
 
 /-- If `u` is independent of `x`, an event about both that has chance at most `c`
 for each fixed value of `x` has chance at most `c` given any event about `x`. -/
-private theorem slice_le [MeasurableSpace X] [MeasurableSpace U] [IsProbabilityMeasure P]
+theorem slice_le [MeasurableSpace X] [MeasurableSpace U] [IsProbabilityMeasure P]
     {x : Ω → X} {u : Ω → U} (hx : Measurable x) (hu : Measurable u) (ind : IndepFun x u P)
     {S : Set X} (hS : MeasurableSet S) {R : Set (X × U)} (hR : MeasurableSet R) {c : ℝ≥0∞}
     (h : ∀ a, P.map u (Prod.mk a ⁻¹' R) ≤ c) :
