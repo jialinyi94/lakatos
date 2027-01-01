@@ -66,9 +66,9 @@ Let \(K_t:Y^{t+1}\to Z\) be measurable maps that turn the signals seen so far in
 
 Three limits apply to `transfer`.
 
-- It does not work in the other direction. Showing more can break a guarantee.
+- The converse need not hold. Showing more can break a guarantee.
 - If the original guarantee covers only some analysts, `transfer` does not apply as stated. Use `coupling`, and show that the simulation is one of them.
-- The property may mention only the world and the actions. One that refers to signal values or to a filtration needs its own argument.
+- The same predicate on the world-indexed action sequence must be used on both sides. Fixed parameters such as an external filtration are allowed. Replacing the original signals or induced filtration by those of the coarser game requires a separate argument.
 
 The amount of feedback does not settle whether it is safe. In `OneBit`, an analyst sees one fair bit and then stops or continues. If the bit is independent of the outcome, every stopping decision has expected payoff 1. If it is the outcome, some decision reaches 3/2. The two bits have the same distribution.
 
@@ -92,7 +92,7 @@ One analyst, discrete time and perfect recall. The library has no statistical me
 | `Lakatos.Information` | `info`, adaptedness and external availability |
 | `Lakatos.Coarsen` | `coarsen`, `simulate` and the transfer of guarantees |
 | `LakatosTest.ChooseTrial` | A game whose signals depend on the analyst's choice of trial, and a game that reveals the world at once, for which the conclusion of `info_le` fails |
-| `LakatosTest.FivePairs` | Five fair trials. A side fixed in advance gives one false alarm in 32 outcomes, even for an analyst who knows which trials agree. A side chosen after seeing the outcomes gives two. |
+| `LakatosTest.FivePairs` | Five independent fair trials without ties, so 32 equally likely outcomes. Every analyst who knows only which trials agree has exactly one false alarm. By `transfer`, so does every analyst who sees nothing. Some analyst who sees the outcomes has two, by naming the winner of the first trial. |
 | `LakatosTest.OneBit` | Two bits of feedback with the same distribution and different guarantees |
 | `LakatosTest.Audit` | The acceptance list. It fails on a missing theorem or an axiom outside `propext`, `Quot.sound` and `Classical.choice`. |
 

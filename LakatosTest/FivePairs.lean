@@ -1,9 +1,9 @@
 import Lakatos
 
-/- Two instruments are compared in five trials without ties. Under the null all
-32 outcomes are equally likely, so probabilities are counts out of 32. The
-first action names a side, and support is reported if that side won every
-trial. Any support is a false alarm. -/
+/- Two instruments are compared in five trials without ties. Under the null the
+trials are independent and fair. All 32 outcomes are then equally likely, so
+probabilities are counts out of 32. The first action names a side, and support
+is reported if that side won every trial. Any support is a false alarm. -/
 namespace LakatosTest.FivePairs
 open Lakatos ResearchGame
 
@@ -50,8 +50,8 @@ theorem fixed_one (A : Analyst Bool Unit) :
 /-- Name the side that won the first trial. -/
 def follow : Analyst Bool World := fun _ => ⟨fun y => y 0 0, measurable_of_finite _⟩
 
-/-- A side chosen after seeing the outcomes: 2/32. A guarantee does not
-transfer from a game to one that reveals more. -/
+/-- An analyst who sees the outcomes can reach 2/32. A guarantee need not carry
+over from a game to one that reveals more. -/
 theorem chosen_two : falseAlarms (action (reveal id) follow 0) = 2 := by decide
 
 /-- Only the first is within a 5% limit. -/

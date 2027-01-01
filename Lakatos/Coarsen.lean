@@ -58,8 +58,10 @@ theorem info_coarsen_le :
     (Nat.le_of_lt_succ i.isLt) w).symm
 
 /-- A property of worlds and actions that holds for every analyst of a game
-also holds for every analyst of a coarser one. The converse fails. The property
-must not mention the signals or the filtration, which differ between the games. -/
+also holds for every analyst of a coarser one. The converse need not hold. The
+same `goal` is used for both games. It may have fixed parameters, such as an
+external filtration, but replacing the signals or `info` of one game by those of
+the other requires a separate argument. -/
 theorem transfer (goal : (ℕ → Ω → Q) → Prop)
     (h : ∀ A, goal (action G A)) : ∀ b, goal (action (coarsen G K) b) := by
   intro b
