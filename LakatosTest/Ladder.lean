@@ -9,17 +9,17 @@ namespace LakatosTest.Ladder
 open Lakatos Mechanisms Ladder MeasureTheory ProbabilityTheory ResearchGame
 
 /-- A gain of one step or less changes nothing. -/
-theorem small_gain : update (1/10) 5 (2/5) = 5 := by norm_num [update]
+theorem small_gain : update (1/10) 5 (2/5) = 5 := by norm_num [update, Arithmetic.update]
 
 /-- A larger gain changes the score to the nearest step. -/
 theorem large_gain : update (1/10) 5 (9/25) = 4 := by
   have : round ((9:ℝ)/25/(1/10)) = 4 := by rw [round_eq, Int.floor_eq_iff]; norm_num
-  rw [update, if_pos (by norm_num), this]; rfl
+  rw [update, Arithmetic.update, if_pos (by norm_num), this]; rfl
 
 /-- Rounding can give a score above 1. Here it is 2 steps of size 2/3. -/
 theorem above_one : update (2/3) (top (2/3)) 1 = 2 := by
   have : round ((1:ℝ)/(2/3)) = 2 := by rw [round_eq, Int.floor_eq_iff]; norm_num
-  rw [update, if_pos (top_fires (by norm_num) le_rfl), this]; rfl
+  rw [update, Arithmetic.update, if_pos (top_fires (by norm_num) le_rfl), this]; rfl
 
 /-- With 4100 rows and steps of 1/10, 1000 adaptive submissions keep the score within
 1/5 of the best population loss at all times, except with chance 1/20. -/
@@ -37,7 +37,7 @@ theorem thousand_submissions {X Q : Type*} [MeasurableSpace X] [MeasurableSpace 
     rw [Real.log_le_iff_le_exp (by norm_num), ← mul_one (4:ℝ), ← Nat.cast_ofNat (n := 4),
       Real.exp_nat_mul]
     exact le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) (show (2.7:ℝ) ≤ _ by linarith) 4)
-  have hs : steps (1/10) = 10 := by norm_num [steps]
+  have hs : steps (1/10) = 10 := by norm_num [steps, Arithmetic.steps]
   refine rows μ (by norm_num) hφ φ_nn φ_le A (by norm_num) (by norm_num) (by norm_num) ?_
   rw [hs, div_le_iff₀ (by norm_num)]
   push_cast
@@ -127,4 +127,14 @@ theorem exact_scores_fail (hn : 0 < n) (s : Fin n → Fin (2*n)) :
     linarith
 
 end Exact
+
+/-- Exact rational steps. The first loss rounds up at half a step, a drop
+equal to one grid step leaves the score in place and a larger drop succeeds. -/
+def recorded : Fin 4 → ℕ :=
+  (Ladder.rule (X := Unit) (loss := fun a : ℚ × Unit => a.1) (1/5)
+    (measurable_of_countable _)).along
+      ((fun _ : Fin 1 => ()), ![((1 / 2), ()), ((2 / 5), ()), ((1 / 5), ())])
+
+theorem replies : recorded = ![7, 3, 3, 1] := by decide +kernel
+#guard recorded = ![7, 3, 3, 1]
 end LakatosTest.Ladder

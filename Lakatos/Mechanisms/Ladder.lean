@@ -1,4 +1,5 @@
-import Lakatos.Game
+import Lakatos.Inputs
+import Mathlib.Data.Rat.Floor
 import Lakatos.Means
 import Mathlib.MeasureTheory.Function.Floor
 
@@ -9,17 +10,36 @@ score by more than `η`. The score then is that mean loss, rounded to a step. -/
 namespace Lakatos.Mechanisms.Ladder
 open MeasureTheory ProbabilityTheory ResearchGame
 
-variable {n : ℕ} {X Q : Type*} [MeasurableSpace X] [MeasurableSpace Q] {φ : Q × X → ℝ} (η : ℝ)
+variable {n : ℕ} {X Q : Type*} [MeasurableSpace X] [MeasurableSpace Q]
+
+namespace Arithmetic
+variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [FloorRing K]
+  (η : K)
 
 /-- The number of steps from 0 to 1. -/
-noncomputable def steps : ℕ := ⌈1 / η⌉₊
+def steps : ℕ := ⌈1 / η⌉₊
 
 /-- The score at the start, in steps. It is so high that the first submission
 always changes it. -/
-noncomputable def top : ℕ := steps η + 2
+def top : ℕ := steps η + 2
 
 /-- The score after a submission with mean loss `e`. Scores count steps. -/
-noncomputable def update (r : ℕ) (e : ℝ) : ℕ := if e < r * η - η then (round (e / η)).toNat else r
+def update (r : ℕ) (e : K) : ℕ := if e < r * η - η then (round (e / η)).toNat else r
+
+/-- The score after `t` submissions. -/
+def score (φ : Q × X → K) (η : K) : (t : ℕ) → (Fin n → X) × (Fin t → Q) → ℕ
+  | 0, _ => top η
+  | t+1, a => update η (score φ η t (a.1, fun i => a.2 i.castSucc)) (mean φ a.1 (a.2 (Fin.last t)))
+
+end Arithmetic
+
+variable {φ : Q × X → ℝ} (η : ℝ)
+
+-- Retain the real API, including inference for literal arguments.
+noncomputable abbrev steps := Arithmetic.steps η
+noncomputable abbrev top := Arithmetic.top η
+noncomputable abbrev update := Arithmetic.update η
+noncomputable abbrev score (φ : Q × X → ℝ) (η : ℝ) := Arithmetic.score (n := n) φ η
 
 theorem update_measurable : Measurable fun a : ℕ × ℝ => update η a.1 a.2 := by
   refine measurable_from_prod_countable_right fun r => ?_
@@ -28,12 +48,6 @@ theorem update_measurable : Measurable fun a : ℕ × ℝ => update η a.1 a.2 :
     exact Int.measurable_floor.comp ((measurable_id.div_const η).add_const _)
   exact Measurable.ite (measurableSet_lt measurable_id (measurable_const (a := (r : ℝ) * η - η)))
     ((measurable_of_countable Int.toNat).comp hr) measurable_const
-
-variable (φ) in
-/-- The score after `t` submissions. -/
-noncomputable def score : (t : ℕ) → (Fin n → X) × (Fin t → Q) → ℕ
-  | 0, _ => top η
-  | t+1, a => update η (score t (a.1, fun i => a.2 i.castSucc)) (mean φ a.1 (a.2 (Fin.last t)))
 
 theorem score_measurable (hφ : Measurable φ) :
     (t : ℕ) → Measurable (score (n := n) φ η t)
@@ -46,6 +60,47 @@ theorem score_measurable (hφ : Measurable φ) :
 /-- Signal `t` is the score after `t` submissions. The world is the table. -/
 noncomputable def game (hφ : Measurable φ) : ResearchGame (Fin n → X) Q ℕ :=
   fun t => ⟨score φ η t, score_measurable η hφ t⟩
+
+section Exact
+variable {loss : Q × X → ℚ} (grid : ℚ)
+
+/-- Rounding, including ties, and the strict improvement test commute with casting. -/
+theorem update_cast (r : ℕ) (e : ℚ) :
+    Arithmetic.update grid r e = update (grid : ℝ) r (e : ℝ) := by
+  unfold update Arithmetic.update
+  have cmp : (e : ℝ) < r * (grid : ℝ) - grid ↔ e < r * grid - grid := by norm_cast
+  simp only [cmp, ← Rat.cast_div, Rat.round_cast]
+
+omit [MeasurableSpace X] [MeasurableSpace Q] in
+/-- Every board position, including the initial sentinel, is exactly the one
+used by the real-valued theorem. -/
+theorem score_cast (loss : Q × X → ℚ) (t : ℕ) (a : (Fin n → X) × (Fin t → Q)) :
+    Arithmetic.score loss grid t a = score (fun p => (loss p : ℝ)) (grid : ℝ) t a := by
+  induction t with
+  | zero =>
+    simp only [score, Arithmetic.score, Arithmetic.top, Arithmetic.steps, ← Int.ceil_toNat]
+    rw [← Rat.cast_one (α := ℝ), ← Rat.cast_div, Rat.ceil_cast]
+  | succ t ih => rw [score, Arithmetic.score, Arithmetic.score, update_cast, ih, mean_cast]
+
+/-- Run Ladder on exact rational losses. No new private input arrives per round. -/
+def rule (h : Measurable fun z => (loss z : ℝ)) :
+    ResearchGame (Fin n → X) (Q × Unit) ℕ :=
+  fun t => ⟨fun a => Arithmetic.score loss grid t (a.1, fun i => (a.2 i).1), by
+    simp_rw [score_cast]
+    exact (score_measurable (grid : ℝ) h t).comp
+      (measurable_fst.prodMk (measurable_pi_lambda _ fun i =>
+        measurable_fst.comp ((measurable_pi_apply i).comp measurable_snd)))⟩
+
+/-- The existing simultaneous guarantee applies unchanged to the executable game. -/
+theorem rule_game (h : Measurable fun z => (loss z : ℝ)) :
+    (rule (n := n) grid h).withInputs id measurable_id (fun _ _ => ()) (fun _ => measurable_const) =
+      game (grid : ℝ) h := by
+  funext t
+  apply Subtype.ext
+  funext a
+  exact score_cast grid loss t a
+
+end Exact
 
 section Path
 variable {η} (hφ : Measurable φ) (A : Analyst Q ℕ) (s : Fin n → X)
@@ -62,7 +117,7 @@ theorem signal_zero : signal (game η hφ) A 0 s = top η := rfl
 theorem update_spec (hη : 0 < η) {r : ℕ} {e : ℝ} (he : 0 ≤ e) :
     update η r e ≤ r ∧ update η r e * η ≤ e + η ∧
       (update η r e = r ∨ (e - η / 2 ≤ update η r e * η ∧ update η r e * η ≤ e + η / 2)) := by
-  unfold update
+  unfold update Arithmetic.update
   split_ifs with h
   · have nn : 0 ≤ round (e / η) := by
       rw [round_eq]; exact Int.floor_nonneg.mpr (by positivity)
@@ -85,7 +140,7 @@ theorem update_spec (hη : 0 < η) {r : ℕ} {e : ℝ} (he : 0 ≤ e) :
 theorem top_fires (hη : 0 < η) {e : ℝ} (he : e ≤ 1) : e < top η * η - η := by
   have : 1 / η ≤ steps η := Nat.le_ceil _
   have := (div_le_iff₀ hη).mp this
-  rw [top]; push_cast; linarith
+  rw [top, Arithmetic.top]; push_cast; linarith
 
 /-- **The score follows the best mean loss on the table.** After one or more
 submissions it is at most half a step below the smallest, and one step above. -/
@@ -131,8 +186,8 @@ theorem score_le (hη : 0 < η) (φ_nn : ∀ p, 0 ≤ φ p) (φ_le : ∀ p, φ p
   | zero =>
     have le : mean φ s (action (game η hφ) A 0 s) ≤ 1 :=
       (mean_mem φ_nn φ_le s _).2
-    rw [signal_succ, signal_zero, update, if_pos (top_fires hη le), Int.toNat_le, round_eq,
-      ← Int.lt_add_one_iff, Int.floor_lt]
+    rw [signal_succ, signal_zero, update, Arithmetic.update, if_pos (top_fires hη le),
+      Int.toNat_le, round_eq, ← Int.lt_add_one_iff, Int.floor_lt]
     have h1 : mean φ s (action (game η hφ) A 0 s) / η ≤ 1 / η := by gcongr
     have h2 : 1 / η ≤ steps η := Nat.le_ceil _
     push_cast

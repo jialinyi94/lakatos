@@ -8,7 +8,13 @@ open MeasureTheory ProbabilityTheory
 variable {n : ℕ} {X Q : Type*}
 
 /-- The mean of query `q` over the rows. -/
-noncomputable def mean (φ : Q × X → ℝ) (s : Fin n → X) (q : Q) : ℝ := (∑ i, φ (q, s i)) / n
+def mean {K : Type*} [Field K] (φ : Q × X → K) (s : Fin n → X) (q : Q) : K :=
+  (∑ i, φ (q, s i)) / n
+
+/-- An exact sample mean agrees with the real mean used in probability bounds. -/
+theorem mean_cast (φ : Q × X → ℚ) (s : Fin n → X) (q : Q) :
+    (↑(mean φ s q) : ℝ) = mean (fun z => (φ z : ℝ)) s q := by
+  simp [mean]
 
 variable [MeasurableSpace X]
 

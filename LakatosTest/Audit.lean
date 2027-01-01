@@ -18,6 +18,7 @@ import LakatosTest.Privacy
 import LakatosTest.RandomizedResponse
 import LakatosTest.Rows
 import LakatosTest.Selection
+import LakatosTest.SequentialEnvironments
 import LakatosTest.SequentialMean
 import LakatosTest.Thresholdout
 import LakatosTest.TwoRounds
@@ -112,6 +113,11 @@ run_cmd
     ``Lakatos.Mechanisms.Holdout.claim_le,
     ``Lakatos.Mechanisms.Holdout.reported_le,
     ``Lakatos.Mechanisms.Holdout.passed_card,
+    ``Lakatos.Mechanisms.Disclosure.rule_law,
+    ``Lakatos.mean_cast,
+    ``Lakatos.Mechanisms.Ladder.update_cast,
+    ``Lakatos.Mechanisms.Ladder.score_cast,
+    ``Lakatos.Mechanisms.Ladder.rule_game,
     ``Lakatos.Mechanisms.BernoulliTesting.crosses_le,
     ``Lakatos.Mechanisms.BernoulliTesting.mean_le,
     ``Lakatos.Mechanisms.SequentialMean.crosses_le,
@@ -247,6 +253,7 @@ run_cmd
     ``LakatosTest.PairedComparison.replies,
     ``LakatosTest.PairedComparison.fair_baseline,
     ``LakatosTest.PairedComparison.repeated,
+    ``LakatosTest.byteTail_valid,
     ``LakatosTest.AlphaSpending.replies,
     ``LakatosTest.AlphaSpending.fresh,
     ``LakatosTest.AlphaSpending.alone,
@@ -257,6 +264,7 @@ run_cmd
     ``LakatosTest.Privacy.report_private,
     ``LakatosTest.Privacy.table_not_private,
     ``LakatosTest.Privacy.table_overfits,
+    ``LakatosTest.Ladder.replies,
     ``LakatosTest.Ladder.small_gain,
     ``LakatosTest.Ladder.large_gain,
     ``LakatosTest.Ladder.above_one,
