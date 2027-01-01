@@ -122,11 +122,43 @@ The bound is on the chance of one or more false reports in the study. It is not 
 
 The library defines no particular test and assumes nothing about real data. Whoever supplies a multiplier must prove that it is safe under the stated hypothesis and data model.
 
-## 6. Scope
+## 6. Choosing after seeing feedback
 
-One analyst, discrete time and perfect recall. The library has no catalogue of statistical tests, runtime, session storage, access control, data connectors or record format. It does not say whether a real study followed a given game.
+`Lakatos.Selection` is a second optional module, loaded by `import Lakatos.Selection`. It asks what feedback is worth to someone who then makes one choice, and how often that choice can be wrong. Time plays no part. Feedback enters only as the information \(\mathcal F\) available at the choice, for example `G.info A n`.
 
-## 7. Library and tests
+Let option \(h\) yield a gain \(u_h(\omega)\ge 0\), and let claim \(h\) be wrong in the worlds \(B_h\). Over all choices \(c\) that are measurable in \(\mathcal F\),
+
+\[
+V(\mathcal F)=\sup_c\int u_{c(\omega)}(\omega)\,dP,\qquad
+R(\mathcal F)=\sup_c P\{\omega:\omega\in B_{c(\omega)}\}.
+\]
+
+`choiceValue` is \(V\) and `selectionRisk` is \(R\). The same feedback can raise both, which is what makes its design a real question.
+
+| Theorem | Statement |
+|---|---|
+| `selectionRisk_eq_choiceValue` | For measurable events and countably many claims, \(R\) is \(V\) with gain one when the claim is wrong. Without measurability the integral can be smaller than the risk, so \(R\) has its own definition. |
+| `choiceValue_mono`, `selectionRisk_mono` | More information never lowers either quantity. |
+| `le_selectionRisk`, `selectionRisk_le_union` | \(R\) lies between the error of any fixed claim and the chance that at least one claim is wrong. |
+| `choiceValue_coarsen`, `selectionRisk_coarsen` | In a coarser game, neither quantity is larger for the best analyst. The law, the gains or events, and the round stay the same. |
+| `any_report` | If each claim of a countable family has its own error bound and the bounds add up to at most \(\alpha\), the chance that any reported claim is wrong is at most \(\alpha\), whichever and however many claims are reported. |
+
+**One report or several.** \(R\) covers one choice. If every claim may be reported, showing nothing does not help: in `LakatosTest.Selection`, either of two claims alone is wrong with chance 1/32, and reporting both gives 2/32. Use `any_report` when the number of reports is not limited. If at most \(k\) reports are allowed, take the sets of at most \(k\) claims as the options, each wrong when one of its members is.
+
+Four things are left to the user of these theorems:
+
+- The family of claims and the error bounds are fixed before the data are seen. The family contains everything the analyst might report in any world, not only what was tried in one run. A claim includes its complete procedure, such as the sample, the test and the reporting rule.
+- \(\mathcal F\) includes everything the analyst already knew about the data, such as earlier results or training data. `any_report` does not depend on this.
+- Each claim needs its own error bound under the assumed law. To cover a class of laws, prove the bounds for each.
+- \(R\) is an average over all worlds. It is not the chance of error given that a particular claim was chosen.
+
+Showing nothing always gives the smallest risk. Choosing the best feedback therefore needs a stated benefit as well as a limit on risk.
+
+## 7. Scope
+
+One analyst, discrete time and perfect recall. Later optional modules are planned for bounds on what feedback reveals, for specific feedback mechanisms, and for mechanisms that are optimal under an error limit. None of that is proved here yet. The library has no catalogue of statistical tests, runtime, session storage, access control, data connectors or record format. It does not say whether a real study followed a given game.
+
+## 8. Library and tests
 
 | Module | Contents |
 |---|---|
@@ -135,12 +167,14 @@ One analyst, discrete time and perfect recall. The library has no catalogue of s
 | `Lakatos.Coarsen` | `coarsen`, `simulate` and the transfer of guarantees |
 | `Lakatos.Sequential.Evidence` | Optional. `Safe`, adaptive choice and Ville's inequality |
 | `Lakatos.Sequential.ErrorControl` | Optional. `evidence`, `falseReport` and `all_analysts`. `import Lakatos.Sequential` loads both. |
+| `Lakatos.Selection` | Optional. `choiceValue`, `selectionRisk`, their comparison across feedback, and `any_report` |
 | `LakatosTest.ChooseTrial` | A game whose signals depend on the analyst's choice of trial, and a game that reveals the world at once, for which the conclusion of `info_le` fails |
 | `LakatosTest.FivePairs` | Five independent fair trials without ties, so 32 equally likely outcomes. Every analyst who knows only which trials agree has exactly one false alarm. By `transfer`, so does every analyst who sees nothing. Some analyst who sees the outcomes has two, by naming the winner of the first trial. |
 | `LakatosTest.OneBit` | Two bits of feedback with the same distribution and different guarantees |
 | `LakatosTest.Uncountable` | With uncountably many choices, safety of each fixed choice does not carry over to an adaptive one |
 | `LakatosTest.Rows` | Countably many instruments win or lose each round, with any dependence within a round. An analyst who sees every past result may claim, skip or pause. The bound holds, including for a budget that gives each claim half of what is left. |
 | `LakatosTest.Pitfalls` | The failures listed in section 5 |
+| `LakatosTest.Selection` | Choosing from `info` is choosing from the signals seen. A finished data set may be explored in any order, when each claim has a test with its own timeline. One report and two reports have different risks. |
 | `LakatosTest.Audit` | The acceptance list. It fails on a missing theorem or an axiom outside `propext`, `Quot.sound` and `Classical.choice`. |
 
 `import Lakatos` provides the core and none of the optional modules or tests. `bash check.sh` builds every module under `Lakatos/` and the tests, with every warning treated as an error, and must leave a clean checkout clean.
