@@ -185,11 +185,36 @@ Four things are left to the user of these theorems:
 
 Showing nothing always gives the smallest risk. Choosing the best feedback therefore needs a stated benefit as well as a limit on risk.
 
-## 7. Scope
+## 7. How much a signal reveals
 
-One analyst, discrete time and perfect recall. Later optional modules are planned for bounds on what feedback reveals, for specific feedback mechanisms, and for mechanisms that are optimal under an error limit. None of that is proved here yet. The library has no catalogue of statistical tests, runtime, session storage, access control, data connectors or record format. It does not say whether a real study followed a given game.
+The exact risk needs the full joint law of data and feedback. `Lakatos.Leakage`, loaded by `import Lakatos.Leakage`, gives a bound that needs less.
 
-## 8. Library and tests
+Let \(\mathcal D\) be the events about the data, contained in the σ-algebra on worlds. A world may also hold noise used to produce the feedback. For a signal \(y\), the **leakage factor** is
+
+\[
+C(y)=\sum_v\ \sup_{B\in\mathcal D,\;P(B)>0}P(y=v\mid B).
+\]
+
+For finite data this is the sum, over the values of the signal, of the largest entry in each column of the channel matrix, taken over data of positive probability. Its logarithm to base 2 is known as maximal leakage, in bits. The library works with the factor itself, so bounds multiply and no logarithms are needed.
+
+| Theorem | Statement |
+|---|---|
+| `one_le_leakage`, `leakage_indep` | \(C\ge 1\), with equality if the signal is independent of the data. |
+| `leakage_le_card` | \(C\) is at most the number of values the signal can take. |
+| `leakage_visible` | If the signal is a function of the data, \(C\) is the number of values with positive probability. |
+| `leakage_process` | Processing the signal does not raise \(C\). The processing may use noise that is independent of the data and the signal together. |
+| `selectionRisk_le_leakage` | If each fixed claim is wrong with chance at most \(\beta\), and errors depend on the data only, one claim chosen from the signal is wrong with chance at most \(\min(1,C\beta)\). |
+| `selectionRisk_le_card` | With at most \(M\) possible values the risk is at most \(\min(1,M\beta)\). Errors may depend on the whole world. |
+
+These results are for signals with countably many values, and for one choice. The signal must include everything the analyst learns about the data, as in section 6.
+
+Independence of the noise cannot be dropped. In `LakatosTest.Leakage` a constant signal has factor 1, and processing it with "noise" that is really a function of the data gives factor 2. The bound can also be loose: on the two signals of `LakatosTest.Feedback` it gives 2/32 for both, which is exact for one and twice the risk of the other. A yes or no answer has factor at most 2, and this alone does not keep the risk under 5%.
+
+## 8. Scope
+
+One analyst, discrete time and perfect recall. Later optional modules are planned for feedback over several rounds, for specific feedback mechanisms, and for mechanisms that are optimal under an error limit. None of that is proved here yet. The library has no catalogue of statistical tests, runtime, session storage, access control, data connectors or record format. It does not say whether a real study followed a given game.
+
+## 9. Library and tests
 
 | Module | Contents |
 |---|---|
@@ -199,6 +224,7 @@ One analyst, discrete time and perfect recall. Later optional modules are planne
 | `Lakatos.Sequential.Evidence` | Optional. `Safe`, adaptive choice and Ville's inequality |
 | `Lakatos.Sequential.ErrorControl` | Optional. `evidence`, `falseReport` and `all_analysts`. `import Lakatos.Sequential` loads both. |
 | `Lakatos.Selection` | Optional. `choiceValue`, `selectionRisk`, their exact values, their comparison across feedback, and `any_report` |
+| `Lakatos.Leakage` | Optional. `leakage`, processing of signals, and bounds on `selectionRisk` |
 | `LakatosTest.ChooseTrial` | A game whose signals depend on the analyst's choice of trial, and a game that reveals the world at once, for which the conclusion of `info_le` fails |
 | `LakatosTest.FivePairs` | Five independent fair trials without ties, so 32 equally likely outcomes. Every analyst who knows only which trials agree has exactly one false alarm. By `transfer`, so does every analyst who sees nothing. Some analyst who sees the outcomes has two, by naming the winner of the first trial. |
 | `LakatosTest.OneBit` | Two bits of feedback with the same distribution and different guarantees |
@@ -207,6 +233,7 @@ One analyst, discrete time and perfect recall. Later optional modules are planne
 | `LakatosTest.Pitfalls` | The failures listed in section 5 |
 | `LakatosTest.Selection` | Choosing from `info` is choosing from the signals seen. A finished data set may be explored in any order, when each claim has a test with its own timeline. One report and two reports have different risks. |
 | `LakatosTest.Feedback` | Two signals of one fair bit each. Their risks differ, and so does their worth for a given task. |
+| `LakatosTest.Leakage` | A yes or no answer, the bound next to the exact risk, and processing that looks at the data again |
 | `LakatosTest.Audit` | The acceptance list. It fails on a missing theorem or an axiom outside `propext`, `Quot.sound` and `Classical.choice`. |
 
 `import Lakatos` provides the core and none of the optional modules or tests. `bash check.sh` builds every module under `Lakatos/` and the tests, with every warning treated as an error, and must leave a clean checkout clean.
