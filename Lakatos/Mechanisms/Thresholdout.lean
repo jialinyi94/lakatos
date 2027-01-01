@@ -28,7 +28,8 @@ abbrev Noise := ℝ × ℝ × ℝ
 abbrev World (n : ℕ) (X : Type*) := (Fin n → X) × ℝ × (ℕ → Noise)
 
 /-- One query, with mean `hold` on the table and guess `guess`. -/
-noncomputable def step (T : ℝ) (st : State) (hold guess : ℝ) (w : Noise) : State × Answer :=
+def step {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+    (T : K) (st : ℕ × K) (hold guess : K) (w : K × K × K) : (ℕ × K) × (Unit ⊕ K) :=
   if st.1 = 0 then (st, .inl ())
   else if T + st.2 + w.1 < |hold - guess| then ((st.1 - 1, w.2.2), .inr (hold + w.2.1))
   else (st, .inr guess)
@@ -50,11 +51,13 @@ variable {n : ℕ} {X Q : Type*} [MeasurableSpace X] [MeasurableSpace Q]
 section Game
 variable {φ : Q × X → ℝ} {guess : Q → ℝ} (T : ℝ) (B : ℕ)
 
-variable (φ guess) in
-/-- The state after the first `t` queries. -/
-noncomputable def state : (t : ℕ) → World n X × (Fin t → Q) → State
+/-- The same recurrence computes the private state in both number systems. -/
+def state {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+    (φ : Q × X → K) (guess : Q → K) (T : K) (B : ℕ) :
+    (t : ℕ) → ((Fin n → X) × K × (ℕ → K × K × K)) × (Fin t → Q) → ℕ × K
   | 0, a => (B, a.1.2.1)
-  | t+1, a => (step T (state t (a.1, fun i => a.2 i.castSucc)) (mean φ a.1.1 (a.2 (Fin.last t)))
+  | t+1, a => (step T (state φ guess T B t (a.1, fun i => a.2 i.castSucc))
+      (mean φ a.1.1 (a.2 (Fin.last t)))
       (guess (a.2 (Fin.last t))) (a.1.2.2 t)).1
 
 theorem input_measurable (hφ : Measurable φ) (hg : Measurable guess) {t : ℕ}

@@ -1,3 +1,4 @@
+import LakatosTest.Encoding
 import Lakatos.Mechanisms.Disclosure
 import Lakatos.Mechanisms.Ladder
 import LakatosTest.Disclosure
@@ -9,13 +10,6 @@ import LakatosTest.RandomizedResponse
 synthetic data and rules defined in this module and its imports. -/
 namespace LakatosTest
 open LakatosRuntime Lean
-
--- Encode the empty initial signal as null and each later reply as a JSON boolean.
-scoped instance : ToJson (Unit ⊕ Bool) :=
-  ⟨fun y => toJson (y.elim (fun _ => none) some)⟩
-
-scoped instance : FromJson (Unit ⊕ Bool) :=
-  ⟨fun j => (fromJson? (α := Option Bool) j).map (fun b => b.elim (.inl ()) .inr)⟩
 
 /-- Rain and dry cases in five feature bins. Thresholds 0 through 4 give
 770, 812, 857, 877 and 878 correct predictions, respectively. -/

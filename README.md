@@ -4,7 +4,7 @@
 
 Lakatos is a [Lean 4](https://lean-lang.org/) library for stating and proving guarantees about adaptive research. It gives a mathematical definition of an interaction in which a researcher, human or AI, chooses each step after seeing earlier results.
 
-The [local host](LakatosRuntime.lean) runs eight examples, including adaptive tests, a leaderboard and a shared error budget. The proofs, live replies and replay all use the same Lean rules. Other games need an executable rule and a source of inputs.
+The [local host](LakatosRuntime.lean) runs nine examples, including adaptive tests, a leaderboard and a shared error budget. The proofs, live replies and replay all use the same Lean rules. Other games need an executable rule and a source of inputs.
 
 A reported result does not say how it was chosen. Suppose two researchers each compare instruments A and B in five independent trials with no ties, and A wins all five. Under the null hypothesis, each instrument is equally likely to win each trial.
 
@@ -65,6 +65,22 @@ lake env lean --run Demo.lean paired "$study/pairs" replay
 
 The three evidence processes start at 1. Under their [conditional null hypotheses](docs/design.md#sequential-tests), the chance of ever reaching 20 is at most 5% for one process. The `alpha` game handles a stream of new claims with a shared 5% budget. Each accepted request spends its allocation even if the claim fails. Separate ledgers have separate guarantees.
 
+### Try Thresholdout
+
+Use the rain table again, this time with an accuracy estimate from a training set. Each action is a feature threshold and a rational guess. The host compares the guess with accuracy on the private table using a noisy boundary. If the guess is close it returns the guess. Otherwise it spends a correction and returns the table accuracy plus noise. A reply different from the guess signals a correction. A matching reply can also come from a correction that happened to land on the guess.
+
+~~~sh
+study=$(mktemp -d)
+lake env lean --run Demo.lean thresholdout "$study/board" create
+printf '[0,[7,10]]\n[4,[1,2]]\n' |
+  lake env lean --run Demo.lean thresholdout "$study/board" run
+lake env lean --run Demo.lean thresholdout "$study/board" replay
+~~~
+
+`create` returns `null`. The two requests use the same baseline as the rain example and then a new threshold of 4. Each reply is a reduced fraction, which can fall outside [0,1] because of the noise. After two corrections the next query returns `null` and closes the study. Replaying a study returns its replies without drawing new noise.
+
+The [discrete guarantee](docs/design.md#thresholdout-on-a-grid) applies to binary row scores. The synthetic table illustrates the protocol. It does not meet the sample size and noise conditions for an accuracy claim. There is also an [optional check against SampCert](integrations/SampCert/README.md).
+
 ## The definition
 
 A **research game** says what the analyst sees next, for every world and every sequence of past actions. An **analyst** says what to do next, for every sequence of signals seen so far. Both are families of measurable maps:
@@ -107,7 +123,7 @@ The optional module `Lakatos.Selection` measures what feedback is worth and what
 
 `Lakatos.Privacy` defines differential privacy for mechanisms that read a table of rows. `Lakatos.Privacy.Generalization` is about a table whose rows are independent draws from one population. If a private mechanism chooses a statistic with values in [0,1], then its mean over the rows is close to its population mean with high chance. The sample size and the privacy parameters needed are explicit.
 
-`Lakatos.Mechanisms.Thresholdout` is the Thresholdout mechanism for answering many queries about means from one holdout table. Its record of answers is proved private, with a parameter that depends on the budget and not on the number of queries. If the rows are independent draws from one population and there are enough of them, then with high chance every query gets an answer close to its population mean, until the budget's number of guesses have been far off. The sample size is explicit. It grows in proportion to the budget or, for large budgets, with its square root.
+`Lakatos.Mechanisms.Thresholdout` is the Thresholdout mechanism for answering many queries about means from one holdout table. Its record of answers is proved private, with a parameter that depends on the budget and not on the number of queries. If the rows are independent draws from one population and there are enough of them, then with high chance every query gets an answer close to its population mean, until the budget's number of guesses have been far off. The continuous version has two explicit sample bounds. The executable grid version has a bound linear in the correction budget and requires binary row scores.
 
 `Lakatos.Mechanisms.Ladder` is the Ladder mechanism for a leaderboard. The score changes only when a submission beats it by more than a fixed step, and it is then rounded to a step. Fix an analyst before drawing the table, and a limit k on submissions. The analyst may react to every score. With enough independent rows from one population, the score stays close to the best population loss so far throughout the first k submissions with high probability. The sample size is explicit and grows with the logarithm of k. Showing the exact score of every submission can fail, as [`Ladder.lean`](LakatosTest/Ladder.lean) shows.
 
@@ -119,7 +135,7 @@ Install [elan](https://github.com/leanprover/elan), the Lean version manager. Th
 bash check.sh
 ~~~
 
-The first run downloads the Lean version named in `lean-toolchain`, [Mathlib](https://github.com/leanprover-community/mathlib4) and the compiled Mathlib files that Lakatos needs. Expect about 3.5 GB in `.lake`, plus the Lean toolchain and a download cache. The script builds the library and the tests, runs all eight examples on the local host, and ends with `All checks passed.` It fails if a proof is unfinished, or if a theorem on the acceptance list is missing or uses an axiom other than Lean's three standard ones.
+The first run downloads the Lean version named in `lean-toolchain`, [Mathlib](https://github.com/leanprover-community/mathlib4) and the compiled Mathlib files that Lakatos needs. Expect about 3.5 GB in `.lake`, plus the Lean toolchain and a download cache. The script builds the library and the tests, runs all nine examples on the local host, and ends with `All checks passed.` It fails if a proof is unfinished, or if a theorem on the acceptance list is missing or uses an axiom other than Lean's three standard ones.
 
 To run `lake build` directly, first run `lake exe cache get`. Otherwise Lake compiles Mathlib from source, which can take hours.
 
@@ -131,6 +147,7 @@ To run `lake build` directly, first run `lake exe cache get`. Otherwise Lake com
 | [`Lakatos/Information.lean`](Lakatos/Information.lean) | The analyst's information as a filtration |
 | [`Lakatos/Coarsen.lean`](Lakatos/Coarsen.lean) | Comparing two feedback mechanisms |
 | [`Lakatos/Inputs.lean`](Lakatos/Inputs.lean) | Optional. Supplying private inputs to a rule and proving that replay reproduces its signals |
+| [`LakatosRuntime/Thresholdout.lean`](LakatosRuntime/Thresholdout.lean) | Optional. Draw private integer inputs from fresh random bytes |
 | [`LakatosRuntime.lean`](LakatosRuntime.lean) | Optional. Local host with an append-only ledger |
 | [`Lakatos/Sequential/`](Lakatos/Sequential) | Optional. Evidence collected over time, and a bound on false reports for every analyst |
 | [`Lakatos/Selection.lean`](Lakatos/Selection.lean) | Optional. The value and the risk of choosing after seeing feedback |

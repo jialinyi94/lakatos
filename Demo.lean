@@ -31,6 +31,7 @@ def main (args : List String) : IO Unit := do
   | ["check"] => checkRuntime
   | ["rain", path, cmd] => run (rain path) cmd
   | ["response", path, cmd] => run (response path) cmd
+  | ["thresholdout", path, cmd] => run (thresholdout path) cmd
   | ["ladder", path, cmd] => run (ladder path) cmd
   | ["disclosure", path, cmd] => run (disclosure path) cmd
   | ["bernoulli", path, cmd] => run (bernoulli path) cmd
@@ -38,4 +39,4 @@ def main (args : List String) : IO Unit := do
   | ["paired", path, cmd] => run (paired path) cmd
   | ["alpha", path, cmd] => run (alpha path) cmd
   | _ => throw (IO.userError ("Usage: Demo.lean GAME FILE (create|run|replay)\n" ++
-      "Games: rain, response, ladder, disclosure, bernoulli, mean, paired, alpha"))
+      "Games: rain, response, thresholdout, ladder, disclosure, bernoulli, mean, paired, alpha"))
