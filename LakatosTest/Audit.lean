@@ -14,6 +14,7 @@ import LakatosTest.RandomizedResponse
 import LakatosTest.Rows
 import LakatosTest.Selection
 import LakatosTest.Thresholdout
+import LakatosTest.TwoRounds
 import LakatosTest.Uncountable
 
 /- The fixed acceptance list, run by check.sh. A missing theorem or an axiom
@@ -184,6 +185,12 @@ run_cmd
     ``LakatosTest.Feedback.worth,
     ``LakatosTest.Disclosure.five_percent,
     ``LakatosTest.Disclosure.three_percent,
+    ``LakatosTest.TwoRounds.three_replies,
+    ``LakatosTest.TwoRounds.delayed_hits,
+    ``LakatosTest.TwoRounds.falseReport_le,
+    ``LakatosTest.TwoRounds.comparison,
+    ``LakatosTest.TwoRounds.calibrated_exists,
+    ``LakatosTest.TwoRounds.calibration_matters,
     ``LakatosTest.Leakage.binary,
     ``LakatosTest.Leakage.bound_and_risk,
     ``LakatosTest.Leakage.reread,
