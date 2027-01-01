@@ -37,6 +37,8 @@ The theorem is `all_analysts` in [`ErrorControl.lean`](Lakatos/Sequential/ErrorC
 
 The optional module `Lakatos.Selection` measures what feedback is worth and what it risks. `choiceValue` is the best expected gain from one choice made with given information, and `selectionRisk` is the greatest chance that one chosen claim is wrong. Showing less never raises either, and both have exact formulas for any given feedback. Two signals of one fair bit each can carry different risks, as [`Feedback.lean`](LakatosTest/Feedback.lean) shows. Reporting several claims is different: even with no feedback, reporting all of them is wrong whenever one is. For that case `any_report` bounds the chance of any error by the sum of the separate error bounds over a family of claims fixed in advance.
 
+`Lakatos.Selection.Disclosure` asks for the best feedback when this risk is limited. For a task that is to name a yes or no fact, and two claims that are wrong equally often, each for one value of the fact, it gives the greatest chance of success over all feedback mechanisms, and a mechanism that reaches it. In [`Disclosure.lean`](LakatosTest/Disclosure.lean), with 32 worlds and a 5% limit, that chance is 98.75%.
+
 `Lakatos.Leakage` bounds the same risk from less information. The leakage factor of a signal with countably many values measures how much it reveals about the data. If every fixed claim has error probability at most β and each error depends only on the data, the error probability of one claim selected from the signal is at most the leakage factor times β. Post-processing does not raise the factor, and may use noise independent of the data and signal jointly. A signal with at most M possible values has factor at most M.
 
 `Lakatos.Leakage.Composition` covers questions that depend on earlier answers. The product of uniform bounds on the conditional leakage factors bounds the leakage of the full history. `Lakatos.Mechanisms.RandomizedResponse` applies `Lakatos.Leakage.Composition` to yes or no questions answered truthfully with chance p.
@@ -72,6 +74,7 @@ To run `lake build` directly, first run `lake exe cache get`. Otherwise Lake com
 | [`Lakatos/Coarsen.lean`](Lakatos/Coarsen.lean) | Comparing two feedback mechanisms |
 | [`Lakatos/Sequential/`](Lakatos/Sequential) | Optional. Evidence collected over time, and a bound on false reports for every analyst |
 | [`Lakatos/Selection.lean`](Lakatos/Selection.lean) | Optional. The value and the risk of choosing after seeing feedback |
+| [`Lakatos/Selection/Disclosure.lean`](Lakatos/Selection/Disclosure.lean) | Optional. The best feedback under a limit on the risk |
 | [`Lakatos/Leakage.lean`](Lakatos/Leakage.lean) | Optional. How much a signal reveals, and the risk that follows |
 | [`Lakatos/Leakage/Composition.lean`](Lakatos/Leakage/Composition.lean) | Optional. Leakage over several rounds |
 | [`Lakatos/Mechanisms/`](Lakatos/Mechanisms) | Optional. Specific ways to answer questions |
