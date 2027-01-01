@@ -20,6 +20,12 @@ action n = A n (signals up to and including n)
 
 The library proves that these equations have exactly one solution for each world, that a longer interaction extends a shorter one, and that the visible signals generate the smallest filtration describing what the analyst knows. It also compares feedback mechanisms: if one game shows only what can be computed from the signals of another, a guarantee about worlds and actions that holds for every analyst of the richer game holds for every analyst of the coarser one. An interaction may continue forever. No probability law, hypothesis or stopping rule is built in. A theorem that needs one takes it as an argument.
 
+## Guarantees for every analyst
+
+The optional module `Lakatos.Sequential` proves a bound that holds however the analyst chooses. Each claim collects evidence only from results that come after it, and receives a share of a fixed error budget when it is made. If, for each fixed sequence of actions, the evidence for a false claim does not grow on average, and the shares never add up to more than 5%, then the chance that the study ever reports a false claim is at most 5%. The analyst may look and stop at any time, and choose each claim after seeing all earlier results.
+
+The theorem is `all_analysts` in [`ErrorControl.lean`](Lakatos/Sequential/ErrorControl.lean). [`Rows.lean`](LakatosTest/Rows.lean) applies it, and [`Pitfalls.lean`](LakatosTest/Pitfalls.lean) shows what goes wrong without its conditions, for instance when a signal reveals the next result. [The design document](docs/design.md) states the conditions in full.
+
 ## Run the checks
 
 Install [elan](https://github.com/leanprover/elan), the Lean version manager. Then, from the root of a checkout:
@@ -39,11 +45,11 @@ To run `lake build` directly, first run `lake exe cache get`. Otherwise Lake com
 | [`Lakatos/Game.lean`](Lakatos/Game.lean) | Games, analysts and the interaction they determine |
 | [`Lakatos/Information.lean`](Lakatos/Information.lean) | The analyst's information as a filtration |
 | [`Lakatos/Coarsen.lean`](Lakatos/Coarsen.lean) | Comparing two feedback mechanisms |
-| [`Lakatos/Sequential/`](Lakatos/Sequential) | Optional. Evidence collected over time, with choices that depend on earlier results |
+| [`Lakatos/Sequential/`](Lakatos/Sequential) | Optional. Evidence collected over time, and a bound on false reports for every analyst |
 | [`LakatosTest/`](LakatosTest) | Small worked games and the list of theorems that `check.sh` requires |
 | [`docs/design.md`](docs/design.md) | Definitions, what is left out and why |
 
-In a project that requires Lakatos, `import Lakatos` provides the core. Import the optional modules by name, for example `import Lakatos.Sequential.Evidence`.
+In a project that requires Lakatos, `import Lakatos` provides the core. Import the optional modules by name, for example `import Lakatos.Sequential`.
 
 Earlier versions defined certificates, replay and finite protocols. Those definitions have been removed. Projects that use them can stay on commit [`61e4d3a`](https://github.com/jialinyi94/lakatos/tree/61e4d3a55272bcb58887941da1bc992b82493017).
 

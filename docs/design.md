@@ -100,6 +100,26 @@ so the conditional mean of \(g\) given \(\mathcal H\) is at most one.
 
 `Safe.choose` is the step that covers adaptivity. Its hypothesis is about fixed choices, and how the analyst chooses does not enter it. Countability cannot be dropped. In `LakatosTest.Uncountable`, every fixed choice is safe and a choice copied from the known data reaches any threshold with certainty. Games themselves have no such restriction.
 
+### Any false report in a whole study
+
+`all_analysts` applies these facts to a research game. Fix a probability law and the set of actions whose claims are false under it. An action may also skip, or change how evidence is collected for claims already made. Each claim has two quantities, and both may depend on the actions so far:
+
+- its **evidence**, the product of its multipliers from the round of the claim onward, starting at one;
+- its **share** of the error budget, fixed when the claim is made and possibly zero.
+
+A claim may be reported once its share times its evidence reaches one. If the conditions below hold, then for every analyst the probability that any false claim is ever reported is at most \(\alpha\).
+
+| Condition | Meaning | If it fails |
+|---|---|---|
+| `available` | Every signal respects an external filtration. | `leaked`: shown the next result, an analyst makes a false report in every world. `not_leaked`: without that signal, the same claims, test and budget are safe. |
+| `revealed` | The multiplier for a round is known once that round is over. | The evidence would not be known when it is used. |
+| `safe` | For every fixed sequence of actions, the multipliers of a false claim have conditional mean at most one, given all that is available. | `echoed`: each result is fair on average but repeats the first, and a false report is certain. `backdated`: counting the result that suggested the claim raises the chance from 1/32 to 1/16. |
+| `budget` | On every sequence of actions, the shares add up to at most \(\alpha\). | `overspent`: two independent tests, each within 5%, give 63/1024. |
+
+None of the conditions mentions the analyst. They concern the game, the data model, the tests and the budget rule, and are proved once. The analyst may then look at any time, stop at any time, run claims side by side and choose each claim after seeing earlier results.
+
+The bound is on the chance of one or more false reports in the study. It is not the probability that a given reported claim is false, and it says nothing about the chance of finding a true effect. To cover a class of laws, prove the conditions for each law in it. Claims suggested by data that are then also used as evidence fall outside the theorem, unless the multipliers are shown to be safe given those data.
+
 The library defines no particular test and assumes nothing about real data. Whoever supplies a multiplier must prove that it is safe under the stated hypothesis and data model.
 
 ## 6. Scope
@@ -114,10 +134,13 @@ One analyst, discrete time and perfect recall. The library has no catalogue of s
 | `Lakatos.Information` | `info`, adaptedness and external availability |
 | `Lakatos.Coarsen` | `coarsen`, `simulate` and the transfer of guarantees |
 | `Lakatos.Sequential.Evidence` | Optional. `Safe`, adaptive choice and Ville's inequality |
+| `Lakatos.Sequential.ErrorControl` | Optional. `evidence`, `falseReport` and `all_analysts`. `import Lakatos.Sequential` loads both. |
 | `LakatosTest.ChooseTrial` | A game whose signals depend on the analyst's choice of trial, and a game that reveals the world at once, for which the conclusion of `info_le` fails |
 | `LakatosTest.FivePairs` | Five independent fair trials without ties, so 32 equally likely outcomes. Every analyst who knows only which trials agree has exactly one false alarm. By `transfer`, so does every analyst who sees nothing. Some analyst who sees the outcomes has two, by naming the winner of the first trial. |
 | `LakatosTest.OneBit` | Two bits of feedback with the same distribution and different guarantees |
 | `LakatosTest.Uncountable` | With uncountably many choices, safety of each fixed choice does not carry over to an adaptive one |
+| `LakatosTest.Rows` | Countably many instruments win or lose each round, with any dependence within a round. An analyst who sees every past result may claim, skip or pause. The bound holds, including for a budget that gives each claim half of what is left. |
+| `LakatosTest.Pitfalls` | The failures listed in section 5 |
 | `LakatosTest.Audit` | The acceptance list. It fails on a missing theorem or an axiom outside `propext`, `Quot.sound` and `Classical.choice`. |
 
 `import Lakatos` provides the core and none of the optional modules or tests. `bash check.sh` builds every module under `Lakatos/` and the tests, with every warning treated as an error, and must leave a clean checkout clean.
