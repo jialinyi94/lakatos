@@ -41,6 +41,8 @@ The optional module `Lakatos.Selection` measures what feedback is worth and what
 
 `Lakatos.Leakage.Composition` covers questions that depend on earlier answers. The product of uniform bounds on the conditional leakage factors bounds the leakage of the full history. `Lakatos.Mechanisms.RandomizedResponse` applies this to yes or no questions answered truthfully with chance p.
 
+`Lakatos.Mechanisms.Holdout` tests adaptive claims on holdout data and replies only pass or fail. Suppose the holdout is independent of the exploration data, and each fixed false claim passes with chance at most β. If at most m claims are tested and testing stops at the first pass, a false claim is ever passed with chance at most mβ. There are also bounds for up to k passes.
+
 ## Run the checks
 
 Install [elan](https://github.com/leanprover/elan), the Lean version manager. Then, from the root of a checkout:
