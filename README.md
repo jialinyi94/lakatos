@@ -39,6 +39,8 @@ The optional module `Lakatos.Selection` measures what feedback is worth and what
 
 `Lakatos.Selection.Disclosure` asks for the best feedback when this risk is limited. For a task that is to name a yes or no fact, and two claims that are wrong equally often, each for one value of the fact, it gives the greatest chance of success over all feedback mechanisms, and a mechanism that reaches it. In [`Disclosure.lean`](LakatosTest/Disclosure.lean), with 32 worlds and a 5% limit, that chance is 98.75%.
 
+[`TwoRounds.lean`](LakatosTest/TwoRounds.lean) compares two ways to answer over two rounds of questions, with the same data and one report. Whether answers come at once or only after the second question, a wrong candidate is published with chance at most 5%, for every analyst. The best analyst finds the valid candidate with chance 95% if answers come at once, and 71.25% if they are delayed.
+
 `Lakatos.Leakage` bounds the same risk from less information. The leakage factor of a signal with countably many values measures how much it reveals about the data. If every fixed claim has error probability at most β and each error depends only on the data, the error probability of one claim selected from the signal is at most the leakage factor times β. Post-processing does not raise the factor, and may use noise independent of the data and signal jointly. A signal with at most M possible values has factor at most M.
 
 `Lakatos.Leakage.Composition` covers questions that depend on earlier answers. The product of uniform bounds on the conditional leakage factors bounds the leakage of the full history. `Lakatos.Mechanisms.RandomizedResponse` applies `Lakatos.Leakage.Composition` to yes or no questions answered truthfully with chance p.

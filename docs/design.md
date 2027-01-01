@@ -408,9 +408,35 @@ In `LakatosTest.Disclosure` there are 32 equally likely worlds, and two claims t
 
 These results are about one claim. Several claims chosen from the same feedback need another bound, such as `any_report`.
 
+### Two rounds
+
+`LakatosTest.TwoRounds` compares two mechanisms over two rounds of questions and one report. The world has four candidates, exactly one of them valid, and validation data that point to one candidate. Write \(\theta\) for the valid candidate and \(D\) for the one that the data point to. For each \(i\),
+
+\[
+P(D=\theta=i)=\tfrac{19}{80}.
+\]
+
+If every candidate is equally likely to be valid, this says that the data are right with chance 95%, whichever candidate is valid.
+
+The candidates form two pairs. A question asks whether \(D\) is in a given pair, or is a given candidate. The analyst asks two questions, and the second may depend on all that was shown before. Then the analyst reports one candidate. The report is published only if it is \(D\). The two mechanisms differ only in when they answer:
+
+| | Answers at once | Both answers after the second question |
+|---|---|---|
+| A candidate that is not valid is published, for every analyst | at most 5% | at most 5% |
+| The valid candidate is published, for every analyst | at most 95% | at most 71.25% |
+| An analyst that reaches the last bound | `search` | `guess` |
+
+All of this is the one theorem `comparison`. The world, the data, the questions, their number, the single report and the limit of 5% are the same. The first signal is constant in both games. The second game is a coarsening of the first, and `transfer` carries over its error bound.
+
+A false report needs wrong data, which gives the first line. With answers at once, the first question finds the pair and the second the candidate. With delayed answers, both questions are fixed in advance. Two sets of this kind are nested or disjoint, so there are at most three different pairs of answers for the four candidates. The report then misses at least one of them.
+
+The condition on each candidate is needed. If the data are always right for three candidates and right with chance 80% for the fourth, they are right with chance 95% overall, but `guess` reaches 75% (`calibration_matters`).
+
+The comparison shows what early answers are worth here. It does not show that answers at once are the best among all mechanisms.
+
 ## 10. Scope
 
-One analyst, discrete time and perfect recall. Section 9 finds the best feedback for one round, one claim and a yes or no fact. For more rounds no mechanism is proved to be the best. The library has no catalogue of statistical tests, runtime, session storage, access control, data connectors or record format. It does not say whether a real study followed a given game.
+One analyst, discrete time and perfect recall. Section 9 finds the best feedback for one round, one claim and a yes or no fact. For two rounds it compares two mechanisms in one example. For more than one round no mechanism is proved to be the best. The library has no catalogue of statistical tests, runtime, session storage, access control, data connectors or record format. It does not say whether a real study followed a given game.
 
 ## 11. Library and tests
 
@@ -448,6 +474,7 @@ One analyst, discrete time and perfect recall. Section 9 finds the best feedback
 | `LakatosTest.Selection` | Choosing from `info` is choosing from the signals seen. A finished data set may be explored in any order, when each claim has a test with its own timeline. One report and two reports have different risks. |
 | `LakatosTest.Feedback` | Two signals of one fair bit each. Their risks differ, and so does their worth for a given task. |
 | `LakatosTest.Disclosure` | The best feedback on 32 worlds with a 5% limit, and a limit that no mechanism meets |
+| `LakatosTest.TwoRounds` | Two rounds of questions and one report. Answers at once and delayed answers have the same error limit, and find the valid candidate with chance 95% and 71.25% |
 | `LakatosTest.Leakage` | A yes or no answer, the bound next to the exact risk, and processing that looks at the data again |
 | `LakatosTest.RandomizedResponse` | Two adaptive rounds, and two signals that reveal a secret only together |
 | `LakatosTest.Holdout` | A bound that is reached, the cost of going on after a pass, and exploration data that are not independent |
