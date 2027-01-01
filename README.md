@@ -7,7 +7,7 @@ A reported result does not say how it was chosen. Suppose two researchers each c
 - The first researcher decided in advance to report support only if A won all five. The chance of a false alarm is 1/32.
 - The second would have reported whichever instrument won all five. The chance is 2/32.
 
-Their reports look identical. The difference lies in what each would have done had the data come out otherwise. A guarantee must therefore cover every possible world and every possible reply, so a log of one run is not enough to state it.
+Their reports look identical. The difference lies in what each would have done had the data come out otherwise. A guarantee must therefore cover every possible world and every possible reply, so a log of one run is not enough to state it. Both counts are proved in [`FivePairs.lean`](LakatosTest/FivePairs.lean).
 
 ## The definition
 
@@ -18,7 +18,7 @@ signal n = G n (world, actions before n)
 action n = A n (signals up to and including n)
 ~~~
 
-The library proves that these equations have exactly one solution for each world, that a longer interaction extends a shorter one, and that the visible signals generate the smallest filtration describing what the analyst knows. An interaction may continue forever. No probability law, hypothesis or stopping rule is built in. A theorem that needs one takes it as an argument.
+The library proves that these equations have exactly one solution for each world, that a longer interaction extends a shorter one, and that the visible signals generate the smallest filtration describing what the analyst knows. It also compares feedback mechanisms: if one game shows only what can be computed from the signals of another, a guarantee about worlds and actions that holds for every analyst of the richer game holds for every analyst of the coarser one. An interaction may continue forever. No probability law, hypothesis or stopping rule is built in. A theorem that needs one takes it as an argument.
 
 ## Run the checks
 
@@ -38,7 +38,8 @@ To run `lake build` directly, first run `lake exe cache get`. Otherwise Lake com
 |---|---|
 | [`Lakatos/Game.lean`](Lakatos/Game.lean) | Games, analysts and the interaction they determine |
 | [`Lakatos/Information.lean`](Lakatos/Information.lean) | The analyst's information as a filtration |
-| [`LakatosTest/`](LakatosTest) | A small worked game and the list of theorems that `check.sh` requires |
+| [`Lakatos/Coarsen.lean`](Lakatos/Coarsen.lean) | Comparing two feedback mechanisms |
+| [`LakatosTest/`](LakatosTest) | Small worked games and the list of theorems that `check.sh` requires |
 | [`docs/design.md`](docs/design.md) | Definitions, what is left out and why |
 
 In a project that requires Lakatos, `import Lakatos` provides the library without the tests.
