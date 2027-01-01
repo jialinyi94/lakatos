@@ -1,6 +1,10 @@
 # Lakatos
 
+**Define your ResearchGame once. Get execution, recording, and replay for free.**
+
 Lakatos is a [Lean 4](https://lean-lang.org/) library for stating and proving guarantees about adaptive research. It gives a mathematical definition of an interaction in which a researcher, human or AI, chooses each step after seeing earlier results.
+
+The [local host](LakatosRuntime.lean) runs two examples today, Generic Holdout and Randomized Response. The proofs, live replies and replay all use the same Lean rules. Other games need an executable rule and a source of inputs.
 
 A reported result does not say how it was chosen. Suppose two researchers each compare instruments A and B in five independent trials with no ties, and A wins all five. Under the null hypothesis, each instrument is equally likely to win each trial.
 
@@ -8,6 +12,33 @@ A reported result does not say how it was chosen. Suppose two researchers each c
 - The second would have reported whichever instrument won all five. The chance is 2/32.
 
 Their reports look identical. The difference lies in what each would have done had the data come out otherwise. A guarantee must therefore cover every possible world and every possible reply, so a log of one run is not enough to state it. Both counts are proved in [`FivePairs.lean`](LakatosTest/FivePairs.lean).
+
+## Run a game
+
+After [running the checks](#run-the-checks), try the synthetic rain experiment. These commands start three separate processes. Use a fresh directory for the private ledger.
+
+~~~sh
+study=$(mktemp -d)
+lake env lean --run Demo.lean rain "$study/rain" create
+printf '1\n2\n3\n4\n' | lake env lean --run Demo.lean rain "$study/rain" run
+lake env lean --run Demo.lean rain "$study/rain" replay
+~~~
+
+For repeated runs, build the optional native executable with `lake build lakatos-demo`. Use `.lake/build/bin/lakatos-demo` in place of `lake env lean --run Demo.lean`. The first native build also compiles the imported Mathlib modules.
+
+The initial signal is `null`. Each number proposes a forecast threshold. The host replies `false`, `false`, `false`, then `true`, and the first pass closes the study. Replay checks each recorded answer and prints `[false,false,false,true]`. The [test](LakatosTest/Rain.lean) requires at least 108 more correct predictions than an always-dry baseline on 1,100 cases. Thresholds 3 and 4 improve by 107 and 108 respectively. The Lean kernel checks all four replies in [`Rain.result`](LakatosTest/Environments.lean). The 5% bound in `project_valid` assumes independent draws from one distribution and independent exploration.
+
+Try a different rule on the same host. Each boolean selects one of two trials. A private random bit determines whether to keep the true answer (probability 3/4) or flip it.
+
+~~~sh
+lake env lean --run Demo.lean response "$study/response" create
+printf 'false\ntrue\n' | lake env lean --run Demo.lean response "$study/response" run
+lake env lean --run Demo.lean response "$study/response" replay
+~~~
+
+Replies vary across studies. Replay uses the original bits. The [two-round theorem](LakatosTest/RandomizedResponse.lean) bounds the leakage factor by 9/4 under its independence assumptions.
+
+These are trusted host commands. A researcher sends one JSON action per line to `run` and receives only the replies. Keep the ledger private. See [the trust assumptions](docs/design.md#local-execution) before working with protected data.
 
 ## The definition
 
@@ -63,7 +94,7 @@ Install [elan](https://github.com/leanprover/elan), the Lean version manager. Th
 bash check.sh
 ~~~
 
-The first run downloads the Lean version named in `lean-toolchain`, [Mathlib](https://github.com/leanprover-community/mathlib4) and the compiled Mathlib files that Lakatos needs. Expect about 3.5 GB in `.lake`, plus the Lean toolchain and a download cache. The script builds the library and the tests and ends with `All checks passed.` It fails if a proof is unfinished, or if a theorem on the acceptance list is missing or uses an axiom other than Lean's three standard ones.
+The first run downloads the Lean version named in `lean-toolchain`, [Mathlib](https://github.com/leanprover-community/mathlib4) and the compiled Mathlib files that Lakatos needs. Expect about 3.5 GB in `.lake`, plus the Lean toolchain and a download cache. The script builds the library and the tests, runs both examples on the local host, and ends with `All checks passed.` It fails if a proof is unfinished, or if a theorem on the acceptance list is missing or uses an axiom other than Lean's three standard ones.
 
 To run `lake build` directly, first run `lake exe cache get`. Otherwise Lake compiles Mathlib from source, which can take hours.
 
@@ -74,6 +105,8 @@ To run `lake build` directly, first run `lake exe cache get`. Otherwise Lake com
 | [`Lakatos/Game.lean`](Lakatos/Game.lean) | Games, analysts and the interaction they determine |
 | [`Lakatos/Information.lean`](Lakatos/Information.lean) | The analyst's information as a filtration |
 | [`Lakatos/Coarsen.lean`](Lakatos/Coarsen.lean) | Comparing two feedback mechanisms |
+| [`Lakatos/Inputs.lean`](Lakatos/Inputs.lean) | Optional. Supplying private inputs to a rule and proving that replay reproduces its signals |
+| [`LakatosRuntime.lean`](LakatosRuntime.lean) | Optional. Local host with an append-only ledger |
 | [`Lakatos/Sequential/`](Lakatos/Sequential) | Optional. Evidence collected over time, and a bound on false reports for every analyst |
 | [`Lakatos/Selection.lean`](Lakatos/Selection.lean) | Optional. The value and the risk of choosing after seeing feedback |
 | [`Lakatos/Selection/Disclosure.lean`](Lakatos/Selection/Disclosure.lean) | Optional. The best feedback under a limit on the risk |

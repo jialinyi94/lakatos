@@ -1,6 +1,7 @@
 import Lean
 import LakatosTest.ChooseTrial
 import LakatosTest.Disclosure
+import LakatosTest.Environments
 import LakatosTest.Feedback
 import LakatosTest.FivePairs
 import LakatosTest.Holdout
@@ -198,6 +199,10 @@ run_cmd
     ``LakatosTest.Leakage.binary,
     ``LakatosTest.Leakage.bound_and_risk,
     ``LakatosTest.Leakage.reread,
+    ``LakatosTest.Rain.test_measurable,
+    ``LakatosTest.Rain.test_valid,
+    ``LakatosTest.Rain.project_valid,
+    ``LakatosTest.Rain.result,
     ``LakatosTest.RandomizedResponse.together,
     ``LakatosTest.RandomizedResponse.two_rounds,
     ``LakatosTest.RandomizedResponse.same_rule,

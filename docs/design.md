@@ -1,5 +1,11 @@
 # Lakatos design
 
+## Vision
+
+An AI researcher may be able to explore almost unlimited hypotheses while real observations remain scarce. Our goal is to build the infrastructure that lets researchers obtain, use, and verify that evidence.
+
+Lakatos supplies the mathematics. In the system we envision, an agent proposes a feedback rule, allocates a share of the study’s error budget, and supplies a proof that the study stays within its error limit under stated assumptions. An independent host controls access to observations, records commitments before results arrive, and enforces the agreed rules across agents. A reviewer checks the proof and examines the records to see whether the study followed those rules.
+
 ## 1. The question
 
 The same research method can carry different guarantees depending on what the researcher sees along the way: every result, only its sign, or only whether it passed. To compare these, the definition must say what the researcher would see in every possible world after every possible sequence of actions. One recorded run does not determine this.
@@ -436,7 +442,29 @@ The comparison shows what early answers are worth here. It does not show that an
 
 ## 10. Scope
 
-One analyst, discrete time and perfect recall. Section 9 finds the best feedback for one round, one claim and a yes or no fact. For two rounds it compares two mechanisms in one example. For more than one round no mechanism is proved to be the best. The library has no catalogue of statistical tests, runtime, session storage, access control, data connectors or record format. It does not say whether a real study followed a given game.
+One analyst, discrete time and perfect recall. Section 9 finds the best feedback for one round, one claim and a yes or no fact. For two rounds it compares two mechanisms in one example. For more than one round no mechanism is proved to be the best. The mathematical library leaves storage, access control and data collection to the host. A theorem about a game alone cannot establish that a real study followed it.
+
+### Executability
+
+Every concrete research game Lakatos ships must run in Lean. This is a release criterion for our implementations. The `ResearchGame` type stays general. Theorems can quantify over arbitrary measurable games and analysts, and quantities used only in proofs may remain noncomputable.
+
+Define each operational rule once as a pure Lean function. The game used in the proof and the external runtime call that same function with the history, observations and randomness available at that step. The statistical guarantee must cover the arithmetic, rounding and sampling law used in execution. State any assumptions about external sources of randomness explicitly.
+
+For each mechanism, compile and run its public entry point on a concrete sequence of inputs and check the replies against an expected history. This is a target for the existing library. `Ladder` and `Thresholdout` still use noncomputable real arithmetic.
+
+### Local execution
+
+The optional module `Lakatos.Inputs` uses the existing type twice. The host runs a rule \(R : \mathrm{ResearchGame}\ D\ (Q\times I)\ Y\). Its data are fixed at the start. Each round pairs a question with a private input. Only the host constructs the pair. The analyst plays \(G : \mathrm{ResearchGame}\ \Omega\ Q\ Y\), obtained by `withInputs` from the rule and measurable sources of data and inputs.
+
+\[
+G_n(\omega,q_{<n}) = R_n(d(\omega), ((q_i,x_i(\omega)))_{i<n}).
+\]
+
+The empty prefix produces signal zero. Input \(i\) first contributes to signal \(i+1\). The theorem `along_withInputs` identifies both sequences of signals for any fixed action prefix. The theorem `view_withInputs` does so for actions chosen by any analyst. The theorem `withInputs_congr` shows that changing later inputs preserves the current answer. These results concern the values supplied to Lean. The distribution and independence assumptions of each statistical theorem still apply.
+
+`LakatosRuntime` is a separate local host. The owner chooses a private path and a bundle identifier that binds the exact rule, initial data, input source, stopping policy and encoding versions. Preserve those resources for replay. The ledger header records the format, bundle identifier and initial signal. Each subsequent JSON line records a round number, action, private input and public reply. The host checks that encoded entries decode to the original values. It recomputes replies with `along` and uses only recomputed replies to decide when to close. For Generic Holdout the host stops at a public limit. The mathematical game extends the path with constant negative answers.
+
+The host serializes cooperating writers with a file lock and flushes each record to the operating system before releasing the reply. A new call is a new round. After a lost reply, inspect the ledger before resubmitting. Replay checks the supplied prefix. The owner must protect the file against copying, replacement, truncation and unauthorized reads. In particular, revealing a random bit alongside its randomized answer can reveal the truth. A deployment needs its own protection against power loss, side channels and untrusted clients. The local examples use synthetic data.
 
 ## 11. Library and tests
 
@@ -445,6 +473,8 @@ One analyst, discrete time and perfect recall. Section 9 finds the best feedback
 | `Lakatos.Game` | `ResearchGame`, `Analyst`, `view`, `signal`, `action` and their equations |
 | `Lakatos.Information` | `info`, adaptedness and external availability |
 | `Lakatos.Coarsen` | `coarsen`, `simulate` and the transfer of guarantees |
+| `Lakatos.Inputs` | Optional. A rule on recorded values, its game and the correspondence of their signals |
+| `LakatosRuntime` | Optional. External host for running and replaying small local studies |
 | `Lakatos.Sequential.Evidence` | Optional. `Safe`, adaptive choice and Ville's inequality |
 | `Lakatos.Sequential.ErrorControl` | Optional. `evidence`, `falseReport` and `all_analysts`. `import Lakatos.Sequential` loads both. |
 | `Lakatos.Selection` | Optional. `choiceValue`, `selectionRisk`, their exact values, their comparison across feedback, and `any_report` |
@@ -478,12 +508,14 @@ One analyst, discrete time and perfect recall. Section 9 finds the best feedback
 | `LakatosTest.Leakage` | A yes or no answer, the bound next to the exact risk, and processing that looks at the data again |
 | `LakatosTest.RandomizedResponse` | Two adaptive rounds, and two signals that reveal a secret only together |
 | `LakatosTest.Holdout` | A bound that is reached, the cost of going on after a pass, and exploration data that are not independent |
+| `LakatosTest.Rain` | A fixed integer test and the probability of a false pass across five adaptive submissions |
+| `LakatosTest.Environments`, `LakatosTest.Runtime` | Two executable fixtures, their ledger checks and replay tests |
 | `LakatosTest.MaxInformation` | The additive error, dependence on the law of the data, and rounds bounded without the history |
 | `LakatosTest.Privacy` | Randomized response is private. Showing the table is not, and its means need not carry over |
 | `LakatosTest.Thresholdout` | Single queries, numbers for the privacy bound and the accuracy, and the exact mean is not private |
 | `LakatosTest.Ladder` | Single submissions, numbers for the sample size, and a board with exact scores that fails |
 | `LakatosTest.Audit` | The acceptance list. It fails on a missing theorem or an axiom outside `propext`, `Quot.sound` and `Classical.choice`. |
 
-`import Lakatos` provides the core and none of the optional modules or tests. `bash check.sh` builds every module under `Lakatos/` and the tests, with every warning treated as an error, and must leave a clean checkout clean.
+`import Lakatos` provides the core and none of the optional modules or tests. `bash check.sh` builds every module under `Lakatos/` and the tests, with every warning treated as an error. It then runs both examples on the local host. It must leave a clean checkout clean.
 
 The only direct dependency is Mathlib v4.32.2, which supplies measurability, filtrations and adapted processes. `lean-toolchain` pins Lean 4.32.2. Lakatos and Mathlib both use Apache-2.0.
