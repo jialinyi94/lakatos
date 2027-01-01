@@ -37,7 +37,7 @@ The theorem is `all_analysts` in [`ErrorControl.lean`](Lakatos/Sequential/ErrorC
 
 The optional module `Lakatos.Selection` measures what feedback is worth and what it risks. `choiceValue` is the best expected gain from one choice made with given information, and `selectionRisk` is the greatest chance that one chosen claim is wrong. Showing less never raises either, and both have exact formulas for any given feedback. Two signals of one fair bit each can carry different risks, as [`Feedback.lean`](LakatosTest/Feedback.lean) shows. Reporting several claims is different: even with no feedback, reporting all of them is wrong whenever one is. For that case `any_report` bounds the chance of any error by the sum of the separate error bounds over a family of claims fixed in advance.
 
-`Lakatos.Leakage` bounds the same risk from less information. The leakage factor of a signal measures how much it reveals about the data. A claim chosen from the signal is wrong with chance at most this factor times the error of a fixed claim. Processing a signal does not raise the factor, and a signal with M possible values has factor at most M.
+`Lakatos.Leakage` bounds the same risk from less information. The leakage factor of a signal with countably many values measures how much it reveals about the data. If every fixed claim has error probability at most β and each error depends only on the data, the error probability of one claim selected from the signal is at most the leakage factor times β. Post-processing does not raise the factor, and may use noise independent of the data and signal jointly. A signal with at most M possible values has factor at most M.
 
 ## Run the checks
 
