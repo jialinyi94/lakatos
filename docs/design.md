@@ -273,7 +273,7 @@ Here \(P_x\otimes P_y\) is the law data and signal would have if they were indep
 Three points matter in use:
 
 - **The error counts.** The parity in `LakatosTest.Feedback` has \((1,1/2)\), and its risk is 2/32 although \(\beta\) is 1/32.
-- **The bound is for one law of the data.** Showing the data has \((1,0)\) if the data are fixed in advance, and not if they are a fair coin. The paper defines the quantity for an algorithm by asking for the bound under every law of the data. In Lean this is a statement for all `P`.
+- **The bound is for one law of the data.** Showing the data has \((1,0)\) if the data are fixed in advance, and not if they are a fair coin. The paper defines the quantity for an algorithm by asking for the bound under every law of the input, while the way the algorithm draws its output from given data stays fixed. This is not a statement for every `P`, since `P` is the law of the whole world and could also tie the random seed to the data.
 - **Rounds are bounded given the history.** The coin and the encrypted secret of `LakatosTest.RandomizedResponse` have \((1,0)\) each, and the pair does not. In `MaxInfo.pair` and `MaxInfo.view` the history has countably many values with measurable points, so that one can condition on each value. In `MaxInfo.pair` the last signal may take any values.
 
 In the proof of composition the bound for the second round is first cut off at 1, which is why \(\delta_1\) is not multiplied by \(C_2\).

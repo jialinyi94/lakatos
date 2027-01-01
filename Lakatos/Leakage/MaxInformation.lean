@@ -90,7 +90,7 @@ theorem maxInfo_indep [IsProbabilityMeasure P] (hx : Measurable x) (hy : Measura
   rw [one_mul, add_zero, ← (indepFun_iff_map_prod_eq_prod_map_map hx.aemeasurable
     hy.aemeasurable).mp ind, Measure.map_apply (hx.prodMk hy) hR]
 
-/-- Only the law of the signal matters. -/
+/-- Almost surely equal signals preserve the bound. -/
 theorem MaxInfo.congr (h : MaxInfo P x y C d) {y' : Ω → Y} (e : y =ᵐ[P] y') :
     MaxInfo P x y' C d := fun R hR => by
   rw [← Measure.map_congr e]
