@@ -304,6 +304,23 @@ The output may be a whole interaction. Then \(K_s\) is the law of the record whe
 
 In `LakatosTest.Privacy`, randomized response with \(p=3/4\) is private with \(\varepsilon=\ln 3\). Showing the table is not private for any \(\delta<1\), and then the conclusion fails: the share of rows that are in the table is 1 among the rows and 0 in a population without atoms.
 
+### Thresholdout
+
+Thresholdout (Dwork, Feldman, Hardt, Pitassi, Reingold, Roth 2015) answers queries about population means. A query is a function \(\phi_q\) of a row with values in \([0,1]\). For every query the analyst has a guess \(g(q)\), such as the mean on training data. The mechanism holds a table of \(n\) rows, a threshold \(T\), a noise scale \(\sigma\) and a budget \(B\). Write \(\bar\phi_q\) for the mean over the table. For each query, while budget is left:
+
+- If \(|\bar\phi_q-g(q)|\le T+\gamma+\eta\), it answers \(g(q)\).
+- Otherwise it answers \(\bar\phi_q+\xi\), uses one unit of budget, and draws \(\gamma\) again.
+
+Here \(\eta\), \(\gamma\) and \(\xi\) are independent Laplace noise with scales \(4\sigma\), \(2\sigma\) and \(\sigma\). Without budget it refuses to answer. `Lakatos.Mechanisms.Thresholdout` defines this as a game, whose world is the table together with all the noise.
+
+`Thresholdout.record_private` proves that, for every analyst and every number of queries, the record of all answers is private with parameter \(2B/(\sigma n)\) and \(\delta=0\). The guesses and the analyst are fixed and do not depend on the table. The record does not include the noise \(\gamma\), which several queries share.
+
+The proof goes through the queries one at a time, for equal answers so far on two tables that differ in one row. A mean then moves by at most \(1/n\). Shift \(\gamma\) up by \(1/n\) on the second table. An answer with the guess is then at least as likely there, so it costs nothing. With \(u=2/(\sigma n)\), an answer that uses budget costs \(u/4\) for the comparison and \(u/2\) for the number, and the shift of \(\gamma\) costs \(u/4\) each time it is drawn. So each unit of budget costs \(u\).
+
+`Lakatos.Privacy.Laplace` has the two facts about the noise: size \(t\) or more has chance \(e^{-t/b}\) at scale \(b\), and a shift by \(c\) costs at most the factor \(e^{|c|/b}\). Noise is needed: in the tests, the exact mean over the table is not private for any \(\varepsilon\) and any \(\delta<1\).
+
+This is the privacy half only. How close the answers are to the population means is not proved yet.
+
 ## 9. Scope
 
 One analyst, discrete time and perfect recall. Later optional modules are planned for further feedback mechanisms, and for mechanisms that are optimal under an error limit. None of that is proved here yet. The library has no catalogue of statistical tests, runtime, session storage, access control, data connectors or record format. It does not say whether a real study followed a given game.
@@ -325,6 +342,9 @@ One analyst, discrete time and perfect recall. Later optional modules are planne
 | `Lakatos.Mechanisms.Holdout` | Optional. Pass or fail on holdout data, with a limit on passes and claims |
 | `Lakatos.Privacy` | Optional. Differential privacy of a mechanism, and processing |
 | `Lakatos.Privacy.Generalization` | Optional. A statistic chosen by a private mechanism is close to its population mean |
+| `Lakatos.Privacy.Laplace` | Optional. Laplace noise: tails, and the cost of a shift |
+| `Lakatos.Mechanisms.Thresholdout` | Optional. The mechanism as a game |
+| `Lakatos.Mechanisms.Thresholdout.Privacy` | Optional. Its answers are private |
 | `LakatosTest.ChooseTrial` | A game whose signals depend on the analyst's choice of trial, and a game that reveals the world at once, for which the conclusion of `info_le` fails |
 | `LakatosTest.FivePairs` | Five independent fair trials without ties, so 32 equally likely outcomes. Every analyst who knows only which trials agree has exactly one false alarm. By `transfer`, so does every analyst who sees nothing. Some analyst who sees the outcomes has two, by naming the winner of the first trial. |
 | `LakatosTest.OneBit` | Two bits of feedback with the same distribution and different guarantees |
@@ -338,6 +358,7 @@ One analyst, discrete time and perfect recall. Later optional modules are planne
 | `LakatosTest.Holdout` | A bound that is reached, the cost of going on after a pass, and exploration data that are not independent |
 | `LakatosTest.MaxInformation` | The additive error, dependence on the law of the data, and rounds bounded without the history |
 | `LakatosTest.Privacy` | Randomized response is private. Showing the table is not, and its means need not carry over |
+| `LakatosTest.Thresholdout` | Single queries, numbers for the privacy bound, and the exact mean is not private |
 | `LakatosTest.Audit` | The acceptance list. It fails on a missing theorem or an axiom outside `propext`, `Quot.sound` and `Classical.choice`. |
 
 `import Lakatos` provides the core and none of the optional modules or tests. `bash check.sh` builds every module under `Lakatos/` and the tests, with every warning treated as an error, and must leave a clean checkout clean.
