@@ -12,9 +12,6 @@ open scoped ENNReal
 variable {n : ℕ} {X Q : Type*} [MeasurableSpace X] [MeasurableSpace Q] (φ : Q × X → ℝ)
   (guess : Q → ℝ) (μ : Measure X)
 
-/-- The population mean of a query. -/
-noncomputable def population (q : Q) : ℝ := ∫ x, φ (q, x) ∂μ
-
 /-- Independent rows from `μ`, and the noise. -/
 noncomputable def law (n : ℕ) (σ : ℝ) : Measure (World n X) :=
   (Measure.pi fun _ => μ).prod (coins σ)

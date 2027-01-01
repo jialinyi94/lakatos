@@ -3,6 +3,7 @@ import LakatosTest.ChooseTrial
 import LakatosTest.Feedback
 import LakatosTest.FivePairs
 import LakatosTest.Holdout
+import LakatosTest.Ladder
 import LakatosTest.Leakage
 import LakatosTest.MaxInformation
 import LakatosTest.OneBit
@@ -97,6 +98,19 @@ run_cmd
     ``Lakatos.isProbabilityMeasure_laplace,
     ``Lakatos.lintegral_laplace_le,
     ``Lakatos.laplace_le,
+    ``Lakatos.mean_measurable,
+    ``Lakatos.mean_mem,
+    ``Lakatos.mean_far_le,
+    ``Lakatos.Mechanisms.Ladder.update_spec,
+    ``Lakatos.Mechanisms.Ladder.top_fires,
+    ``Lakatos.Mechanisms.Ladder.signal_succ,
+    ``Lakatos.Mechanisms.Ladder.score_close,
+    ``Lakatos.Mechanisms.Ladder.score_le,
+    ``Lakatos.Mechanisms.Ladder.read_counts,
+    ``Lakatos.Mechanisms.Ladder.view_decode,
+    ``Lakatos.Mechanisms.Ladder.means_far_le,
+    ``Lakatos.Mechanisms.Ladder.error_le,
+    ``Lakatos.Mechanisms.Ladder.rows,
     ``Lakatos.Mechanisms.Thresholdout.Close.draw,
     ``Lakatos.Mechanisms.Thresholdout.Close.step,
     ``Lakatos.Mechanisms.Thresholdout.run_le,
@@ -173,6 +187,11 @@ run_cmd
     ``LakatosTest.Privacy.report_private,
     ``LakatosTest.Privacy.table_not_private,
     ``LakatosTest.Privacy.table_overfits,
+    ``LakatosTest.Ladder.small_gain,
+    ``LakatosTest.Ladder.large_gain,
+    ``LakatosTest.Ladder.above_one,
+    ``LakatosTest.Ladder.thousand_submissions,
+    ``LakatosTest.Ladder.exact_scores_fail,
     ``LakatosTest.Thresholdout.close_guess,
     ``LakatosTest.Thresholdout.far_guess,
     ``LakatosTest.Thresholdout.refused,
