@@ -22,7 +22,14 @@ The library proves that these equations have exactly one solution for each world
 
 ## Guarantees for every analyst
 
-The optional module `Lakatos.Sequential` proves a bound that holds however the analyst chooses. Each claim collects evidence only from results that come after it, and receives a share of a fixed error budget when it is made. If, for each fixed sequence of actions, the evidence for a false claim does not grow on average, and the shares never add up to more than 5%, then the chance that the study ever reports a false claim is at most 5%. The analyst may look and stop at any time, and choose each claim after seeing all earlier results.
+The optional module `Lakatos.Sequential` proves a bound that holds however the analyst chooses. Each claim collects evidence only from results that come after it, and receives a share of a fixed error budget when it is made. The analyst may look and stop at any time, and choose each claim after seeing all earlier results. The chance that the study ever reports a false claim is at most 5% if there are countably many possible actions and:
+
+- one timeline of available information covers the whole study, and no signal reveals more than it allows at that time;
+- each new result multiplies the evidence by a factor that is known by the next round;
+- for each fixed sequence of actions so far, the next factor for a false claim has conditional mean at most one, given all information available at that time;
+- the shares never add up to more than 5%, whatever the actions.
+
+The third condition is about the conditional mean. A mean of at most one before any information arrives is not enough, because a hint can then make a false claim likely to succeed.
 
 The theorem is `all_analysts` in [`ErrorControl.lean`](Lakatos/Sequential/ErrorControl.lean). [`Rows.lean`](LakatosTest/Rows.lean) applies it, and [`Pitfalls.lean`](LakatosTest/Pitfalls.lean) shows what goes wrong without its conditions, for instance when a signal reveals the next result. [The design document](docs/design.md) states the conditions in full.
 

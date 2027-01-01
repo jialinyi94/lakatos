@@ -102,7 +102,7 @@ so the conditional mean of \(g\) given \(\mathcal H\) is at most one.
 
 ### Any false report in a whole study
 
-`all_analysts` applies these facts to a research game. Fix a probability law and the set of actions whose claims are false under it. An action may also skip, or change how evidence is collected for claims already made. Each claim has two quantities, and both may depend on the actions so far:
+`all_analysts` applies these facts to a research game whose action space is countable and has measurable single points. The core allows any measurable action space, and this theorem does not. The spaces of worlds and signals may be any measurable spaces. Fix a probability law and the set of actions whose claims are false under it. An action may also skip, or change how evidence is collected for claims already made. Each claim has two quantities, and both may depend on the actions so far:
 
 - its **evidence**, the product of its multipliers from the round of the claim onward, starting at one;
 - its **share** of the error budget, fixed when the claim is made and possibly zero.
@@ -113,7 +113,7 @@ A claim may be reported once its share times its evidence reaches one. If the co
 |---|---|---|
 | `available` | Every signal respects an external filtration. | `leaked`: shown the next result, an analyst makes a false report in every world. `not_leaked`: without that signal, the same claims, test and budget are safe. |
 | `revealed` | The multiplier for a round is known once that round is over. | The evidence would not be known when it is used. |
-| `safe` | For every fixed sequence of actions, the multipliers of a false claim have conditional mean at most one, given all that is available. | `echoed`: each result is fair on average but repeats the first, and a false report is certain. `backdated`: counting the result that suggested the claim raises the chance from 1/32 to 1/16. |
+| `safe` | For every fixed sequence of actions, the multipliers of a false claim have conditional mean at most one, given all the information in that filtration before the round's result. An unconditional mean of at most one is not enough. | `echoed`: each result is fair on average but repeats the first, and a false report is certain. `backdated`: counting the result that suggested the claim raises the chance from 1/32 to 1/16. |
 | `budget` | On every sequence of actions, the shares add up to at most \(\alpha\). | `overspent`: two independent tests, each within 5%, give 63/1024. |
 
 None of the conditions mentions the analyst. They concern the game, the data model, the tests and the budget rule, and are proved once. The analyst may then look at any time, stop at any time, run claims side by side and choose each claim after seeing earlier results.
