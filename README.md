@@ -45,7 +45,7 @@ The optional module `Lakatos.Selection` measures what feedback is worth and what
 
 `Lakatos.Mechanisms.Holdout` tests adaptive claims on holdout data and replies only pass or fail. Suppose the holdout is independent of the exploration data, and each fixed false claim passes with chance at most β. If at most m claims are tested and testing stops at the first pass, a false claim is ever passed with chance at most mβ. There are also bounds for up to k passes.
 
-`Lakatos.Privacy` defines differential privacy for mechanisms that read a table of rows. `Lakatos.Privacy.Generalization` proves that a statistic with values in [0,1], chosen by a private mechanism from independent rows, is close to its population mean with high chance. The sample size and the privacy parameters needed are explicit.
+`Lakatos.Privacy` defines differential privacy for mechanisms that read a table of rows. `Lakatos.Privacy.Generalization` is about a table whose rows are independent draws from one population. If a private mechanism chooses a statistic with values in [0,1], then its mean over the rows is close to its population mean with high chance. The sample size and the privacy parameters needed are explicit.
 
 ## Run the checks
 

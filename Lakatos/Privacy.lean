@@ -31,8 +31,8 @@ theorem lintegral_le (h : Private K ε δ) (s : ι → X) (i : ι) (a : X) {f : 
     ∫⁻ y, f y ∂K s ≤ ENNReal.ofReal (Real.exp ε) * ∫⁻ y, f y ∂K (Function.update s i a) + δ :=
   lintegral_le_of_events (h s i a) hf le_one
 
-/-- **Processing.** The result may use further randomness that does not depend
-on the table. -/
+/-- **Processing.** The result depends on the released output only, and may use
+fresh randomness. It cannot use hidden randomness of `K`. -/
 theorem process (h : Private K ε δ) (N : Kernel Y Z) [IsMarkovKernel N] :
     Private (N ∘ₖ K) ε δ := fun s i a E hE => by
   rw [Kernel.comp_apply' _ _ _ hE, Kernel.comp_apply' _ _ _ hE]

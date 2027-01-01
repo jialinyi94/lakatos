@@ -288,9 +288,9 @@ A mechanism is a Markov kernel \(K\) from tables of rows to outputs. `Private K 
 K_s(E)\le e^{\varepsilon}K_{s'}(E)+\delta .
 \]
 
-The relation between tables is symmetric, so the inequality holds in both directions. Pure privacy is \(\delta=0\). `Private.lintegral_le` extends the inequality to functions with values in \([0,1]\). `Private.process` shows that processing the output, with randomness that does not depend on the table, keeps \((\varepsilon,\delta)\).
+The relation between tables is symmetric, so the inequality holds in both directions. Pure privacy is \(\delta=0\). `Private.lintegral_le` extends the inequality to functions with values in \([0,1]\). `Private.process` shows that processing the output keeps \((\varepsilon,\delta)\). The processing is a kernel whose only input is the released output. Its randomness must be fresh: it cannot reuse hidden randomness of the mechanism.
 
-`Private.mean_le`, in `Lakatos.Privacy.Generalization`, is about a statistic chosen from the output. Let the \(n\) rows be independent draws from one population, let \(K\) satisfy `Private K a δ`, and let the output \(y\) choose a function \(q_y\) with values in \([0,1]\). If \(0<a\le 1\), \(0<b\le 1\) and
+`Private.mean_le`, in `Lakatos.Privacy.Generalization`, is about a statistic chosen from the output. Let the \(n\) rows be independent draws from one population, let \(K\) satisfy `Private K a δ`, and let the output \(y\) choose a function \(q_y\) with values in \([0,1]\), where \(q_y(x)\) is jointly measurable in \((y,x)\). If \(0<a\le 1\), \(0<b\le 1\) and
 
 \[
 n a^2\ge 16\ln(4/b),\qquad \frac{4\ln(4/b)}{a}\,\delta\le\frac b4,
@@ -300,7 +300,7 @@ then the mean of \(q_y\) over the rows differs from its population mean by \(a\)
 
 The proof exchanges one row with a fresh draw. This keeps the law of the table, and by privacy it changes the average of a bounded function of the output only a little. So at each row the chosen function exceeds its population mean by at most \(a/2\) on average, up to \(\delta\), even after weighting by a function of the earlier rows. An exponential of the running sum, cut off at 1, turns this into the tail bound. The argument needs the inequality for events only, and no densities.
 
-The output may be a whole interaction. Then `K` is the kernel that runs the interaction on a given table, with everything that does not depend on the table held fixed. Privacy of that kernel has to be proved for the mechanism at hand.
+The output may be a whole interaction. Then \(K_s\) is the law of the record when the interaction runs on table \(s\). The analyst and all auxiliary inputs are fixed, and the law is over the internal randomness of the mechanism. That randomness must not be fixed as well: randomized response with known coins shows the table. Privacy of that kernel has to be proved for the mechanism at hand.
 
 In `LakatosTest.Privacy`, randomized response with \(p=3/4\) is private with \(\varepsilon=\ln 3\). Showing the table is not private for any \(\delta<1\), and then the conclusion fails: the share of rows that are in the table is 1 among the rows and 0 in a population without atoms.
 
