@@ -2,6 +2,7 @@ import Lean
 import LakatosTest.ChooseTrial
 import LakatosTest.Feedback
 import LakatosTest.FivePairs
+import LakatosTest.Leakage
 import LakatosTest.OneBit
 import LakatosTest.Pitfalls
 import LakatosTest.Rows
@@ -52,6 +53,13 @@ run_cmd
     ``Lakatos.Selection.selectionRisk_bot,
     ``Lakatos.Selection.selectionRisk_visible,
     ``Lakatos.Selection.selectionRisk_table,
+    ``Lakatos.Leakage.one_le_leakage,
+    ``Lakatos.Leakage.leakage_indep,
+    ``Lakatos.Leakage.leakage_le_card,
+    ``Lakatos.Leakage.leakage_visible,
+    ``Lakatos.Leakage.leakage_process,
+    ``Lakatos.Leakage.selectionRisk_le_leakage,
+    ``Lakatos.Leakage.selectionRisk_le_card,
     ``LakatosTest.ChooseTrial.runs,
     ``LakatosTest.ChooseTrial.adapts,
     ``LakatosTest.ChooseTrial.leaky_info,
@@ -85,7 +93,10 @@ run_cmd
     ``LakatosTest.Feedback.risk_even,
     ``LakatosTest.Feedback.choosing_matters,
     ``LakatosTest.Feedback.limit,
-    ``LakatosTest.Feedback.worth]
+    ``LakatosTest.Feedback.worth,
+    ``LakatosTest.Leakage.binary,
+    ``LakatosTest.Leakage.bound_and_risk,
+    ``LakatosTest.Leakage.reread]
   for name in accepted do
     for used in (← liftCoreM (collectAxioms name)) do
       unless used ∈ [``propext, ``Quot.sound, ``Classical.choice] do
