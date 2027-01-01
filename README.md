@@ -45,6 +45,8 @@ The optional module `Lakatos.Selection` measures what feedback is worth and what
 
 `Lakatos.Mechanisms.Holdout` tests adaptive claims on holdout data and replies only pass or fail. Suppose the holdout is independent of the exploration data, and each fixed false claim passes with chance at most β. If at most m claims are tested and testing stops at the first pass, a false claim is ever passed with chance at most mβ. There are also bounds for up to k passes.
 
+`Lakatos.Privacy` defines differential privacy for mechanisms that read a table of rows. `Lakatos.Privacy.Generalization` is about a table whose rows are independent draws from one population. If a private mechanism chooses a statistic with values in [0,1], then its mean over the rows is close to its population mean with high chance. The sample size and the privacy parameters needed are explicit.
+
 ## Run the checks
 
 Install [elan](https://github.com/leanprover/elan), the Lean version manager. Then, from the root of a checkout:
@@ -69,6 +71,7 @@ To run `lake build` directly, first run `lake exe cache get`. Otherwise Lake com
 | [`Lakatos/Leakage.lean`](Lakatos/Leakage.lean) | Optional. How much a signal reveals, and the risk that follows |
 | [`Lakatos/Leakage/Composition.lean`](Lakatos/Leakage/Composition.lean) | Optional. Leakage over several rounds |
 | [`Lakatos/Mechanisms/`](Lakatos/Mechanisms) | Optional. Specific ways to answer questions |
+| [`Lakatos/Privacy.lean`](Lakatos/Privacy.lean) and [`Lakatos/Privacy/`](Lakatos/Privacy) | Optional. Differential privacy and population means |
 | [`LakatosTest/`](LakatosTest) | Small worked games and the list of theorems that `check.sh` requires |
 | [`docs/design.md`](docs/design.md) | Definitions, what is left out and why |
 

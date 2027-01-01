@@ -7,6 +7,7 @@ import LakatosTest.Leakage
 import LakatosTest.MaxInformation
 import LakatosTest.OneBit
 import LakatosTest.Pitfalls
+import LakatosTest.Privacy
 import LakatosTest.RandomizedResponse
 import LakatosTest.Rows
 import LakatosTest.Selection
@@ -83,6 +84,12 @@ run_cmd
     ``Lakatos.Mechanisms.Holdout.claim_le,
     ``Lakatos.Mechanisms.Holdout.reported_le,
     ``Lakatos.Mechanisms.Holdout.passed_card,
+    ``Lakatos.lintegral_le_of_events,
+    ``Lakatos.Private.lintegral_le,
+    ``Lakatos.Private.process,
+    ``Lakatos.Private.swap_row,
+    ``Lakatos.Private.upper_le,
+    ``Lakatos.Private.mean_le,
     ``LakatosTest.ChooseTrial.runs,
     ``LakatosTest.ChooseTrial.adapts,
     ``LakatosTest.ChooseTrial.leaky_info,
@@ -128,7 +135,10 @@ run_cmd
     ``LakatosTest.Holdout.counts,
     ``LakatosTest.MaxInformation.error_counts,
     ``LakatosTest.MaxInformation.one_law,
-    ``LakatosTest.MaxInformation.pair_needs_history]
+    ``LakatosTest.MaxInformation.pair_needs_history,
+    ``LakatosTest.Privacy.report_private,
+    ``LakatosTest.Privacy.table_not_private,
+    ``LakatosTest.Privacy.table_overfits]
   for name in accepted do
     for used in (← liftCoreM (collectAxioms name)) do
       unless used ∈ [``propext, ``Quot.sound, ``Classical.choice] do

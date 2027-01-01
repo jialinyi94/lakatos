@@ -278,11 +278,37 @@ Three points matter in use:
 
 In the proof of composition the bound for the second round is first cut off at 1, which is why \(\delta_1\) is not multiplied by \(C_2\).
 
-## 8. Scope
+## 8. Privacy and population means
+
+The bounds of section 7 concern one fixed law of the world. Differential privacy is a property of a mechanism alone, and it gives a different kind of guarantee for data with many independent rows.
+
+A mechanism is a Markov kernel \(K\) from tables of rows to outputs. `Private K ε δ` says that, for every table \(s\), every table \(s'\) that differs from \(s\) in one row, and every event \(E\),
+
+\[
+K_s(E)\le e^{\varepsilon}K_{s'}(E)+\delta .
+\]
+
+The relation between tables is symmetric, so the inequality holds in both directions. Pure privacy is \(\delta=0\). `Private.lintegral_le` extends the inequality to functions with values in \([0,1]\). `Private.process` shows that processing the output keeps \((\varepsilon,\delta)\). The processing is a kernel whose only input is the released output. Its randomness must be fresh: it cannot reuse hidden randomness of the mechanism.
+
+`Private.mean_le`, in `Lakatos.Privacy.Generalization`, is about a statistic chosen from the output. Let the \(n\) rows be independent draws from one population, let \(K\) satisfy `Private K a δ`, and let the output \(y\) choose a function \(q_y\) with values in \([0,1]\), where \(q_y(x)\) is jointly measurable in \((y,x)\). If \(0<a\le 1\), \(0<b\le 1\) and
+
+\[
+n a^2\ge 16\ln(4/b),\qquad \frac{4\ln(4/b)}{a}\,\delta\le\frac b4,
+\]
+
+then the mean of \(q_y\) over the rows differs from its population mean by \(a\) or more with chance at most \(b\). `Private.upper_le` is the same for one side, with chance \(b/2\).
+
+The proof exchanges one row with a fresh draw. This keeps the law of the table, and by privacy it changes the average of a bounded function of the output only a little. So at each row the chosen function exceeds its population mean by at most \(a/2\) on average, up to \(\delta\), even after weighting by a function of the earlier rows. An exponential of the running sum, cut off at 1, turns this into the tail bound. The argument needs the inequality for events only, and no densities.
+
+The output may be a whole interaction. Then \(K_s\) is the law of the record when the interaction runs on table \(s\). The analyst and all auxiliary inputs are fixed, and the law is over the internal randomness of the mechanism. That randomness must not be fixed as well: randomized response with known coins shows the table. Privacy of that kernel has to be proved for the mechanism at hand.
+
+In `LakatosTest.Privacy`, randomized response with \(p=3/4\) is private with \(\varepsilon=\ln 3\). Showing the table is not private for any \(\delta<1\), and then the conclusion fails: the share of rows that are in the table is 1 among the rows and 0 in a population without atoms.
+
+## 9. Scope
 
 One analyst, discrete time and perfect recall. Later optional modules are planned for further feedback mechanisms, and for mechanisms that are optimal under an error limit. None of that is proved here yet. The library has no catalogue of statistical tests, runtime, session storage, access control, data connectors or record format. It does not say whether a real study followed a given game.
 
-## 9. Library and tests
+## 10. Library and tests
 
 | Module | Contents |
 |---|---|
@@ -297,6 +323,8 @@ One analyst, discrete time and perfect recall. Later optional modules are planne
 | `Lakatos.Leakage.MaxInformation` | Optional. Approximate max-information, risk, processing and composition |
 | `Lakatos.Mechanisms.RandomizedResponse` | Optional. Truthful with chance p, over one or many rounds |
 | `Lakatos.Mechanisms.Holdout` | Optional. Pass or fail on holdout data, with a limit on passes and claims |
+| `Lakatos.Privacy` | Optional. Differential privacy of a mechanism, and processing |
+| `Lakatos.Privacy.Generalization` | Optional. A statistic chosen by a private mechanism is close to its population mean |
 | `LakatosTest.ChooseTrial` | A game whose signals depend on the analyst's choice of trial, and a game that reveals the world at once, for which the conclusion of `info_le` fails |
 | `LakatosTest.FivePairs` | Five independent fair trials without ties, so 32 equally likely outcomes. Every analyst who knows only which trials agree has exactly one false alarm. By `transfer`, so does every analyst who sees nothing. Some analyst who sees the outcomes has two, by naming the winner of the first trial. |
 | `LakatosTest.OneBit` | Two bits of feedback with the same distribution and different guarantees |
@@ -309,6 +337,7 @@ One analyst, discrete time and perfect recall. Later optional modules are planne
 | `LakatosTest.RandomizedResponse` | Two adaptive rounds, and two signals that reveal a secret only together |
 | `LakatosTest.Holdout` | A bound that is reached, the cost of going on after a pass, and exploration data that are not independent |
 | `LakatosTest.MaxInformation` | The additive error, dependence on the law of the data, and rounds bounded without the history |
+| `LakatosTest.Privacy` | Randomized response is private. Showing the table is not, and its means need not carry over |
 | `LakatosTest.Audit` | The acceptance list. It fails on a missing theorem or an axiom outside `propext`, `Quot.sound` and `Classical.choice`. |
 
 `import Lakatos` provides the core and none of the optional modules or tests. `bash check.sh` builds every module under `Lakatos/` and the tests, with every warning treated as an error, and must leave a clean checkout clean.
