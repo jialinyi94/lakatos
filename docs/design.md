@@ -143,6 +143,29 @@ R(\mathcal F)=\sup_c P\{\omega:\omega\in B_{c(\omega)}\}.
 | `choiceValue_coarsen`, `selectionRisk_coarsen` | In a coarser game, neither quantity is larger for the best analyst. The law, the gains or events, and the round stay the same. |
 | `any_report` | If each claim of a countable family has its own error bound and the bounds add up to at most \(\alpha\), the chance that any reported claim is wrong is at most \(\alpha\), whichever and however many claims are reported. |
 
+### Exact values
+
+Suppose there are countably many options and \(P\) is finite. Write \(P(B_h\mid\mathcal F)\) for the conditional probability, and \(E[u_h\mid\mathcal F]\) for the conditional mean. Then
+
+\[
+V(\mathcal F)=\int\sup_h E[u_h\mid\mathcal F]\,dP,\qquad
+R(\mathcal F)=\int\sup_h P(B_h\mid\mathcal F)\,dP.
+\]
+
+The first is `choiceValue_eq`. The second, `selectionRisk_eq`, follows from it for measurable events. The feedback may take any values. With infinitely many options the supremum need not be reached by any single choice. Countability is part of the statement: conditional means are defined only up to null sets, so a supremum over uncountably many of them has no meaning by itself.
+
+| Feedback | Value | Risk |
+|---|---|---|
+| None (`_bot`) | \(\sup_h\int u_h\,dP\) | \(\sup_h P(B_h)\) |
+| A signal \(y\) with countably many values (`_table`) | \(\sum_v\sup_h\int_{y=v}u_h\,dP\) | \(\sum_v\sup_h P(B_h,\,y=v)\) |
+| Enough to see every gain or error (`_visible`) | \(\int\sup_h u_h\,dP\) | \(P(\bigcup_h B_h)\) |
+
+In a game the formula applies to `G.info A n` for one analyst \(A\). The best analyst also chooses which feedback to ask for, and the library has no general formula for that maximum.
+
+The amount of feedback does not decide its risk. In `LakatosTest.Feedback` two signals each show one fair bit about 32 equally likely worlds. One leaves the risk at 1/32 and the other raises it to 2/32, which crosses a 5% limit.
+
+### Limits
+
 **One report or several.** \(R\) covers one choice. If every claim may be reported, showing nothing does not help: in `LakatosTest.Selection`, either of two claims alone is wrong with chance 1/32, and reporting both gives 2/32. Use `any_report` when the number of reports is not limited. If at most \(k\) reports are allowed, take the sets of at most \(k\) claims as the options, each wrong when one of its members is.
 
 Four things are left to the user of these theorems:
@@ -167,7 +190,7 @@ One analyst, discrete time and perfect recall. Later optional modules are planne
 | `Lakatos.Coarsen` | `coarsen`, `simulate` and the transfer of guarantees |
 | `Lakatos.Sequential.Evidence` | Optional. `Safe`, adaptive choice and Ville's inequality |
 | `Lakatos.Sequential.ErrorControl` | Optional. `evidence`, `falseReport` and `all_analysts`. `import Lakatos.Sequential` loads both. |
-| `Lakatos.Selection` | Optional. `choiceValue`, `selectionRisk`, their comparison across feedback, and `any_report` |
+| `Lakatos.Selection` | Optional. `choiceValue`, `selectionRisk`, their exact values, their comparison across feedback, and `any_report` |
 | `LakatosTest.ChooseTrial` | A game whose signals depend on the analyst's choice of trial, and a game that reveals the world at once, for which the conclusion of `info_le` fails |
 | `LakatosTest.FivePairs` | Five independent fair trials without ties, so 32 equally likely outcomes. Every analyst who knows only which trials agree has exactly one false alarm. By `transfer`, so does every analyst who sees nothing. Some analyst who sees the outcomes has two, by naming the winner of the first trial. |
 | `LakatosTest.OneBit` | Two bits of feedback with the same distribution and different guarantees |
@@ -175,6 +198,7 @@ One analyst, discrete time and perfect recall. Later optional modules are planne
 | `LakatosTest.Rows` | Countably many instruments win or lose each round, with any dependence within a round. An analyst who sees every past result may claim, skip or pause. The bound holds, including for a budget that gives each claim half of what is left. |
 | `LakatosTest.Pitfalls` | The failures listed in section 5 |
 | `LakatosTest.Selection` | Choosing from `info` is choosing from the signals seen. A finished data set may be explored in any order, when each claim has a test with its own timeline. One report and two reports have different risks. |
+| `LakatosTest.Feedback` | Two signals of one fair bit each. Their risks differ, and so does their worth for a given task. |
 | `LakatosTest.Audit` | The acceptance list. It fails on a missing theorem or an axiom outside `propext`, `Quot.sound` and `Classical.choice`. |
 
 `import Lakatos` provides the core and none of the optional modules or tests. `bash check.sh` builds every module under `Lakatos/` and the tests, with every warning treated as an error, and must leave a clean checkout clean.

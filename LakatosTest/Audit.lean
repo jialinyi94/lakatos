@@ -1,5 +1,6 @@
 import Lean
 import LakatosTest.ChooseTrial
+import LakatosTest.Feedback
 import LakatosTest.FivePairs
 import LakatosTest.OneBit
 import LakatosTest.Pitfalls
@@ -43,6 +44,14 @@ run_cmd
     ``Lakatos.Selection.any_report,
     ``Lakatos.Selection.choiceValue_coarsen,
     ``Lakatos.Selection.selectionRisk_coarsen,
+    ``Lakatos.Selection.choiceValue_eq,
+    ``Lakatos.Selection.choiceValue_bot,
+    ``Lakatos.Selection.choiceValue_visible,
+    ``Lakatos.Selection.choiceValue_table,
+    ``Lakatos.Selection.selectionRisk_eq,
+    ``Lakatos.Selection.selectionRisk_bot,
+    ``Lakatos.Selection.selectionRisk_visible,
+    ``Lakatos.Selection.selectionRisk_table,
     ``LakatosTest.ChooseTrial.runs,
     ``LakatosTest.ChooseTrial.adapts,
     ``LakatosTest.ChooseTrial.leaky_info,
@@ -69,7 +78,14 @@ run_cmd
     ``LakatosTest.Selection.from_view,
     ``LakatosTest.Selection.archive,
     ``LakatosTest.Selection.one_report,
-    ``LakatosTest.Selection.two_reports]
+    ``LakatosTest.Selection.two_reports,
+    ``LakatosTest.Feedback.both_fair,
+    ``LakatosTest.Feedback.risk_none,
+    ``LakatosTest.Feedback.risk_half,
+    ``LakatosTest.Feedback.risk_even,
+    ``LakatosTest.Feedback.choosing_matters,
+    ``LakatosTest.Feedback.limit,
+    ``LakatosTest.Feedback.worth]
   for name in accepted do
     for used in (← liftCoreM (collectAxioms name)) do
       unless used ∈ [``propext, ``Quot.sound, ``Classical.choice] do
