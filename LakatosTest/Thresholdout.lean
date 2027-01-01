@@ -1,9 +1,10 @@
-import Lakatos.Mechanisms.Thresholdout.Privacy
+import Lakatos.Mechanisms.Thresholdout.Accuracy
+import Mathlib.Analysis.Complex.ExponentialBounds
 
-/- Thresholdout: single queries, numbers for the privacy bound, and why an answer
-needs noise. -/
+/- Thresholdout: single queries, numbers for the privacy bound and the accuracy, and
+why an answer needs noise. -/
 namespace LakatosTest.Thresholdout
-open Lakatos Mechanisms Thresholdout MeasureTheory ProbabilityTheory
+open Lakatos Mechanisms Thresholdout MeasureTheory ProbabilityTheory ResearchGame
 open scoped ENNReal
 
 /-- A close guess is returned and uses no budget. -/
@@ -47,4 +48,47 @@ theorem exact_mean_not_private {n : ℕ} (i : Fin n) (ε : ℝ) {δ : ℝ≥0∞
     Set.indicator_of_notMem (by simpa using hn), mul_zero, zero_add] at h
   exact absurd hδ (not_lt.mpr h)
 
+section Accuracy
+variable {X Q : Type*} [MeasurableSpace X] [MeasurableSpace Q] {φ : Q × X → ℝ} {guess : Q → ℝ}
+  (μ : Measure X) [IsProbabilityMeasure μ]
+
+/-- If every guess is within `τ/2` of the population mean, then all `m` queries are
+answered within `τ`, except with chance `β`. Budget 1 is enough. -/
+theorem good_guesses {n m : ℕ} {τ β : ℝ} (hτ : 0 < τ) (hτ' : τ ≤ 1) (hβ : 0 < β) (hβ' : β ≤ 1)
+    (hm : 0 < m) (hφ : Measurable φ) (hg : Measurable guess) (A : Analyst Q Answer)
+    (φ_nn : ∀ p, 0 ≤ φ p) (φ_le : ∀ p, φ p ≤ 1) (size : 2 / (scale τ β m * (τ / 8)) ≤ n)
+    (good : ∀ q, |population φ μ q - guess q| ≤ τ / 2) :
+    (law μ n (scale τ β m)).real {w | ∃ i < m, ¬ ∃ r,
+      signal (game (3*τ/4) 1 hφ hg) A (i+1) w = .inr r ∧
+        |r - population φ μ (action (game (3*τ/4) 1 hφ hg) A i w)| < τ} ≤ β := by
+  have := accurate (B := 1) μ hτ hτ' hβ hβ' hm one_pos hφ hg A φ_nn φ_le (by simpa using size)
+  simpa [misses, fun q => not_lt.mpr (good q)] using this
+
+/-- With about 1.4 million rows and budget 1, a hundred queries are answered within
+0.1, with chance 95%, as long as no guess has missed by more than 0.05. -/
+theorem hundred_queries (hφ : Measurable φ) (hg : Measurable guess) (A : Analyst Q Answer)
+    (φ_nn : ∀ p, 0 ≤ φ p) (φ_le : ∀ p, φ p ≤ 1) :
+    (law μ 1382400 (scale (1/10) (1/20) 100)).real {w | ∃ i < 100,
+      misses μ hφ hg A (1/10) 1 (i+1) w < 1 ∧ ¬ ∃ r,
+        signal (game (3*(1/10)/4) 1 hφ hg) A (i+1) w = .inr r ∧
+          |r - population φ μ (action (game (3*(1/10)/4) 1 hφ hg) A i w)| < 1/10} ≤ 1/20 := by
+  refine accurate μ (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    one_pos hφ hg A φ_nn φ_le ?_
+  have h : Real.log 8000 ≤ 9 := by
+    rw [Real.log_le_iff_le_exp (by norm_num), show (9 : ℝ) = (9 : ℕ) * 1 by norm_num,
+      Real.exp_nat_mul]
+    exact le_trans (by norm_num : (8000 : ℝ) ≤ 2.718 ^ 9)
+      (pow_le_pow_left₀ (by norm_num) (by linarith [Real.exp_one_gt_d9]) 9)
+  have h0 : 0 < Real.log 8000 := Real.log_pos (by norm_num)
+  have e : 2 * ((1 : ℕ) : ℝ) / (scale (1/10) (1/20) 100 * ((1/10) / 8)) =
+      153600 * Real.log 8000 := by
+    unfold scale
+    norm_num
+    field_simp
+    norm_num
+  rw [e]
+  push_cast
+  linarith
+
+end Accuracy
 end LakatosTest.Thresholdout

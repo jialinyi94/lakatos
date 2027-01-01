@@ -319,7 +319,23 @@ The proof goes through the queries one at a time, for equal answers so far on tw
 
 `Lakatos.Privacy.Laplace` has the two facts about the noise: size \(t\) or more has chance \(e^{-t/b}\) at scale \(b\), and a shift by \(c\) costs at most the factor \(e^{|c|/b}\). Noise is needed: in the tests, the exact mean over the table is not private for any \(\varepsilon\) and any \(\delta<1\).
 
-This is the privacy half only. How close the answers are to the population means is not proved yet.
+**Accuracy.** Let the rows be independent draws from one population, and let \(P[\phi_q]\) be the population mean. The analyst asks \(m\ge 1\) queries. Take \(0<\tau\le 1\), \(0<\beta\le 1\), \(B\ge 1\) and
+
+\[
+T=\frac{3\tau}{4},\qquad \sigma=\frac{\tau}{96\ln(4m/\beta)} .
+\]
+
+A guess misses if \(|P[\phi_q]-g(q)|>\tau/2\). Let \(Z_i\) be the number of misses among the queries up to and including query \(i\). `Thresholdout.accurate` proves that, if \(n\ge 2B/(\sigma\,\tau/8)=1536\,B\ln(4m/\beta)/\tau^2\), then except with chance \(\beta\) the following holds for every \(i\) with \(Z_i<B\): query \(i\) gets a number, and the number is within \(\tau\) of \(P[\phi_q]\). A refusal counts as a failure here, so a mechanism that never answers does not satisfy the statement.
+
+This is Theorem 25 of the paper under the first of its two conditions on \(n\). That condition also asks for \(n\ge\ln(6/b)/(\tau/8)^2\) with \(b=\beta/(2m)\), which is not needed. The second condition, where \(n\) grows with \(\sqrt B\), is not proved yet.
+
+The proof has three parts.
+
+- `answer_close` fixes the table and the noise. If all noise is small and all table means are within \(\tau/8\) of the population means, then only misses use budget, and every answer is within \(\tau\).
+- `quiet_le` bounds the chance of large noise. The paper bounds a union of two events by a maximum at this point. The proof here adds the chances.
+- `means_of_private` applies `Private.mean_le` to the record before each query.
+
+`accurate_of_means` combines them for any way to control the table means, so the second condition on \(n\) can use it as well. The guesses and the analyst are fixed. If they are random but independent of the table and the noise, the statement holds for each of their values, and so on average.
 
 ## 9. Scope
 
@@ -345,6 +361,7 @@ One analyst, discrete time and perfect recall. Later optional modules are planne
 | `Lakatos.Privacy.Laplace` | Optional. Laplace noise: tails, and the cost of a shift |
 | `Lakatos.Mechanisms.Thresholdout` | Optional. The mechanism as a game |
 | `Lakatos.Mechanisms.Thresholdout.Privacy` | Optional. Its answers are private |
+| `Lakatos.Mechanisms.Thresholdout.Accuracy` | Optional. Its answers are close to the population means |
 | `LakatosTest.ChooseTrial` | A game whose signals depend on the analyst's choice of trial, and a game that reveals the world at once, for which the conclusion of `info_le` fails |
 | `LakatosTest.FivePairs` | Five independent fair trials without ties, so 32 equally likely outcomes. Every analyst who knows only which trials agree has exactly one false alarm. By `transfer`, so does every analyst who sees nothing. Some analyst who sees the outcomes has two, by naming the winner of the first trial. |
 | `LakatosTest.OneBit` | Two bits of feedback with the same distribution and different guarantees |
@@ -358,7 +375,7 @@ One analyst, discrete time and perfect recall. Later optional modules are planne
 | `LakatosTest.Holdout` | A bound that is reached, the cost of going on after a pass, and exploration data that are not independent |
 | `LakatosTest.MaxInformation` | The additive error, dependence on the law of the data, and rounds bounded without the history |
 | `LakatosTest.Privacy` | Randomized response is private. Showing the table is not, and its means need not carry over |
-| `LakatosTest.Thresholdout` | Single queries, numbers for the privacy bound, and the exact mean is not private |
+| `LakatosTest.Thresholdout` | Single queries, numbers for the privacy bound and the accuracy, and the exact mean is not private |
 | `LakatosTest.Audit` | The acceptance list. It fails on a missing theorem or an axiom outside `propext`, `Quot.sound` and `Classical.choice`. |
 
 `import Lakatos` provides the core and none of the optional modules or tests. `bash check.sh` builds every module under `Lakatos/` and the tests, with every warning treated as an error, and must leave a clean checkout clean.
