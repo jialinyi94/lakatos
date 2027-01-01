@@ -361,9 +361,33 @@ This says something only if \(\delta<1\), that is, if \(a>B\,p\,u^2/2\). For fix
 
 The paper uses a composition theorem and a transfer theorem of Nissim and Stemmer here. Its proof needs \(\tau\) and \(\beta\) to be small enough for the constant 80. The proof here uses neither theorem, and the constant 80 holds for all \(0<\tau\le 1\) and \(0<\beta\le 1\).
 
+### Ladder
+
+The Ladder (Blum, Hardt 2015) keeps the score on a leaderboard. A submission \(q\) has a loss \(\phi_q\) with values in \([0,1]\), and \(\bar\phi_q\) is its mean loss over a table of \(n\) rows. The board shows one score \(R\), a multiple of a step \(\eta>0\).
+
+- If \(\bar\phi_q<R-\eta\), the score becomes \(\bar\phi_q\), rounded to the nearest multiple of \(\eta\).
+- Otherwise the score stays as it is.
+
+The signals of the game count steps, so a score \(R\) is the signal \(R/\eta\). The signal before the first submission is a constant so high that the first submission always changes it. It plays the role of \(\infty\) in the paper and is not a score. Rounding can give a score a little above 1.
+
+`Ladder.score_close` fixes the table. After one or more submissions, \(R\) is at least the smallest mean loss so far minus \(\eta/2\), and at most the smallest mean loss so far plus \(\eta\).
+
+`Ladder.error_le` is Theorem 3.1 of the paper, for all times at once. Let the rows be independent draws from one population, and let \(P[\phi_q]\) be the population loss. For every analyst, every \(k\) and every \(\varepsilon\ge 0\),
+
+\[
+\Pr\Bigl(\exists\,t\le k:\ \bigl|R_t-\min_{i\le t}P[\phi_{q_i}]\bigr|\ge\varepsilon+\eta\Bigr)
+\le 2\,k^{\lceil 1/\eta\rceil+1}e^{-2n\varepsilon^2}.
+\]
+
+So \(n\ge\bigl((\lceil 1/\eta\rceil+1)\ln k+\ln(2/\beta)\bigr)/(2\varepsilon^2)\) rows are enough for chance \(\beta\) (`Ladder.rows`). The number of submissions enters through its logarithm only.
+
+The proof counts histories and does not use privacy. Scores never rise, and after the first submission they are among the values \(0,\dots,\lceil 1/\eta\rceil\). Such a history is known once it is known, for each \(v<\lceil 1/\eta\rceil\), how many scores so far were above \(v\) (`read_counts`). So before each submission at most \(k^{\lceil 1/\eta\rceil}\) histories are possible. For each of them the next submission is fixed, and Hoeffding's inequality applies to it. It is `mean_far_le` in `Lakatos.Means`, which also defines the two kinds of mean for Thresholdout and the Ladder.
+
+The guarantee is about the best loss so far, not about the loss of every submission. In `LakatosTest.Ladder`, a board that shows the exact mean loss of every submission fails for every \(n\ge 1\). With \(2n\) possible rows, the analyst learns from \(2n\) submissions which rows are in the table. Submission \(2n+1\) has mean loss 0 on the table, while every submission has population loss at least \(1/2\).
+
 ## 9. Scope
 
-One analyst, discrete time and perfect recall. Later optional modules are planned for further feedback mechanisms, and for mechanisms that are optimal under an error limit. None of that is proved here yet. The library has no catalogue of statistical tests, runtime, session storage, access control, data connectors or record format. It does not say whether a real study followed a given game.
+One analyst, discrete time and perfect recall. Later optional modules are planned for mechanisms that are optimal under an error limit. None of that is proved here yet. The library has no catalogue of statistical tests, runtime, session storage, access control, data connectors or record format. It does not say whether a real study followed a given game.
 
 ## 10. Library and tests
 
@@ -380,6 +404,8 @@ One analyst, discrete time and perfect recall. Later optional modules are planne
 | `Lakatos.Leakage.MaxInformation` | Optional. Approximate max-information, risk, processing and composition |
 | `Lakatos.Mechanisms.RandomizedResponse` | Optional. Truthful with chance p, over one or many rounds |
 | `Lakatos.Mechanisms.Holdout` | Optional. Pass or fail on holdout data, with a limit on passes and claims |
+| `Lakatos.Means` | Optional. Means over the rows of a table, population means, and Hoeffding's inequality |
+| `Lakatos.Mechanisms.Ladder` | Optional. A leaderboard whose score follows the best population loss |
 | `Lakatos.Privacy` | Optional. Differential privacy of a mechanism, and processing |
 | `Lakatos.Privacy.Generalization` | Optional. A statistic chosen by a private mechanism is close to its population mean |
 | `Lakatos.Privacy.Laplace` | Optional. Laplace noise: tails, and the cost of a shift |
@@ -403,6 +429,7 @@ One analyst, discrete time and perfect recall. Later optional modules are planne
 | `LakatosTest.MaxInformation` | The additive error, dependence on the law of the data, and rounds bounded without the history |
 | `LakatosTest.Privacy` | Randomized response is private. Showing the table is not, and its means need not carry over |
 | `LakatosTest.Thresholdout` | Single queries, numbers for the privacy bound and the accuracy, and the exact mean is not private |
+| `LakatosTest.Ladder` | Single submissions, numbers for the sample size, and a board with exact scores that fails |
 | `LakatosTest.Audit` | The acceptance list. It fails on a missing theorem or an axiom outside `propext`, `Quot.sound` and `Classical.choice`. |
 
 `import Lakatos` provides the core and none of the optional modules or tests. `bash check.sh` builds every module under `Lakatos/` and the tests, with every warning treated as an error, and must leave a clean checkout clean.

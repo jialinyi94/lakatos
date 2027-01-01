@@ -1,4 +1,5 @@
 import Lakatos.Game
+import Lakatos.Means
 import Lakatos.Privacy
 import Lakatos.Privacy.Laplace
 import Lakatos.Redraw
@@ -46,16 +47,8 @@ theorem step_measurable (T : ℝ) :
 
 variable {n : ℕ} {X Q : Type*} [MeasurableSpace X] [MeasurableSpace Q]
 
-/-- The mean of query `q` over the rows. -/
-noncomputable def mean (φ : Q × X → ℝ) (s : Fin n → X) (q : Q) : ℝ := (∑ i, φ (q, s i)) / n
-
 section Game
 variable {φ : Q × X → ℝ} {guess : Q → ℝ} (T : ℝ) (B : ℕ)
-
-theorem mean_measurable (hφ : Measurable φ) :
-    Measurable fun a : (Fin n → X) × Q => mean φ a.1 a.2 :=
-  (Finset.measurable_sum _ fun i _ => hφ.comp (measurable_snd.prodMk
-    ((measurable_pi_apply i).comp measurable_fst))).div_const _
 
 variable (φ guess) in
 /-- The state after the first `t` queries. -/

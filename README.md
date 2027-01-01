@@ -49,6 +49,8 @@ The optional module `Lakatos.Selection` measures what feedback is worth and what
 
 `Lakatos.Mechanisms.Thresholdout` is the Thresholdout mechanism for answering many queries about means from one holdout table. Its record of answers is proved private, with a parameter that depends on the budget and not on the number of queries. If the rows are independent draws from one population and there are enough of them, then with high chance every query gets an answer close to its population mean, until the budget's number of guesses have been far off. The sample size is explicit. It grows in proportion to the budget or, for large budgets, with its square root.
 
+`Lakatos.Mechanisms.Ladder` is the Ladder mechanism for a leaderboard. The score changes only when a submission beats it by more than a fixed step, and it is then rounded to a step. If the rows are independent draws from one population, then with high chance the score stays close to the best population loss so far, at all times and for every analyst. The sample size is explicit and grows with the logarithm of the number of submissions. Showing the exact score of every submission can fail, as [`Ladder.lean`](LakatosTest/Ladder.lean) shows.
+
 ## Run the checks
 
 Install [elan](https://github.com/leanprover/elan), the Lean version manager. Then, from the root of a checkout:
@@ -73,6 +75,7 @@ To run `lake build` directly, first run `lake exe cache get`. Otherwise Lake com
 | [`Lakatos/Leakage.lean`](Lakatos/Leakage.lean) | Optional. How much a signal reveals, and the risk that follows |
 | [`Lakatos/Leakage/Composition.lean`](Lakatos/Leakage/Composition.lean) | Optional. Leakage over several rounds |
 | [`Lakatos/Mechanisms/`](Lakatos/Mechanisms) | Optional. Specific ways to answer questions |
+| [`Lakatos/Means.lean`](Lakatos/Means.lean) | Optional. Means over a table and over a population |
 | [`Lakatos/Privacy.lean`](Lakatos/Privacy.lean) and [`Lakatos/Privacy/`](Lakatos/Privacy) | Optional. Differential privacy and population means |
 | [`LakatosTest/`](LakatosTest) | Small worked games and the list of theorems that `check.sh` requires |
 | [`docs/design.md`](docs/design.md) | Definitions, what is left out and why |
