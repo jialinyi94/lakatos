@@ -1,5 +1,6 @@
-import Lakatos.Mechanisms.Thresholdout.Privacy
+import Lakatos.Mechanisms.Thresholdout.ApproximatePrivacy
 import Lakatos.Privacy.Generalization
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /- The answers of Thresholdout are close to the population means, as long as few
 guesses were far from them (Dwork, Feldman, Hardt, Pitassi, Reingold, Roth 2015,
@@ -277,6 +278,108 @@ theorem accurate {β : ℝ} {m B : ℕ} (hτ : 0 < τ) (hτ' : τ ≤ 1) (hβ : 
       rw [← e]; gcongr
     rw [h4]
     linarith [mul_le_mul_of_nonneg_left hB' hL.le]
+
+/-- With a power of 2 chosen for `a` and `L`, the error term is at most `exp (-3 L)`. -/
+private theorem tail_exponent {a L p v : ℝ} (ha : 0 < a) (hl : 0 < L)
+    (hp : 1 + 6 * L / a ≤ p) (hp' : p ≤ 2 + 12 * L / a) (la : a ≤ L) (hv : v ≤ a ^ 2 / (1600 * L)) :
+    v * (p * (p - 1) / 2) - a * (p - 1) ≤ -3 * L := by
+  have hp₁ : 0 ≤ p - 1 := by linarith [show 0 ≤ 6 * L / a by positivity]
+  have hpa : 6 * L ≤ (p - 1) * a := (div_le_iff₀ ha).mp (by linarith)
+  have he : p * a ≤ 14 * L := by
+    linarith [(le_div_iff₀ ha).mp (show p - 2 ≤ 12 * L / a by linarith)]
+  have hfa : v * p ≤ a := by
+    refine (mul_le_mul_of_nonneg_right hv (show 0 ≤ p by linarith)).trans ?_
+    rw [div_mul_eq_mul_div, div_le_iff₀ (by linarith : 0 < 1600 * L)]
+    linarith [mul_le_mul_of_nonneg_left he ha.le, mul_nonneg ha.le hl.le]
+  linarith only [mul_le_mul_of_nonneg_right hfa hp₁, hpa]
+
+/-- **Theorem 25, second condition.** The number of rows grows with the square root of
+the budget. With `a = τ/8` and `b = β / (2 m)`, the condition is
+`n ≥ 80 √(B log (1 / (a b))) / (a σ)`. -/
+theorem accurate_sqrt {β : ℝ} {m B : ℕ} (hτ : 0 < τ) (hτ' : τ ≤ 1) (hβ : 0 < β) (hβ' : β ≤ 1)
+    (hm : 0 < m) (hB : 0 < B) [IsProbabilityMeasure μ] (hφ : Measurable φ)
+    (hg : Measurable guess) (A : Analyst Q Answer) (φ_nn : ∀ p, 0 ≤ φ p) (φ_le : ∀ p, φ p ≤ 1)
+    (size : 80 * √(B * Real.log (1 / (τ / 8 * (β / (2 * m))))) / (τ / 8 * scale τ β m) ≤ n) :
+    (law μ n (scale τ β m)).real {w | ∃ i < m, misses μ hφ hg A τ B (i+1) w < B ∧
+      ¬ ∃ r, signal (game (3*τ/4) B hφ hg) A (i+1) w = .inr r ∧
+        |r - population φ μ (action (game (3*τ/4) B hφ hg) A i w)| < τ} ≤ β := by
+  have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  have hB' : (1 : ℝ) ≤ B := by exact_mod_cast hB
+  have hK : 0 < Real.log (4 * m / β) := Real.log_pos (by rw [lt_div_iff₀ hβ]; linarith)
+  have hσ : 0 < scale τ β m := by unfold scale; positivity
+  set σ := scale τ β m
+  set a := τ / 8
+  set b := β / (2 * m)
+  set L := Real.log (1 / (a * b))
+  have ha : 0 < a := by positivity
+  have ha' : a ≤ 1 / 8 := by simp only [a]; linarith
+  have hb : 0 < b := by positivity
+  have hb' : b ≤ 1 / 2 := by
+    simp only [b]; rw [div_le_div_iff₀ (by positivity) (by norm_num)]; linarith
+  have hab : a * b ≤ 1 / 16 := (mul_le_mul ha' hb' hb.le (by norm_num)).trans_eq (by norm_num)
+  have hL : 1 ≤ L := by
+    rw [Real.le_log_iff_exp_le (by positivity), le_div_iff₀ (by positivity)]
+    have := Real.exp_one_lt_d9
+    nlinarith [mul_pos ha hb]
+  have root : 1 ≤ √(B * L) := Real.one_le_sqrt.mpr (by nlinarith)
+  have hn : 0 < (n : ℝ) := lt_of_lt_of_le (by positivity) size
+  have size' : 80 * √(B * L) ≤ n * (a * σ) := (div_le_iff₀ (by positivity)).mp size
+  have cost : B * (2 / (σ * n)) ^ 2 ≤ a ^ 2 / (1600 * L) := by
+    have sq := pow_le_pow_left₀ (by positivity) size' 2
+    rw [mul_pow, Real.sq_sqrt (by positivity)] at sq
+    rw [div_pow, mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
+    linarith
+  obtain ⟨j, low, high⟩ := exists_nat_pow_near (x := 1 + 6 * L / a) (y := 2)
+    (by linarith [show 0 ≤ 6 * L / a by positivity]) (by norm_num)
+  have tail := tail_exponent ha (by linarith) high.le
+    (show (2 : ℝ) ^ (j+1) ≤ 2 + 12 * L / a by
+      rw [pow_succ]; linarith [show 12 * L / a = 2 * (6 * L / a) by ring]) (by linarith) cost
+  have e3 : Real.exp (-3 * L) = (a * b) ^ 3 := by
+    rw [show -3 * L = (3 : ℕ) * -L by push_cast; ring, Real.exp_nat_mul, Real.exp_neg,
+      Real.exp_log (by positivity), one_div, inv_inv]
+  have hH : Real.log (4 / b) ≤ L := by
+    refine Real.log_le_log (by positivity) ?_
+    rw [div_le_div_iff₀ hb (by positivity)]
+    nlinarith [mul_pos ha hb]
+  have hL' : L ≤ 1 / (a * b) := (Real.log_le_sub_one_of_pos (by positivity)).trans (by linarith)
+  refine accurate_of_means μ hτ hβ hβ' hm hφ hg A fun i _ =>
+    means_of_private μ (δ := (a * b) ^ 3) (by positivity) hσ hφ hg A i ?_ φ_nn φ_le ha
+      (by linarith) hb (by linarith) ?_ ?_
+  · refine (record_private_approx (3*τ/4) B hφ hg A hσ φ_nn φ_le i j a).mono le_rfl ?_
+    rw [← e3]
+    refine ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr (le_trans (le_of_eq ?_) tail))
+    ring
+  · have h4 : Real.log (4 / b) = Real.log 2 + Real.log (4 * m / β) := by
+      rw [← Real.log_mul (by norm_num) (by positivity)]; congr 1; simp only [b]; field_simp
+    have h2 : Real.log 2 ≤ Real.log (4 * m / β) :=
+      Real.log_le_log (by norm_num) (by rw [le_div_iff₀ hβ]; linarith)
+    have h3 : 960 * Real.log (4 * m / β) * √(B * L) ≤ n * a ^ 2 := by
+      have e : a = 12 * Real.log (4 * m / β) * σ := by
+        simp only [a, σ, scale]; field_simp; norm_num
+      calc _ = 80 * √(B * L) * (12 * Real.log (4 * m / β)) := by ring
+        _ ≤ n * (a * σ) * (12 * Real.log (4 * m / β)) := by gcongr
+        _ = n * (a * (12 * Real.log (4 * m / β) * σ)) := by ring
+        _ = _ := by rw [← e]; ring
+    rw [h4]
+    change _ ≤ n * a ^ 2
+    linarith [mul_le_mul_of_nonneg_left root hK.le]
+  · calc _ ≤ 4 * (1 / (a * b)) / a * (a * b) ^ 3 := by
+          gcongr; exact hH.trans hL'
+      _ = 4 * (a * b) * b := by field_simp
+      _ ≤ b / 4 := by nlinarith
+
+/-- **Theorem 25.** Either condition on the number of rows is enough. -/
+theorem accurate_min {β : ℝ} {m B : ℕ} (hτ : 0 < τ) (hτ' : τ ≤ 1) (hβ : 0 < β) (hβ' : β ≤ 1)
+    (hm : 0 < m) (hB : 0 < B) [IsProbabilityMeasure μ] (hφ : Measurable φ)
+    (hg : Measurable guess) (A : Analyst Q Answer) (φ_nn : ∀ p, 0 ≤ φ p) (φ_le : ∀ p, φ p ≤ 1)
+    (size : min (max (2 * B / (scale τ β m * (τ / 8))) (Real.log (6 / (β / (2 * m))) / (τ / 8) ^ 2))
+      (80 * √(B * Real.log (1 / (τ / 8 * (β / (2 * m))))) / (τ / 8 * scale τ β m)) ≤ n) :
+    (law μ n (scale τ β m)).real {w | ∃ i < m, misses μ hφ hg A τ B (i+1) w < B ∧
+      ¬ ∃ r, signal (game (3*τ/4) B hφ hg) A (i+1) w = .inr r ∧
+        |r - population φ μ (action (game (3*τ/4) B hφ hg) A i w)| < τ} ≤ β := by
+  rcases min_le_iff.mp size with h | h
+  · exact accurate μ hτ hτ' hβ hβ' hm hB hφ hg A φ_nn φ_le ((le_max_left _ _).trans h)
+  · exact accurate_sqrt μ hτ hτ' hβ hβ' hm hB hφ hg A φ_nn φ_le h
 
 end Chance
 end Lakatos.Mechanisms.Thresholdout
