@@ -210,9 +210,33 @@ These results are for signals with countably many values, and for one choice. Th
 
 Independence of the noise cannot be dropped. In `LakatosTest.Leakage` a constant signal has factor 1, and processing it with "noise" that is really a function of the data gives factor 2. The bound can also be loose: on the two signals of `LakatosTest.Feedback` it gives 2/32 for both, which is exact for one and twice the risk of the other. A yes or no answer has factor at most 2, and this alone does not keep the risk under 5%.
 
+### Several rounds
+
+Later questions depend on earlier answers, so the leakage of round two must be taken under the law given the first answer. `Lakatos.Leakage.Composition` has these results.
+
+| Theorem | Statement |
+|---|---|
+| `leakage_pair` | If, given each first answer that can occur, the second signal has factor at most \(c\), then the pair has factor at most \(C(y_1)\,c\). |
+| `leakage_view` | In a game, if signal 0 has factor at most \(c_0\), and signal \(i+1\) has factor at most \(c_{i+1}\) given each history that can occur, then `view G A n` has factor at most \(c_0c_1\cdots c_n\). The actions are those the analyst takes after that history. |
+| `leakage_fresh` | A signal computed from the past and noise independent of the past has, given any event of the past, factor at most \(\sum_z\sup_\omega P(g(\omega,u)=z)\). |
+
+Given the past, each signal needs its own bound. Bounds on each signal alone do not multiply. In `LakatosTest.RandomizedResponse` a fair coin has factor 1, and a secret bit reversed by that coin also has factor 1. Both together show the secret and have factor 2.
+
+### Randomized response
+
+`Lakatos.Mechanisms.RandomizedResponse` answers a yes or no question about the data truthfully with chance \(p\ge 1/2\), and gives the opposite answer otherwise.
+
+| Theorem | Statement |
+|---|---|
+| `leakage_respond` | If both true answers are possible, one reply has factor exactly \(2p\). |
+| `respond_le` | The bound \(2p\) holds given any event of the past, if the coin is independent of the past. The question may depend on the past. |
+| `respond_view` | After \(n\) adaptive replies with fresh coins the whole history has factor at most \((2p)^n\). |
+
+The reports are then wrong with chance at most \((2p)^n\beta\), by `selectionRisk_le_leakage`, when the errors depend on the data only. This is useful when claims are judged on the data that gave the replies. If replies only help to choose questions, and every claim is tested on data independent of them, the error bound comes from that test, and no leakage bound is needed.
+
 ## 8. Scope
 
-One analyst, discrete time and perfect recall. Later optional modules are planned for feedback over several rounds, for specific feedback mechanisms, and for mechanisms that are optimal under an error limit. None of that is proved here yet. The library has no catalogue of statistical tests, runtime, session storage, access control, data connectors or record format. It does not say whether a real study followed a given game.
+One analyst, discrete time and perfect recall. Later optional modules are planned for further feedback mechanisms, and for mechanisms that are optimal under an error limit. None of that is proved here yet. The library has no catalogue of statistical tests, runtime, session storage, access control, data connectors or record format. It does not say whether a real study followed a given game.
 
 ## 9. Library and tests
 
@@ -225,6 +249,8 @@ One analyst, discrete time and perfect recall. Later optional modules are planne
 | `Lakatos.Sequential.ErrorControl` | Optional. `evidence`, `falseReport` and `all_analysts`. `import Lakatos.Sequential` loads both. |
 | `Lakatos.Selection` | Optional. `choiceValue`, `selectionRisk`, their exact values, their comparison across feedback, and `any_report` |
 | `Lakatos.Leakage` | Optional. `leakage`, processing of signals, and bounds on `selectionRisk` |
+| `Lakatos.Leakage.Composition` | Optional. Leakage over several rounds and in a game |
+| `Lakatos.Mechanisms.RandomizedResponse` | Optional. Truthful with chance p, over one or many rounds |
 | `LakatosTest.ChooseTrial` | A game whose signals depend on the analyst's choice of trial, and a game that reveals the world at once, for which the conclusion of `info_le` fails |
 | `LakatosTest.FivePairs` | Five independent fair trials without ties, so 32 equally likely outcomes. Every analyst who knows only which trials agree has exactly one false alarm. By `transfer`, so does every analyst who sees nothing. Some analyst who sees the outcomes has two, by naming the winner of the first trial. |
 | `LakatosTest.OneBit` | Two bits of feedback with the same distribution and different guarantees |
@@ -234,6 +260,7 @@ One analyst, discrete time and perfect recall. Later optional modules are planne
 | `LakatosTest.Selection` | Choosing from `info` is choosing from the signals seen. A finished data set may be explored in any order, when each claim has a test with its own timeline. One report and two reports have different risks. |
 | `LakatosTest.Feedback` | Two signals of one fair bit each. Their risks differ, and so does their worth for a given task. |
 | `LakatosTest.Leakage` | A yes or no answer, the bound next to the exact risk, and processing that looks at the data again |
+| `LakatosTest.RandomizedResponse` | Two adaptive rounds, and two signals that reveal a secret only together |
 | `LakatosTest.Audit` | The acceptance list. It fails on a missing theorem or an axiom outside `propext`, `Quot.sound` and `Classical.choice`. |
 
 `import Lakatos` provides the core and none of the optional modules or tests. `bash check.sh` builds every module under `Lakatos/` and the tests, with every warning treated as an error, and must leave a clean checkout clean.

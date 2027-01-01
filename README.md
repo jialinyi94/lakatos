@@ -39,6 +39,8 @@ The optional module `Lakatos.Selection` measures what feedback is worth and what
 
 `Lakatos.Leakage` bounds the same risk from less information. The leakage factor of a signal with countably many values measures how much it reveals about the data. If every fixed claim has error probability at most β and each error depends only on the data, the error probability of one claim selected from the signal is at most the leakage factor times β. Post-processing does not raise the factor, and may use noise independent of the data and signal jointly. A signal with at most M possible values has factor at most M.
 
+`Lakatos.Leakage.Composition` covers questions that depend on earlier answers. The factors of the rounds multiply if each is taken given the history so far. `Lakatos.Mechanisms.RandomizedResponse` applies this to yes or no questions answered truthfully with chance p.
+
 ## Run the checks
 
 Install [elan](https://github.com/leanprover/elan), the Lean version manager. Then, from the root of a checkout:
@@ -61,6 +63,8 @@ To run `lake build` directly, first run `lake exe cache get`. Otherwise Lake com
 | [`Lakatos/Sequential/`](Lakatos/Sequential) | Optional. Evidence collected over time, and a bound on false reports for every analyst |
 | [`Lakatos/Selection.lean`](Lakatos/Selection.lean) | Optional. The value and the risk of choosing after seeing feedback |
 | [`Lakatos/Leakage.lean`](Lakatos/Leakage.lean) | Optional. How much a signal reveals, and the risk that follows |
+| [`Lakatos/Leakage/Composition.lean`](Lakatos/Leakage/Composition.lean) | Optional. Leakage over several rounds |
+| [`Lakatos/Mechanisms/`](Lakatos/Mechanisms) | Optional. Specific ways to answer questions |
 | [`LakatosTest/`](LakatosTest) | Small worked games and the list of theorems that `check.sh` requires |
 | [`docs/design.md`](docs/design.md) | Definitions, what is left out and why |
 
