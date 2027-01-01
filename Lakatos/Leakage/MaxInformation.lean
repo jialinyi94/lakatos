@@ -1,5 +1,5 @@
+import Lakatos.Comparison
 import Lakatos.Leakage
-import Mathlib.MeasureTheory.Integral.Layercake
 import Mathlib.MeasureTheory.Function.FactorsThrough
 import Mathlib.Probability.ConditionalProbability
 
@@ -22,37 +22,10 @@ def MaxInfo (P : Measure Ω) (x : Ω → X) (y : Ω → Y) (C d : ℝ≥0∞) : 
 theorem MaxInfo.lintegral_le (h : MaxInfo P x y C d) (hx : Measurable x) (hy : Measurable y)
     {f : X × Y → ℝ≥0∞} (hf : Measurable f) (le_one : ∀ a, f a ≤ 1) :
     ∫⁻ w, f (x w, y w) ∂P ≤ C * ∫⁻ a, f a ∂(P.map x).prod (P.map y) + d := by
-  have real (a : X × Y) : f a = ENNReal.ofReal (f a).toReal :=
-    (ENNReal.ofReal_toReal (ne_top_of_le_ne_top ENNReal.one_ne_top (le_one a))).symm
-  have cake (μ : Measure (X × Y)) :
-      ∫⁻ a, f a ∂μ = ∫⁻ t in Set.Ioi (0:ℝ), μ {a | t < (f a).toReal} := by
-    rw [← lintegral_eq_lintegral_meas_lt μ (.of_forall fun _ => ENNReal.toReal_nonneg)
-      hf.ennreal_toReal.aemeasurable]
-    exact lintegral_congr real
-  have anti (μ : Measure (X × Y)) : Measurable fun t : ℝ => μ {a | t < (f a).toReal} :=
-    Antitone.measurable fun s t hst => measure_mono fun a ha => hst.trans_lt ha
-  have small (t : ℝ) : P.map (fun w => (x w, y w)) {a | t < (f a).toReal} ≤
-      C * ((P.map x).prod (P.map y)) {a | t < (f a).toReal} +
-        (Set.Iio (1:ℝ)).indicator (fun _ => d) t := by
-    have hm : MeasurableSet {a | t < (f a).toReal} :=
-      measurableSet_lt measurable_const hf.ennreal_toReal
-    by_cases ht : t < 1
-    · rw [Set.indicator_of_mem (Set.mem_Iio.mpr ht), Measure.map_apply (hx.prodMk hy) hm]
-      exact h _ hm
-    · rw [show {a | t < (f a).toReal} = ∅ from Set.eq_empty_of_forall_notMem fun a ha =>
-        ht (lt_of_lt_of_le ha (ENNReal.toReal_mono ENNReal.one_ne_top (le_one a)))]
-      simp
-  calc ∫⁻ w, f (x w, y w) ∂P = ∫⁻ a, f a ∂P.map (fun w => (x w, y w)) :=
-        (lintegral_map hf (hx.prodMk hy)).symm
-    _ ≤ ∫⁻ t in Set.Ioi (0:ℝ), (C * ((P.map x).prod (P.map y)) {a | t < (f a).toReal} +
-          (Set.Iio (1:ℝ)).indicator (fun _ => d) t) := by
-        rw [cake]; exact lintegral_mono small
-    _ = _ := by
-        rw [lintegral_add_left ((anti _).const_mul C), lintegral_const_mul C (anti _), ← cake,
-          lintegral_indicator measurableSet_Iio, lintegral_const,
-          Measure.restrict_restrict measurableSet_Iio, Measure.restrict_apply_univ,
-          Set.inter_comm, Set.Ioi_inter_Iio]
-        simp
+  rw [← lintegral_map hf (hx.prodMk hy)]
+  refine lintegral_le_of_events (fun R hR => ?_) hf le_one
+  rw [Measure.map_apply (hx.prodMk hy) hR]
+  exact h R hR
 
 /-- **Risk.** If each fixed signal value makes the data bad with chance at most
 `β`, then data and signal together are bad with chance at most `C * β + d`. -/
