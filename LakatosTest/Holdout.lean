@@ -54,6 +54,19 @@ which it can pass, and there are two in total. -/
 theorem counts : (∀ n < 2, ∑ j ∈ Finset.range 1, n.choose j = 1) ∧
     ∑ j ∈ Finset.range 1, (2).choose (j+1) = 2 := by decide
 
+/-- The rule on recorded values. The exploration data are 5 and the holdout is
+outcome 2. At most four claims are tested and one pass is allowed. -/
+def recorded : Fin 4 → World ⊕ Bool :=
+  (rule 4 1 (test := test) (measurable_of_finite _)).along
+    ((5, 2), ![((true, 0), ()), ((false, 1), ()), ((true, 2), ())])
+
+/-- The first claim fails and the second passes. The third would pass its test,
+but the one pass is used up. -/
+theorem replies : recorded = ![.inl 5, .inr false, .inr true, .inr false] := by decide
+
+-- The same check by running the rule instead of proving the equation.
+#guard recorded = ![.inl 5, .inr false, .inr true, .inr false]
+
 variable {P : Measure World} [IsProbabilityMeasure P] (fair : ∀ w, P {w} = 1/32)
 include fair
 

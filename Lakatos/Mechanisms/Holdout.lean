@@ -1,3 +1,4 @@
+import Lakatos.Inputs
 import Lakatos.Leakage.Composition
 import Mathlib.Data.Nat.Choose.Bounds
 
@@ -16,17 +17,24 @@ def reply (m k n : ℕ) (t : Fin (n+1) → Bool) : Bool :=
 variable {Ω X U Q : Type*} [MeasurableSpace Ω] [MeasurableSpace X] [MeasurableSpace U]
   [MeasurableSpace Q] {P : Measure Ω} [IsProbabilityMeasure P]
 
-/-- Signal zero is the exploration data. Signal `n+1` is the reply to claim `n`. -/
+/-- The rule that computes each signal from the exploration data, the holdout
+and the claims so far. Signal zero is the exploration data. Signal `n+1` is the
+reply to claim `n`. There are no private inputs. -/
+def rule (m k : ℕ) {test : Q → U → Bool} (ht : Measurable fun a : Q × U => test a.1 a.2) :
+    ResearchGame (X × U) (Q × Unit) (X ⊕ Bool)
+  | 0 => ⟨fun a => .inl a.1.1, measurable_inl.comp (measurable_fst.comp measurable_fst)⟩
+  | n+1 => ⟨fun a => .inr (reply m k n fun j => test (a.2 j).1 a.1.2),
+      measurable_inr.comp ((measurable_of_finite (reply m k n)).comp
+        (measurable_pi_lambda _ fun j => ht.comp
+          ((measurable_fst.comp ((measurable_pi_apply j).comp measurable_snd)).prodMk
+            (measurable_snd.comp measurable_fst))))⟩
+
+/-- The rule played with the exploration data and the holdout of each world. -/
 def game (m k : ℕ) {explore : Ω → X} (hx : Measurable explore) {hold : Ω → U}
     (hu : Measurable hold) {test : Q → U → Bool} (ht : Measurable fun a : Q × U => test a.1 a.2) :
-    ResearchGame Ω Q (X ⊕ Bool)
-  | 0 => ⟨fun a => .inl (explore a.1), measurable_inl.comp (hx.comp measurable_fst)⟩
-  | n+1 => ⟨fun a => .inr (reply m k n fun j => test (a.2 j) (hold a.1)),
-      measurable_inr.comp ((measurable_of_finite (reply m k n)).comp
-        (measurable_pi_lambda _ fun j => by
-        have hj : Measurable fun a : Ω × (Fin (n+1) → Q) => (a.2 j, hold a.1) :=
-          ((measurable_pi_apply j).comp measurable_snd).prodMk (hu.comp measurable_fst)
-        exact ht.comp hj))⟩
+    ResearchGame Ω Q (X ⊕ Bool) :=
+  (rule m k ht).withInputs (fun w => (explore w, hold w)) (hx.prodMk hu) (fun _ _ => ())
+    fun _ => measurable_const
 
 /-- The signals when the exploration data are `e` and the claims in `S` passed. -/
 def record {n : ℕ} (S : Finset (Fin n)) (e : X) : Fin (n+1) → X ⊕ Bool :=
@@ -49,7 +57,8 @@ theorem view_eq (n : ℕ) (w : Ω) :
   funext i
   rw [ResearchGame.view_eq_signal]
   refine Fin.cases ?_ (fun j => ?_) i
-  · simp [record, ResearchGame.signal, ResearchGame.view, game]
+  · simp [record, ResearchGame.signal, ResearchGame.view, game, rule,
+      ResearchGame.withInputs]
   · simp only [record, Fin.cons_succ, Fin.val_succ]
     obtain ⟨b, hb⟩ : ∃ b, (game m k hx hu ht).signal A (j.val+1) w = .inr b :=
       ⟨_, (ResearchGame.equations (game m k hx hu ht) A w (j.val+1)).1⟩
@@ -68,7 +77,7 @@ theorem passed_card (n : ℕ) (w : Ω) :
   have said (i : ℕ) : G.signal A (i+1) w = .inr true ↔
       (i < m ∧ (Finset.univ.filter fun j : Fin i => t j).card < k) ∧ t i = true := by
     rw [(ResearchGame.equations G A w (i+1)).1]
-    simp [G, game, reply, t]
+    simp [G, game, rule, ResearchGame.withInputs, reply, t]
   have less (i : ℕ) : (passed A G i w).card ≤ (Finset.univ.filter fun j : Fin i => t j).card :=
     Finset.card_le_card fun j hj => by
       simp only [passed, Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
