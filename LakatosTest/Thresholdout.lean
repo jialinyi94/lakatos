@@ -1,4 +1,5 @@
 import Lakatos.Mechanisms.Thresholdout.Accuracy
+import Lakatos.Mechanisms.Thresholdout.ApproximatePrivacy
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /- Thresholdout: single queries, numbers for the privacy bound and the accuracy, and
@@ -31,6 +32,23 @@ theorem numbers {X Q : Type*} [MeasurableSpace X] [MeasurableSpace Q] {φ : Q ×
   have := record_private (n := 2000) (3/4) 10 hφ hg A (σ := 1/10) (by norm_num) φ_nn φ_le t
   norm_num at this ⊢
   exact this
+
+/-- For a large budget the second privacy bound can be much better. With 20000 rows, noise
+1/10 and budget 10000, the first bound has parameter 10. The second has parameter 1/2
+and an error term of at most `exp (-11)`. -/
+theorem large_budget {X Q : Type*} [MeasurableSpace X] [MeasurableSpace Q] {φ : Q × X → ℝ}
+    {guess : Q → ℝ} (hφ : Measurable φ) (hg : Measurable guess) (A : Analyst Q Answer)
+    (φ_nn : ∀ p, 0 ≤ φ p) (φ_le : ∀ p, φ p ≤ 1) (t : ℕ) :
+    Private (record (n := 20000) (3/4) 10000 hφ hg A (1/10) t) 10 0 ∧
+      Private (record (n := 20000) (3/4) 10000 hφ hg A (1/10) t) (1/2)
+        (ENNReal.ofReal (Real.exp (-11))) := by
+  constructor
+  · have := record_private (n := 20000) (3/4) 10000 hφ hg A (σ := 1/10) (by norm_num) φ_nn φ_le t
+    norm_num at this
+    exact this
+  · refine (record_private_approx (n := 20000) (3/4) 10000 hφ hg A (σ := 1/10) (by norm_num)
+      φ_nn φ_le t 5 (1/2)).mono le_rfl (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr ?_))
+    norm_num
 
 /-- The mean without noise is not private, for any parameter and any size. -/
 theorem exact_mean_not_private {n : ℕ} (i : Fin n) (ε : ℝ) {δ : ℝ≥0∞} (hδ : δ < 1) :
