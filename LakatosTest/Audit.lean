@@ -1,9 +1,16 @@
 import Lean
+import LakatosTest.EmpiricalBernstein
+import Examples.Monitoring.Forecast
+import Examples.Monitoring.Sensor
+import Examples.Monitoring.Validity
+import Examples.Rain.Statement
+import LakatosTest.Confidence
+import LakatosTest.CatoniMean
 import LakatosTest.AlphaSpending
 import LakatosTest.BernoulliTesting
 import LakatosTest.ChooseTrial
 import LakatosTest.Disclosure
-import LakatosTest.Environments
+import Examples.Environments
 import LakatosTest.Feedback
 import LakatosTest.FivePairs
 import LakatosTest.Fresh
@@ -18,7 +25,7 @@ import LakatosTest.Privacy
 import LakatosTest.RandomizedResponse
 import LakatosTest.Rows
 import LakatosTest.Selection
-import LakatosTest.SequentialEnvironments
+import Examples.SequentialEnvironments
 import LakatosTest.SequentialMean
 import LakatosTest.Thresholdout
 import LakatosTest.ThresholdoutExact
@@ -31,6 +38,73 @@ open Lean Elab Command
 
 run_cmd
   let accepted := [
+    ``Lakatos.Sequential.Bounded.rate_mem,
+    ``Lakatos.Sequential.EmpiricalBernstein.band_cast,
+    ``Lakatos.Sequential.EmpiricalBernstein.covers,
+    ``Lakatos.Sequential.EmpiricalBernstein.grid,
+    ``LakatosTest.EmpiricalBernstein.good,
+    ``LakatosTest.EmpiricalBernstein.plain,
+    ``LakatosTest.EmpiricalBernstein.late,
+    ``Lakatos.Project.combine,
+    ``Lakatos.Project.valid,
+    ``Lakatos.Sequential.ConfidenceSequence.at_time,
+    ``Lakatos.Sequential.ConfidenceSequence.enlarge,
+    ``Lakatos.Sequential.ConfidenceSequence.inter,
+    ``Lakatos.Sequential.ConfidenceSequence.simultaneous,
+    ``Lakatos.Sequential.ConfidenceSequence.of_ville,
+    ``Lakatos.Sequential.ConfidenceSequence.of_factors,
+    ``Lakatos.Sequential.Bounded.step,
+    ``Lakatos.Sequential.Bounded.one_side,
+    ``Lakatos.Sequential.Bounded.covers,
+    ``Lakatos.Sequential.Bounded.risk_five,
+    ``Lakatos.Sequential.Bounded.grid,
+    ``Lakatos.Mechanisms.ForecastComparison.interval_eq,
+    ``Lakatos.Mechanisms.ForecastComparison.gain_bound,
+    ``Lakatos.Mechanisms.ForecastComparison.gain_measurable,
+    ``Lakatos.Mechanisms.ForecastComparison.signal_eq,
+    ``Lakatos.Mechanisms.ForecastComparison.stream,
+    ``Lakatos.Mechanisms.ForecastComparison.covers,
+    ``Lakatos.Sequential.Moments.of_condExp,
+    ``Lakatos.Sequential.Moments.nonneg,
+    ``Lakatos.Sequential.Moments.safe,
+    ``Lakatos.Sequential.Catoni.influence_pos,
+    ``Lakatos.Sequential.Catoni.influence_le,
+    ``Lakatos.Sequential.Catoni.influence_mono,
+    ``Lakatos.Sequential.Catoni.factor_pos,
+    ``Lakatos.Sequential.Catoni.score_pos,
+    ``Lakatos.Sequential.Catoni.Above.pos,
+    ``Lakatos.Sequential.Catoni.Above.anti,
+    ``Lakatos.Sequential.Catoni.Below.mono,
+    ``Lakatos.Sequential.Catoni.region_ordConnected,
+    ``Lakatos.Sequential.Catoni.influence_cast,
+    ``Lakatos.Sequential.Catoni.score_cast,
+    ``Lakatos.Sequential.Catoni.above_cast,
+    ``Lakatos.Sequential.Catoni.below_cast,
+    ``Lakatos.Sequential.Catoni.influence_measurable,
+    ``Lakatos.Sequential.Catoni.covers,
+    ``Lakatos.Sequential.Catoni.never_wrong,
+    ``Lakatos.Mechanisms.CatoniMean.signal_succ,
+    ``Lakatos.Mechanisms.CatoniMean.question_measurable,
+    ``Lakatos.Mechanisms.CatoniMean.wrong_le,
+    ``LakatosTest.Confidence.transition,
+    ``LakatosTest.Confidence.swap_example,
+    ``LakatosTest.Confidence.distinct_questions,
+    ``LakatosTest.Confidence.inspected,
+    ``LakatosTest.CatoniMean.replies,
+    ``LakatosTest.CatoniMean.members,
+    ``LakatosTest.CatoniMean.independent,
+    ``LakatosTest.CatoniMean.late_tuning,
+    ``LakatosTest.CatoniMean.late_nonneg,
+    ``RainStudy.Demo.board_result,
+    ``RainStudy.Demo.forward_result,
+    ``RainStudy.Demo.hint_kept,
+    ``RainStudy.Demo.hint_flipped,
+    ``Monitoring.Forecast.result,
+    ``Monitoring.Forecast.positive,
+    ``Monitoring.Sensor.result,
+    ``Monitoring.forecast_valid,
+    ``Monitoring.sensor_valid,
+    ``Monitoring.project_valid,
     ``Lakatos.ResearchGame.choices_measurable,
     ``Lakatos.ResearchGame.view_prefix,
     ``Lakatos.ResearchGame.view_restrict,
@@ -242,10 +316,14 @@ run_cmd
     ``LakatosTest.Leakage.binary,
     ``LakatosTest.Leakage.bound_and_risk,
     ``LakatosTest.Leakage.reread,
-    ``LakatosTest.Rain.test_measurable,
-    ``LakatosTest.Rain.test_valid,
-    ``LakatosTest.Rain.project_valid,
-    ``LakatosTest.Rain.result,
+    ``LakatosExamples.Rain.test_measurable,
+    ``LakatosExamples.Rain.test_valid,
+    ``LakatosExamples.Rain.project_valid,
+    ``LakatosExamples.Rain.result,
+    ``RainStudy.forward,
+    ``RainStudy.fixed_menu,
+    ``RainStudy.hinted_valid,
+    ``RainStudy.designs,
     ``LakatosTest.RandomizedResponse.together,
     ``LakatosTest.RandomizedResponse.two_rounds,
     ``LakatosTest.RandomizedResponse.same_rule,
@@ -269,7 +347,7 @@ run_cmd
     ``LakatosTest.PairedComparison.replies,
     ``LakatosTest.PairedComparison.fair_baseline,
     ``LakatosTest.PairedComparison.repeated,
-    ``LakatosTest.byteTail_valid,
+    ``LakatosExamples.byteTail_valid,
     ``LakatosTest.AlphaSpending.replies,
     ``LakatosTest.AlphaSpending.fresh,
     ``LakatosTest.AlphaSpending.alone,

@@ -1,8 +1,9 @@
-import LakatosTest.Runtime
+import Examples.ThresholdoutEnvironment
+import Examples.SequentialEnvironments
 
 /- Commands for the trusted host. An analyst can drive an existing game
 over stdin with one JSON action per line, receiving only the replies. -/
-open Lean LakatosRuntime LakatosTest
+open Lean LakatosRuntime LakatosExamples
 
 private def send [ToJson Y] (y : Y) : IO Unit := do
   let out ← IO.getStdout
@@ -28,7 +29,6 @@ private def run {D Q I Y : Type} [MeasurableSpace D] [MeasurableSpace Q]
 
 def main (args : List String) : IO Unit := do
   match args with
-  | ["check"] => checkRuntime
   | ["rain", path, cmd] => run (rain path) cmd
   | ["response", path, cmd] => run (response path) cmd
   | ["thresholdout", path, cmd] => run (thresholdout path) cmd
@@ -36,7 +36,9 @@ def main (args : List String) : IO Unit := do
   | ["disclosure", path, cmd] => run (disclosure path) cmd
   | ["bernoulli", path, cmd] => run (bernoulli path) cmd
   | ["mean", path, cmd] => run (meanTest path) cmd
+  | ["catoni", path, cmd] => run (catoni path) cmd
+  | ["forecast", path, cmd] => run (forecast path) cmd
   | ["paired", path, cmd] => run (paired path) cmd
   | ["alpha", path, cmd] => run (alpha path) cmd
   | _ => throw (IO.userError ("Usage: Demo.lean GAME FILE (create|run|replay)\n" ++
-      "Games: rain, response, thresholdout, ladder, disclosure, bernoulli, mean, paired, alpha"))
+      "Games: rain, response, thresholdout, ladder, disclosure, bernoulli, mean, paired, forecast, catoni, alpha"))

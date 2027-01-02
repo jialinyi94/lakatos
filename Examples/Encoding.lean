@@ -1,7 +1,7 @@
 import Lean.Data.Json
 import Mathlib.Data.Rat.Defs
 
-namespace LakatosTest
+namespace LakatosExamples
 open Lean
 
 -- Encode an empty answer as null. Payloads here are booleans or rational pairs.
@@ -18,4 +18,4 @@ scoped instance : FromJson ℚ where
     let (n,d) ← fromJson? (α := Int × Nat) j
     if h : d = 0 then throw "Zero denominator" else return Rat.normalize n d h
 
-end LakatosTest
+end LakatosExamples

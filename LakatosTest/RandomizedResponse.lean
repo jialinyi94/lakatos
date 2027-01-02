@@ -71,19 +71,19 @@ theorem together :
 end Pad
 
 section Adaptive
-variable (μ : Measure ChooseTrial.World) [IsProbabilityMeasure μ]
+variable (μ : Measure LakatosExamples.Trials.World) [IsProbabilityMeasure μ]
 
 /-- Two trials and two coins that keep the true answer with chance 3/4. -/
-noncomputable def law : Measure ((ChooseTrial.World × Bool) × Bool) :=
+noncomputable def law : Measure ((LakatosExamples.Trials.World × Bool) × Bool) :=
   (μ.prod (coin (3/4) (1/4))).prod (coin (3/4) (1/4))
 
-def coins : ℕ → (ChooseTrial.World × Bool) × Bool → Bool
+def coins : ℕ → (LakatosExamples.Trials.World × Bool) × Bool → Bool
   | 0 => fun w => w.1.2
   | _ => fun w => w.2
 
-theorem winner_measurable {X : Type*} (_ : MeasurableSpace X) {f : X → ChooseTrial.World}
-    (hf : Measurable f) : Measurable fun a : X × Bool => ChooseTrial.winner (f a.1) a.2 :=
-  (measurable_of_finite fun q : ChooseTrial.World × Bool => ChooseTrial.winner q.1 q.2).comp
+theorem winner_measurable {X : Type*} (_ : MeasurableSpace X) {f : X → LakatosExamples.Trials.World}
+    (hf : Measurable f) : Measurable fun a : X × Bool => LakatosExamples.Trials.winner (f a.1) a.2 :=
+  (measurable_of_finite fun q : LakatosExamples.Trials.World × Bool => LakatosExamples.Trials.winner q.1 q.2).comp
     ((hf.comp measurable_fst).prodMk measurable_snd)
 
 /-- **Two adaptive rounds.** The first reply decides which trial is asked about
@@ -91,22 +91,22 @@ next. Both replies together leak at most 9/4. Counting the values of two binary
 replies gives only the bound 4. -/
 theorem two_rounds :
     leakage (law μ) (MeasurableSpace.comap (fun w => w.1.1) inferInstance)
-      ((respondGame (fun q (w : (ChooseTrial.World × Bool) × Bool) => ChooseTrial.winner w.1.1 q)
+      ((respondGame (fun q (w : (LakatosExamples.Trials.World × Bool) × Bool) => LakatosExamples.Trials.winner w.1.1 q)
         (measurable_of_finite _) coins fun _ => measurable_of_finite _).view
         ChooseTrial.follow 2) ≤ 9/4 := by
   have whole : (3/4 : ℝ≥0∞) + 1/4 = 1 := by
     rw [ENNReal.div_add_div_same]; norm_num [ENNReal.div_self]
   have := coin_law whole
   have : IsProbabilityMeasure (law μ) := by unfold law; infer_instance
-  have sub : MeasurableSpace.comap (fun w : (ChooseTrial.World × Bool) × Bool => w.1.1)
-      inferInstance ≤ (inferInstance : MeasurableSpace ((ChooseTrial.World × Bool) × Bool)) :=
+  have sub : MeasurableSpace.comap (fun w : (LakatosExamples.Trials.World × Bool) × Bool => w.1.1)
+      inferInstance ≤ (inferInstance : MeasurableSpace ((LakatosExamples.Trials.World × Bool) × Bool)) :=
     (measurable_fst.comp measurable_fst).comap_le
-  have first (s : Set ChooseTrial.World) (t : Set Bool) :
+  have first (s : Set LakatosExamples.Trials.World) (t : Set Bool) :
       law μ ((fun w => w.1.1) ⁻¹' s ∩ coins 0 ⁻¹' t) = μ s * coin (3/4) (1/4) t := by
-    rw [show (fun w : (ChooseTrial.World × Bool) × Bool => w.1.1) ⁻¹' s ∩ coins 0 ⁻¹' t =
+    rw [show (fun w : (LakatosExamples.Trials.World × Bool) × Bool => w.1.1) ⁻¹' s ∩ coins 0 ⁻¹' t =
       (s ×ˢ t) ×ˢ Set.univ by ext; simp [coins], law, Measure.prod_prod, Measure.prod_prod,
       measure_univ, mul_one]
-  have data (s : Set ChooseTrial.World) : law μ ((fun w => w.1.1) ⁻¹' s) = μ s := by
+  have data (s : Set LakatosExamples.Trials.World) : law μ ((fun w => w.1.1) ⁻¹' s) = μ s := by
     rw [← Set.inter_univ ((fun w => _) ⁻¹' s), ← Set.preimage_univ (f := coins 0), first,
       measure_univ, mul_one]
   have zero (t : Set Bool) : law μ (coins 0 ⁻¹' t) = coin (3/4) (1/4) t := by
@@ -140,23 +140,21 @@ theorem two_rounds :
   · rw [← ENNReal.toReal_eq_toReal_iff' (by finiteness) (by finiteness)]
     norm_num
 
-/-- The rule behind this game. It reads the two trials but not the coins. -/
-def rule : ResearchGame ChooseTrial.World (Bool × Bool) Bool :=
-  respondRule (fun q w => ChooseTrial.winner w q) (measurable_of_finite _)
+open LakatosExamples.Trials
 
 /-- **The bound is about the rule that is run.** In every world the record of the
 game above is what the rule gives on the trials, the questions and the coins. -/
-theorem same_rule (w : (ChooseTrial.World × Bool) × Bool) (n : ℕ) :
-    let G := respondGame (fun q (w : (ChooseTrial.World × Bool) × Bool) =>
-      ChooseTrial.winner w.1.1 q) (measurable_of_finite _) coins fun _ => measurable_of_finite _
+theorem same_rule (w : (LakatosExamples.Trials.World × Bool) × Bool) (n : ℕ) :
+    let G := respondGame (fun q (w : (LakatosExamples.Trials.World × Bool) × Bool) =>
+      LakatosExamples.Trials.winner w.1.1 q) (measurable_of_finite _) coins fun _ => measurable_of_finite _
     G.view ChooseTrial.follow n w =
       rule.along (w.1.1, fun i : Fin n =>
         (G.action ChooseTrial.follow i.val w, coins i.val w)) := by
   intro G
   have same : G = rule.withInputs (fun w => w.1.1) (measurable_of_finite _) coins
       fun _ => measurable_of_finite _ :=
-    respondGame_data (d := fun w : (ChooseTrial.World × Bool) × Bool => w.1.1)
-      (measurable_of_finite _) (ask := fun q w => ChooseTrial.winner w q) _ _
+    respondGame_data (d := fun w : (LakatosExamples.Trials.World × Bool) × Bool => w.1.1)
+      (measurable_of_finite _) (ask := fun q w => LakatosExamples.Trials.winner w q) _ _
   rw [same]
   exact ResearchGame.view_withInputs ..
 

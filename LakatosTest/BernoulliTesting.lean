@@ -1,3 +1,4 @@
+import LakatosTest.Fractions
 import Lakatos.Mechanisms.BernoulliTesting
 import LakatosTest.Fresh
 
@@ -8,7 +9,7 @@ open Lakatos Mechanisms.BernoulliTesting MeasureTheory ProbabilityTheory
 open scoped ENNReal
 
 def all : Fraction := ⟨1, by norm_num⟩
-def half : Fraction := ⟨1/2, by norm_num⟩
+open LakatosTest.Fractions
 
 /-- Stake half, then all, then half. Heads, heads, tails. -/
 def recorded : Fin 4 → ℚ :=

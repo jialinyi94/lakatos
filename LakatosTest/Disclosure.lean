@@ -1,3 +1,4 @@
+import Examples.Fixtures
 import Lakatos.Selection.Disclosure
 
 /- The best feedback on 32 equally likely worlds. The task is to tell whether the world
@@ -6,15 +7,7 @@ namespace LakatosTest.Disclosure
 open Lakatos.Selection MeasureTheory ProbabilityTheory
 open scoped ENNReal
 
-abbrev World := Fin 32
-
-def odd (w : World) : Bool := w.val % 2 = 1
-
-/-- The worlds where some claim is wrong. -/
-def risky : Set World := {0, 1}
-
-theorem odd_measurable : Measurable odd := measurable_of_finite _
-theorem risky_measurable : MeasurableSet risky := (Set.to_countable _).measurableSet
+open LakatosExamples.Disclosure
 
 /-- Claim `h` is wrong in one world. -/
 theorem wrong (h : Bool) : risky ∩ odd ⁻¹' {h} = {if h then 1 else 0} := by

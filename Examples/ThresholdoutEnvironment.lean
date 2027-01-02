@@ -1,7 +1,7 @@
 import LakatosRuntime.Thresholdout
-import LakatosTest.Environments
+import Examples.Environments
 
-namespace LakatosTest
+namespace LakatosExamples
 open Lakatos.Mechanisms.Thresholdout LakatosRuntime
 
 /-- A threshold predicts rain in feature bins below it. Submit the threshold
@@ -14,4 +14,4 @@ def thresholdout (path : System.FilePath) : Env Rain.U (ℕ × ℚ) Packet Reply
   input := LakatosRuntime.Thresholdout.input 248
   closed ys := ys.contains (.inl ())
 
-end LakatosTest
+end LakatosExamples

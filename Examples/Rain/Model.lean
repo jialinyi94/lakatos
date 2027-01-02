@@ -4,7 +4,7 @@ import Lakatos.Mechanisms.Holdout
 /- An example for the executable holdout. A row is a forecast feature and the
 observed rain bit. Threshold q predicts rain exactly when the feature is below q.
 The baseline q = 0 always predicts dry. -/
-namespace LakatosTest.Rain
+namespace LakatosExamples.Rain
 
 open Lakatos Lakatos.Mechanisms.Holdout MeasureTheory ProbabilityTheory
 
@@ -99,4 +99,13 @@ theorem project_valid {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
   · rw [← ENNReal.toReal_le_toReal (by finiteness) (by finiteness)]
     norm_num
 
-end LakatosTest.Rain
+/-- Rain and dry cases in five feature bins. Thresholds 0 through 4 give
+770, 812, 857, 877 and 878 correct predictions, respectively. -/
+def table (i : Fin 1100) : Row :=
+  if i.val < 82 then (0, decide (i.val < 62))
+  else if i.val < 187 then (1, decide (i.val < 157))
+  else if i.val < 287 then (2, decide (i.val < 247))
+  else if i.val < 388 then (3, decide (i.val < 338))
+  else (4, decide (i.val < 470))
+
+end LakatosExamples.Rain

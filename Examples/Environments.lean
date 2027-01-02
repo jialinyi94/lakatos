@@ -1,24 +1,14 @@
-import LakatosTest.Encoding
+import Examples.Encoding
 import Lakatos.Mechanisms.Disclosure
 import Lakatos.Mechanisms.Ladder
-import LakatosTest.Disclosure
+import Examples.Fixtures
 import LakatosRuntime
-import LakatosTest.Rain
-import LakatosTest.RandomizedResponse
+import Examples.Rain.Model
 
 /- These environments use the same local host. The identifiers name fixed
 synthetic data and rules defined in this module and its imports. -/
-namespace LakatosTest
+namespace LakatosExamples
 open LakatosRuntime Lean
-
-/-- Rain and dry cases in five feature bins. Thresholds 0 through 4 give
-770, 812, 857, 877 and 878 correct predictions, respectively. -/
-def Rain.table (i : Fin 1100) : Rain.Row :=
-  if i.val < 82 then (0, decide (i.val < 62))
-  else if i.val < 187 then (1, decide (i.val < 157))
-  else if i.val < 287 then (2, decide (i.val < 247))
-  else if i.val < 388 then (3, decide (i.val < 338))
-  else (4, decide (i.val < 470))
 
 /-- The rule in Rain.project_valid with no initial side information. -/
 def rain (path : System.FilePath) : Env (Unit × Rain.U) ℕ Unit (Unit ⊕ Bool) where
@@ -38,11 +28,11 @@ theorem Rain.result :
 
 /-- The rule in RandomizedResponse.two_rounds. A uniform byte keeps the
 answer with probability 192/256. Only the host supplies and records the resulting bit. -/
-def response (path : System.FilePath) : Env ChooseTrial.World Bool Bool Bool where
+def response (path : System.FilePath) : Env Trials.World Bool Bool Bool where
   path := path
   bundle := "two-trials/v1"
   initial := (true, false)
-  rule := RandomizedResponse.rule
+  rule := Trials.rule
   input _ := do
     let bytes ← IO.getRandomBytes 1
     return bytes[0]! < 192
@@ -75,4 +65,4 @@ def disclosure (path : System.FilePath) : Env Disclosure.World Unit Bool Bool wh
     throw (IO.userError "No disclosure coin")
   closed ys := !ys.isEmpty
 
-end LakatosTest
+end LakatosExamples

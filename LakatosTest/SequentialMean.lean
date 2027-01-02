@@ -1,3 +1,4 @@
+import LakatosTest.Fractions
 import Lakatos.Mechanisms.SequentialMean
 import LakatosTest.Fresh
 
@@ -7,9 +8,7 @@ namespace LakatosTest.SequentialMean
 open Lakatos Mechanisms.SequentialMean Sequential MeasureTheory ProbabilityTheory
 open scoped ENNReal
 
-def zero : Fraction := ⟨0, by norm_num⟩
-def one : Fraction := ⟨1, by norm_num⟩
-def half : Fraction := ⟨1/2, by norm_num⟩
+open LakatosTest.Fractions
 def third : Fraction := ⟨1/3, by norm_num⟩
 
 /-- Stake everything on a score of 1/2, a third on 1, then half on 0. -/
