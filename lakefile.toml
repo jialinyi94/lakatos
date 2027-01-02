@@ -9,6 +9,12 @@ rev = "v4.32.2"
 [[lean_lib]]
 name = "Lakatos"
 
+# Library names are global. Keep the prefix, so that projects requiring Lakatos
+# can have an `Examples` library of their own.
+[[lean_lib]]
+name = "LakatosExamples"
+globs = ["LakatosExamples.+"]
+
 [[lean_lib]]
 name = "LakatosTest"
 globs = ["LakatosTest.+"]

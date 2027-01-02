@@ -142,6 +142,65 @@ Use \(0<c\le 1\) for the first two rules. Each observation must be available by 
 
 `AlphaSpending.rule` tests a new claim in each round. The analyst chooses the claim and the requested share before the next observation. Start with a budget between zero and one. The mechanism charges any affordable request, regardless of the outcome. A zero or excessive request leaves the balance unchanged and cannot certify a claim. A positive grant certifies exactly when the p-value is at most the grant. For countably many possible claims with measurable singletons, `certified_le` bounds the chance of ever certifying a wrong claim by the initial budget. This requires a conditionally valid p-value for each wrong claim given the past. Reusing an observation can break this condition, as `LakatosTest.AlphaSpending.reuse_fails` shows.
 
+### Confidence sequences
+
+A study may need to estimate the size of an effect and decide when to stop. A confidence sequence is a sequence of sets indexed by the observations so far. The [definition](../Lakatos/Sequential/Confidence.lean) bounds the outer probability of ever missing the specified target. An arbitrary inspection time is allowed. The target can change at every step. The coverage definition alone places no timing restriction on the sets. When reports drive actions, the game and its information assumptions specify who sees what and when.
+
+\[
+P\{\exists n,\ \theta_n\notin C_n\}\leq\alpha.
+\]
+
+The theorem `of_ville` turns a nonnegative process and an implication from noncoverage to crossing into such a guarantee. `of_factors` handles products of conditionally safe factors. Intersections sum error allocations. This also works for a countable collection of tuning choices. All time indices here count completed observations. Index zero is the empty history.
+
+**Running expected gain.** [ForecastComparison](../Lakatos/Mechanisms/ForecastComparison.lean) compares two predictions made before each outcome. Let \(X_i\) be the baseline loss minus the first forecast's loss. Losses lie in [0,1]. For \(n>0\) the report estimates
+
+\[
+\theta_n=\frac{1}{n}\sum_{i=0}^{n-1}\mathbb E[X_i\mid\mathcal F_i].
+\]
+
+This is the running target studied in [Comparing Sequential Forecasters](https://arxiv.org/abs/2110.00115). Predictability of both forecasts matters. No common mean or independence of the outcomes is required. A selected model's performance on other days is a different target.
+
+Here is the specific [rational construction](../Lakatos/Sequential/Bounded.lean) used in this implementation. For \(0<|s|<1\) and \(|x|\leq 1\), put \(a_s(x)=x/(1+sx)\). The inequality \(s a_s(x)\leq\log(1+sx)\) and \(1+z\leq e^z\) give a conditionally safe factor
+
+\[
+\exp\{s(a_s(X_i)-\mathbb E[X_i\mid\mathcal F_i])\}.
+\]
+
+The positive and negative rates give the lower and upper endpoints respectively, each with tail cost \(e^{-k}\).
+
+\[
+b_s(n)=\frac{\sum_{i<n}a_s(X_i)-k/s}{n}.
+\]
+
+The cost of covering both tails simultaneously for every \(s_j=2^{-(j+1)}\) with exponent \(k+j\) is at most \(4e^{-k}\). The theorem allows the choice of index to depend on the data. The executable report uses \(j=\lfloor\log_2(\max(1,\lfloor n/16\rfloor))/2\rfloor\), first changing rate at 64 observations. There is no floating point evaluation in the reported endpoints. Limits may extend beyond the possible gain range. The zero-length report has no empirical interpretation.
+
+**Predictable centering.** The rate correction above depends on squared observations relative to zero. For data and predictions in [0,1], [EmpiricalBernstein](../Lakatos/Sequential/EmpiricalBernstein.lean) applies that bound to prediction residuals and adds back the predictable component. The resulting symmetric band has the sample mean as center and the following radius.
+
+\[
+\frac{k/s+\frac{s}{1-s}\sum_{i<n}(X_i-r_i)^2}{n}.
+\]
+
+The predictor \(r_i\) must be known before measurement \(i\). This is a conservative empirical Bernstein construction with its own constants. See [Howard et al.](https://arxiv.org/abs/1810.08240) for the broader class of time-uniform bounds. [The counterexample](../LakatosTest/EmpiricalBernstein.lean) illustrates the price of copying an observation into its prediction.
+
+**A constant mean with unbounded observations.** [Catoni](../Lakatos/Sequential/Catoni.lean) assumes square integrability, a common conditional mean and a known upper bound \(v\) on conditional variance. For one tail at a proposed mean \(c\), multiply the factors
+
+\[
+\frac{g(\lambda_i(X_i-c))}{1+\lambda_i^2 v/2},\qquad
+g(t)=\begin{cases}1+t+t^2/2 & t\geq 0,\\(1-t+t^2/2)^{-1} & t<0.\end{cases}
+\]
+
+The other tail negates the tuning. Each tail gets half the error allowance. Each tuning must be chosen from the past and take countably many possible values at that time. The executable [CatoniMean](../Lakatos/Mechanisms/CatoniMean.lean) uses nonnegative rational tuning. The score is monotone in the proposed cutoff, so one coverage proof supports comparisons at every rational cutoff and every time. The procedure represents the set through membership and comparisons. A comparison returning false makes no assertion. See [Wang and Ramdas](https://arxiv.org/abs/2202.01250) for the Catoni approach.
+
+### From components to a project
+
+[Project.valid](../Lakatos/Project.lean) combines countably many component bounds with path-dependent charges. Prove coverage of the project error event by the component events and prove the two inequalities below for each component and each path respectively.
+
+\[
+P(E_i)\leq\mathbb E[B_i],\qquad \sum_i B_i(\omega)\leq \alpha.
+\]
+
+The conclusion follows by the union bound and interchange of the sum and nonnegative integral. The proof of `all_analysts` uses this lemma after deriving the local inequalities from Ville's inequality. [Monitoring](../LakatosExamples/Monitoring/Validity.lean) uses the two-event specialization with fixed allocations. This supports a 3% forecast band and 2% sensor comparisons on one information timeline. See the [project specification](project.md) for what must accompany a particular result.
+
 ## 6. Choosing after seeing feedback
 
 `Lakatos.Selection` is a second optional module, loaded by `import Lakatos.Selection`. It asks what feedback is worth to someone who then makes one choice, and how often that choice can be wrong. Time plays no part. Feedback enters only as the information \(\mathcal F\) available at the choice, for example `G.info A n`.
@@ -480,7 +539,7 @@ The comparison shows what early answers are worth here. It does not show that an
 
 ## 10. Scope
 
-One analyst, discrete time and perfect recall. Section 9 finds the best feedback for one round, one claim and a yes or no fact. For two rounds it compares two mechanisms in one example. For more than one round no mechanism is proved to be the best. The mathematical library leaves storage, access control and data collection to the host. A theorem about a game alone cannot establish that a real study followed it.
+A game has one analyst, discrete time and perfect recall. A team coordinating through one observed history can act as that analyst. For a study with multiple games, a joint proof accounts for what information the participants share. Section 9 finds the best feedback for one round, one claim and a yes or no fact. For two rounds it compares two mechanisms in one example. For more than one round no mechanism is proved to be the best. The mathematical library leaves storage, access control and data collection to the host. A theorem about a game alone cannot establish that a real study followed it.
 
 ### Executability
 
@@ -508,9 +567,9 @@ The empty prefix produces signal zero. Input \(i\) first contributes to signal \
 
 `LakatosRuntime` is a separate local host. The owner chooses a private path and a bundle identifier that binds the exact rule, initial data, input source, stopping policy and encoding versions. Preserve those resources for replay. The ledger header records the format, bundle identifier and initial signal. Each subsequent JSON line records a round number, action, private input and public reply. The host checks that encoded entries decode to the original values. It recomputes replies with `along` and uses only recomputed replies to decide when to close. For Generic Holdout the host stops at a public limit. The mathematical game extends the path with constant negative answers.
 
-The host serializes cooperating writers with a file lock and flushes each record to the operating system before releasing the reply. A new call is a new round. After a lost reply, inspect the ledger before resubmitting. Replay checks the supplied prefix. The owner must protect the file against copying, replacement, truncation and unauthorized reads. In particular, revealing a random bit alongside its randomized answer can reveal the truth. A deployment needs its own protection against power loss, side channels and untrusted clients. The local examples use synthetic data.
+The host serializes cooperating writers with a file lock and flushes each record to the operating system before releasing the reply. A new call is a new round. After a lost reply, inspect the ledger before resubmitting. Replay checks the supplied prefix. When a result proof fixes a specific record, `replayAgainst` also requires the same number of rows and the same actions and private inputs in the same order. See [independent review](project.md#independent-review). The owner must protect the file against copying, replacement, truncation and unauthorized reads. In particular, revealing a random bit alongside its randomized answer can reveal the truth. A deployment needs its own protection against power loss, side channels and untrusted clients. The local examples use synthetic data.
 
-In the sequential examples the host assumes fresh independent uniform bytes. The Bernoulli and paired examples compare each byte to 128 to get a fair bit. The mean example divides each byte by 255. In the spending example a byte i gives p-values (256−i)/256 for the upper tail and (i+1)/256 for the lower tail. `LakatosTest.byteTail_valid` bounds the fraction of all 256 bytes with a p-value at most any given cutoff, for either tail. The disclosure example rejects byte 255 and keeps the fact in four of the five remaining residue classes modulo five. These source assumptions must be justified separately for a deployment. Replay checks the arithmetic with the recorded values.
+In the sequential examples the host assumes fresh independent uniform bytes. The Bernoulli, paired and forecast examples compare each byte to 128 to get a fair bit. The Catoni demo uses that bit to choose between 2 and 4. The mean example divides each byte by 255. In the spending example a byte i gives p-values (256−i)/256 for the upper tail and (i+1)/256 for the lower tail. `LakatosExamples.byteTail_valid` bounds the fraction of all 256 bytes with a p-value at most any given cutoff, for either tail. The disclosure example rejects byte 255 and keeps the fact in four of the five remaining residue classes modulo five. These source assumptions must be justified separately for a deployment. Replay checks the arithmetic with the recorded values.
 
 ## 11. Library and tests
 
@@ -524,6 +583,13 @@ In the sequential examples the host assumes fresh independent uniform bytes. The
 | `Lakatos.Sequential.Evidence` | Optional. `Safe`, adaptive choice and Ville's inequality |
 | `Lakatos.Sequential.ErrorControl` | Optional. `evidence`, `falseReport` and `all_analysts`. `import Lakatos.Sequential` loads both. |
 | `Lakatos.Sequential.Wealth` | Optional. Exact products of evidence multipliers and their guarantees |
+| `Lakatos.Sequential.Confidence` | Optional. Time-uniform coverage, intersections and Ville's inequality |
+| `Lakatos.Sequential.Bounded` | Optional. Rational intervals for the running average of conditional means |
+| `Lakatos.Sequential.EmpiricalBernstein` | Optional. Bands using errors of predictable estimates |
+| `Lakatos.Sequential.Catoni` | Optional. A common mean with a known conditional variance bound |
+| `Lakatos.Mechanisms.ForecastComparison` | Optional. Running mean gain and a confidence sequence |
+| `Lakatos.Mechanisms.CatoniMean` | Optional. Two simultaneous comparisons for a potentially unbounded measurement |
+| `Lakatos.Project` | Optional. Two-event and countable bounds for the whole study |
 | `Lakatos.Selection` | Optional. `choiceValue`, `selectionRisk`, their exact values, their comparison across feedback, and `any_report` |
 | `Lakatos.Selection.Disclosure` | Optional. What feedback can be worth under a risk limit, and the best mechanism for a yes or no fact |
 | `Lakatos.Leakage` | Optional. `leakage`, processing of signals, and bounds on `selectionRisk` |
@@ -568,8 +634,11 @@ In the sequential examples the host assumes fresh independent uniform bytes. The
 | `LakatosTest.Leakage` | A yes or no answer, the bound next to the exact risk, and processing that looks at the data again |
 | `LakatosTest.RandomizedResponse` | Two adaptive rounds, and two signals that reveal a secret only together |
 | `LakatosTest.Holdout` | A bound that is reached, the cost of going on after a pass, and exploration data that are not independent |
-| `LakatosTest.Rain` | A fixed integer test and the probability of a false pass across five adaptive submissions |
-| `LakatosTest.Environments`, `LakatosTest.SequentialEnvironments`, `LakatosTest.ThresholdoutEnvironment`, `LakatosTest.Runtime` | Nine executable fixtures, their ledger checks and replay tests |
+| `LakatosExamples.Rain.Model` | A fixed integer test and the probability of a false pass across five adaptive submissions |
+| `LakatosExamples.Environments`, `LakatosExamples.SequentialEnvironments`, `LakatosExamples.ThresholdoutEnvironment`, `LakatosTest.Runtime` | Eleven local demos and their ledger checks |
+| `LakatosExamples.Rain` | Four ways to select a forecast, with results and validity proofs |
+| `LakatosExamples.Monitoring` | Independent review of two evidence files under one project bound |
+| `LakatosTest.Confidence`, `LakatosTest.EmpiricalBernstein`, `LakatosTest.CatoniMean` | Coverage, exact values and counterexamples to using observations before they are available |
 | `LakatosTest.MaxInformation` | The additive error, dependence on the law of the data, and rounds bounded without the history |
 | `LakatosTest.Privacy` | Randomized response is private. Showing the table is not, and its means need not carry over |
 | `LakatosTest.Thresholdout` | Single queries, numbers for the privacy bound and the accuracy, and the exact mean is not private |
@@ -577,6 +646,6 @@ In the sequential examples the host assumes fresh independent uniform bytes. The
 | `LakatosTest.Ladder` | Single submissions, numbers for the sample size, and a board with exact scores that fails |
 | `LakatosTest.Audit` | The acceptance list. It fails on a missing theorem or an axiom outside `propext`, `Quot.sound` and `Classical.choice`. |
 
-`import Lakatos` provides the core and none of the optional modules or tests. `bash check.sh` builds every module under `Lakatos/` and the tests, with every warning treated as an error. It then runs all nine examples on the local host. It must leave a clean checkout clean.
+`import Lakatos` provides the core and none of the optional modules or tests. `bash check.sh` builds every module under `Lakatos/`, the examples and the tests with warnings treated as errors. It then runs the eleven local demos through `LakatosTest/Run.lean` and verifies both supplied Monitoring ledgers. The examples do not import tests. It must leave a clean checkout clean.
 
 The only direct dependency is Mathlib v4.32.2, which supplies measurability, filtrations and adapted processes. `lean-toolchain` pins Lean 4.32.2. Lakatos and Mathlib both use Apache-2.0.

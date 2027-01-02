@@ -80,12 +80,21 @@ private def read (file : IO.FS.Handle) : IO (Array (Q × I) × Array Y) := do
     replies := replies.push y
   return (history, replies)
 
-/-- Replay the completed steps without drawing inputs. -/
-def replay : IO (Array Y) :=
+private def load : IO (Array (Q × I) × Array Y) :=
   IO.FS.withFile env.path .read fun file => do
     file.lock (exclusive := false)
-    try return (← env.read file).2
+    try env.read file
     finally file.unlock
+
+/-- Replay the completed steps without drawing inputs. -/
+def replay : IO (Array Y) := return (← env.load).2
+
+/-- Compare the entire recorded run with the evidence used by a result proof.
+For an authorized reviewer only. Two different inputs may give the same reply. -/
+def replayAgainst {n : ℕ} (record : Fin n → Q × I) : IO (Array Y) := do
+  let (history, replies) ← env.load
+  unless history.toList = List.ofFn record do throw (IO.userError "Evidence mismatch")
+  return replies
 
 /-- Serialize local writers. A call either fails or returns its signal only
 after the record has been appended and flushed to the OS. -/

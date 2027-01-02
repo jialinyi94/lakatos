@@ -1,3 +1,4 @@
+import Lakatos.Project
 import Lakatos.Information
 import Lakatos.Sequential.Evidence
 
@@ -76,14 +77,10 @@ private theorem one_analyst {P : Measure Ω} [IsProbabilityMeasure P] (F : Filtr
   have sub : falseReport G A mult wrong share ⊆ ⋃ i, {w | ∃ n, 1 ≤ M i n w} := by
     rintro w ⟨i, n, hi, h⟩
     exact Set.mem_iUnion.mpr ⟨i, n, by simpa [M, T, hi] using h⟩
-  calc _ ≤ ∑' i, ∫⁻ w, M i 0 w ∂P :=
-        (measure_mono sub).trans ((measure_iUnion_le _).trans (ENNReal.tsum_le_tsum one))
-    _ ≤ ∑' i, ∫⁻ w, share i (acts i w) ∂P := ENNReal.tsum_le_tsum fun i => lintegral_mono fun w => by
-        by_cases h : w ∈ T i <;> simp [M, h, evidence]
-    _ = ∫⁻ w, ∑' i, share i (acts i w) ∂P :=
-        (lintegral_tsum fun i => ((hshare i).mono (F.le i) le_rfl).aemeasurable).symm
-    _ ≤ ∫⁻ _, α ∂P := lintegral_mono budget
-    _ = α := by simp
+  refine Project.valid _ (fun i w => share i (acts i w)) sub
+    (fun i => (hshare i).mono (F.le i) le_rfl) (fun i => (one i).trans ?_) budget
+  refine lintegral_mono fun w => ?_
+  by_cases h : w ∈ T i <;> simp [M, T, h, evidence]
 
 /-- **The chance of any false report is at most `α`, for every analyst.**
 

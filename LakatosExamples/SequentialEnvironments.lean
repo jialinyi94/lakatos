@@ -1,14 +1,17 @@
-import LakatosTest.Encoding
+import Lakatos.Mechanisms.ForecastComparison
+import Lakatos.Mechanisms.CatoniMean
+import Lakatos.Mechanisms.PairedComparison
+import LakatosExamples.Encoding
 import LakatosRuntime
 import Mathlib.Data.Rat.Floor
 import Lakatos.Mechanisms.BernoulliTesting
 import Lakatos.Mechanisms.SequentialMean
-import LakatosTest.PairedComparison
+import LakatosExamples.Fixtures
 import Lakatos.Mechanisms.AlphaSpending
 
 /- Exact rational examples for the same host as the holdout. The byte source
 models fresh independent observations. It is an assumption of these demos. -/
-namespace LakatosTest
+namespace LakatosExamples
 open Lakatos LakatosRuntime Lean
 
 scoped instance : ToJson Fraction := ⟨fun x => toJson x.val⟩
@@ -17,6 +20,13 @@ scoped instance : FromJson Fraction where
   fromJson? j := do
     let x ← fromJson? (α := ℚ) j
     if h : 0 ≤ x ∧ x ≤ 1 then return ⟨x, h⟩ else throw "Expected a share in [0,1]"
+
+scoped instance : ToJson Mechanisms.CatoniMean.Tuning := ⟨fun l => toJson l.val⟩
+
+scoped instance : FromJson Mechanisms.CatoniMean.Tuning where
+  fromJson? j := do
+    let x ← fromJson? (α := ℚ) j
+    if h : 0 ≤ x then return ⟨x, h⟩ else throw "Expected a nonnegative tuning parameter"
 
 private def toss : IO Bool := do
   let bytes ← IO.getRandomBytes 1
@@ -53,8 +63,28 @@ def paired (path : System.FilePath) : Env Unit ((Fraction × Fraction) × Fracti
   bundle := "paired-brier/v1"
   initial := ()
   rule := Mechanisms.PairedComparison.rule
-    PairedComparison.brier (measurable_of_countable _)
+    brier (measurable_of_countable _)
   input _ := toss
+
+/-- Report the running mean and the time-uniform interval, using the same loss
+as the original paired test. The coefficient 5 costs at most 3%. -/
+def forecast (path : System.FilePath) :
+    Env Unit (Fraction × Fraction) Bool Mechanisms.ForecastComparison.Report where
+  path := path
+  bundle := "forecast-brier-k5/v1"
+  initial := ()
+  rule := Mechanisms.ForecastComparison.rule 5 brier (measurable_of_countable _)
+  input _ := toss
+
+/-- A fair sign around 3 illustrates a known variance bound of 1.
+The theorem also covers unbounded observations under its moment conditions. -/
+def catoni (path : System.FilePath) :
+    Env Unit Mechanisms.CatoniMean.Question ℚ (Bool × Bool) where
+  path := path
+  bundle := "catoni-mean-v1-alpha2/v1"
+  initial := ()
+  rule := Mechanisms.CatoniMean.rule (1/50) 1
+  input _ := do return if ← toss then 4 else 2
 
 /-- One-sided exact tail probabilities for a uniform byte. At x = i/255
 the lower tail has i+1 outcomes and the upper tail has 256-i outcomes. -/
@@ -92,4 +122,4 @@ def alpha (path : System.FilePath) : Env Unit (Bool × Fraction) Fraction (ℚ �
   rule := Mechanisms.AlphaSpending.rule (1/20) byteTail (measurable_of_countable _)
   input _ := draw
 
-end LakatosTest
+end LakatosExamples

@@ -1,3 +1,5 @@
+import LakatosTest.Fractions
+import LakatosExamples.Fixtures
 import Lakatos.Mechanisms.PairedComparison
 import LakatosTest.Fresh
 
@@ -8,15 +10,7 @@ namespace LakatosTest.PairedComparison
 open Lakatos Mechanisms.PairedComparison MeasureTheory ProbabilityTheory
 open scoped ENNReal
 
-def zero : Fraction := ⟨0, by norm_num⟩
-def half : Fraction := ⟨1/2, by norm_num⟩
-def most : Fraction := ⟨3/4, by norm_num⟩
-def one : Fraction := ⟨1, by norm_num⟩
-
-/-- Squared error of a probability forecast. -/
-def brier (p : Fraction) (o : Bool) : Fraction :=
-  ⟨(p.val - if o then 1 else 0) ^ 2, by
-    have := p.2; split <;> constructor <;> nlinarith⟩
+open LakatosTest.Fractions LakatosExamples
 
 /-- A forecast of 3/4 against one of 1/2, when the event occurs and when it does
 not, then the same forecast twice. -/

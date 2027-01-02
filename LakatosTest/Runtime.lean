@@ -1,8 +1,10 @@
-import LakatosTest.ThresholdoutEnvironment
-import LakatosTest.Environments
-import LakatosTest.SequentialEnvironments
+import LakatosExamples.ThresholdoutEnvironment
+import LakatosExamples.Environments
+import LakatosExamples.SequentialEnvironments
+import LakatosTest.Fractions
 
 namespace LakatosTest
+open LakatosExamples
 
 private def expect (ok : Bool) : IO Unit :=
   unless ok do throw (IO.userError "Unexpected runtime result")
@@ -15,8 +17,7 @@ private def rejects (msg : String) (op : IO α) : IO Unit := do
     throw err
   throw (IO.userError s!"Expected {msg}")
 
-/-- Exercise all examples through the same file-backed interface. -/
-def checkRuntime : IO Unit := IO.FS.withTempDir fun dir => do
+private def rainChecks (dir : System.FilePath) : IO Unit := do
   let path := dir / "rain"
   let env := rain path
   expect ((← env.create) == .inl ())
@@ -24,11 +25,18 @@ def checkRuntime : IO Unit := IO.FS.withTempDir fun dir => do
     expect ((← env.step q) == .inr false)
   -- Reopen with just the bundle and path. 107 extra hits failed, 108 pass.
   expect ((← (rain path).step 4) == .inr true)
+  let expected := fun i : Fin 4 => (i.val + 1, ())
+  expect ((← env.replayAgainst expected) == (← env.replay))
+  rejects "Evidence mismatch" (env.replayAgainst (fun i : Fin 3 => (i.val + 1, ())))
   let original ← IO.FS.readFile path
   rejects "Study closed" (env.step 5)
   rejects "Unexpected study" (response path).replay
   expect ((← env.replay) == #[.inr false, .inr false, .inr false, .inr true])
   expect ((← IO.FS.readFile path) == original)
+  -- Thresholds 0 and 1 both fail. Replay alone cannot distinguish the substitution.
+  IO.FS.writeFile path (original.replace "\"action\":1" "\"action\":0")
+  expect ((← env.replay) == #[.inr false, .inr false, .inr false, .inr true])
+  rejects "Evidence mismatch" (env.replayAgainst expected)
   -- A different declaration cannot inherit a pass from the recorded model.
   IO.FS.writeFile path (original.replace "\"action\":4" "\"action\":3")
   rejects "Signal mismatch" env.replay
@@ -41,6 +49,7 @@ def checkRuntime : IO Unit := IO.FS.withTempDir fun dir => do
   for _ in [:5] do expect ((← capped.step 0) == .inr false)
   rejects "Study closed" (capped.step 4)
 
+private def feedbackChecks (dir : System.FilePath) : IO Unit := do
   let coin := response (dir / "response")
   expect ((← coin.create) == false)
   let a ← coin.step false
@@ -65,10 +74,11 @@ def checkRuntime : IO Unit := IO.FS.withTempDir fun dir => do
   expect ((← (disclosure reveal.path).replay) == #[false])
   rejects "Study closed" (reveal.step ())
 
+private def sequentialChecks (dir : System.FilePath) : IO Unit := do
   -- Freeze inputs only in these tests to check exact replies on known paths.
-  let half := PairedComparison.half
-  let full := PairedComparison.one
-  let zero := PairedComparison.zero
+  let half := Fractions.half
+  let full := Fractions.one
+  let zero := Fractions.zero
   let parse := fun s => Lean.Json.parse s >>= Lean.fromJson? (α := Lakatos.Fraction)
   for s in ["[1,0]", "[-1,2]", "[3,2]", "[1,-2]", "0.5"] do
     expect ((parse s).isOk == false)
@@ -88,10 +98,33 @@ def checkRuntime : IO Unit := IO.FS.withTempDir fun dir => do
 
   let pairs := { paired (dir / "paired") with input := fun _ => pure true }
   expect ((← pairs.create) == 1)
-  expect ((← pairs.step ((PairedComparison.most, half), full)) == 19/16)
-  expect ((← pairs.step ((half, PairedComparison.most), half)) == 551/512)
+  expect ((← pairs.step ((Fractions.most, half), full)) == 19/16)
+  expect ((← pairs.step ((half, Fractions.most), half)) == 551/512)
   expect ((← pairs.replay) == #[19/16, 551/512])
 
+private def confidenceChecks (dir : System.FilePath) : IO Unit := do
+  let full := Fractions.one
+  let zero := Fractions.zero
+  -- The new reports use the same host, rational encoding and replay path.
+  let bounds := { forecast (dir / "forecast") with input := fun _ => pure true }
+  expect ((← bounds.create) == (0, 0, 0))
+  let observed ← bounds.step (full, zero)
+  expect (observed == (1, -28/3, 12))
+  expect ((← (forecast bounds.path).replay) == #[observed])
+  let tune := fun s => Lean.Json.parse s >>= Lean.fromJson? (α := Lakatos.Mechanisms.CatoniMean.Tuning)
+  expect ((tune "[-1,1]").isOk == false)
+  expect ((tune "[3,2]").isOk == true)
+  let robust := { catoni (dir / "catoni") with input := fun _ => pure 3 }
+  expect ((← robust.create) == (false, false))
+  let question : Lakatos.Mechanisms.CatoniMean.Question := (⟨1, by decide⟩, 0, 6)
+  for _ in [:2] do expect ((← robust.step question) == (false, false))
+  expect ((← robust.step question) == (true, true))
+  expect ((← (catoni robust.path).replay) == #[(false, false), (false, false), (true, true)])
+
+private def budgetChecks (dir : System.FilePath) : IO Unit := do
+  let full := Fractions.one
+  let half := Fractions.half
+  let zero := Fractions.zero
   let spend := { alpha (dir / "alpha") with input := fun _ => pure full }
   let part : Lakatos.Fraction := ⟨1/40, by norm_num⟩
   expect ((← spend.create) == (1/20, false))
@@ -105,6 +138,7 @@ def checkRuntime : IO Unit := IO.FS.withTempDir fun dir => do
   IO.FS.writeFile spend.path (ledger.replace "[[1,40],true]" "[[1,40],false]")
   rejects "Signal mismatch" spend.replay
 
+private def thresholdChecks (dir : System.FilePath) : IO Unit := do
   -- On these questions the true table mean is 7/10. The first guess is
   -- exactly on the noisy boundary, so only rounds two and four spend budget.
   let study := thresholdout (dir / "thresholdout")
@@ -131,5 +165,14 @@ def checkRuntime : IO Unit := IO.FS.withTempDir fun dir => do
   discard live.create
   let y ← live.step (2, 1/2)
   expect (y.isRight && (← live.replay) == #[y])
+
+/-- Test the outside of the proof boundary, including the on-disk encoding. -/
+def checkRuntime : IO Unit := IO.FS.withTempDir fun dir => do
+  rainChecks dir
+  feedbackChecks dir
+  sequentialChecks dir
+  confidenceChecks dir
+  budgetChecks dir
+  thresholdChecks dir
 
 end LakatosTest

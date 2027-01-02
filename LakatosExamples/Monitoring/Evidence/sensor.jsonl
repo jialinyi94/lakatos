@@ -1,0 +1,5 @@
+["lakatos/1",["monitoring-synthetic/v1/catoni-mean-v1-alpha2/v1",[false,false]]]
+{"action":[[1,1],[[0,1],[6,1]]],"input":[3,1],"round":0,"signal":[false,false]}
+{"action":[[1,1],[[0,1],[6,1]]],"input":[2,1],"round":1,"signal":[false,false]}
+{"action":[[1,1],[[0,1],[6,1]]],"input":[4,1],"round":2,"signal":[true,true]}
+{"action":[[1,1],[[0,1],[6,1]]],"input":[3,1],"round":3,"signal":[true,true]}

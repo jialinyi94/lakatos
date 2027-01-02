@@ -1,3 +1,4 @@
+import LakatosExamples.Fixtures
 import Lakatos
 
 /- A small game, run to check the definitions. The world holds the winners of
@@ -6,9 +7,7 @@ probability or statistical claim is involved. -/
 namespace LakatosTest.ChooseTrial
 open Lakatos ResearchGame MeasureTheory
 
-abbrev World := Bool × Bool
-
-def winner (w : World) (trial : Bool) : Bool := if trial then w.2 else w.1
+open LakatosExamples.Trials
 
 /-- The first signal is constant, so nothing is known at the start. -/
 def game : ResearchGame World Bool Bool
