@@ -199,7 +199,7 @@ The other tail negates the tuning. Each tail gets half the error allowance. Each
 P(E_i)\leq\mathbb E[B_i],\qquad \sum_i B_i(\omega)\leq \alpha.
 \]
 
-The conclusion follows by the union bound and interchange of the sum and nonnegative integral. The proof of `all_analysts` uses this lemma after deriving the local inequalities from Ville's inequality. [Monitoring](../Examples/Monitoring/Validity.lean) uses the two-event specialization with fixed allocations. This supports a 3% forecast band and 2% sensor comparisons on one information timeline. See the [project specification](project.md) for what must accompany a particular result.
+The conclusion follows by the union bound and interchange of the sum and nonnegative integral. The proof of `all_analysts` uses this lemma after deriving the local inequalities from Ville's inequality. [Monitoring](../LakatosExamples/Monitoring/Validity.lean) uses the two-event specialization with fixed allocations. This supports a 3% forecast band and 2% sensor comparisons on one information timeline. See the [project specification](project.md) for what must accompany a particular result.
 
 ## 6. Choosing after seeing feedback
 
@@ -634,10 +634,10 @@ In the sequential examples the host assumes fresh independent uniform bytes. The
 | `LakatosTest.Leakage` | A yes or no answer, the bound next to the exact risk, and processing that looks at the data again |
 | `LakatosTest.RandomizedResponse` | Two adaptive rounds, and two signals that reveal a secret only together |
 | `LakatosTest.Holdout` | A bound that is reached, the cost of going on after a pass, and exploration data that are not independent |
-| `Examples.Rain.Model` | A fixed integer test and the probability of a false pass across five adaptive submissions |
-| `Examples.Environments`, `Examples.SequentialEnvironments`, `Examples.ThresholdoutEnvironment`, `LakatosTest.Runtime` | Eleven local demos and their ledger checks |
-| `Examples.Rain` | Four ways to select a forecast, with results and validity proofs |
-| `Examples.Monitoring` | Independent review of two evidence files under one project bound |
+| `LakatosExamples.Rain.Model` | A fixed integer test and the probability of a false pass across five adaptive submissions |
+| `LakatosExamples.Environments`, `LakatosExamples.SequentialEnvironments`, `LakatosExamples.ThresholdoutEnvironment`, `LakatosTest.Runtime` | Eleven local demos and their ledger checks |
+| `LakatosExamples.Rain` | Four ways to select a forecast, with results and validity proofs |
+| `LakatosExamples.Monitoring` | Independent review of two evidence files under one project bound |
 | `LakatosTest.Confidence`, `LakatosTest.EmpiricalBernstein`, `LakatosTest.CatoniMean` | Coverage, exact values and counterexamples to using observations before they are available |
 | `LakatosTest.MaxInformation` | The additive error, dependence on the law of the data, and rounds bounded without the history |
 | `LakatosTest.Privacy` | Randomized response is private. Showing the table is not, and its means need not carry over |

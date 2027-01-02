@@ -30,10 +30,10 @@ Run these commands from the repository root with [elan](https://github.com/leanp
 
 ~~~sh
 bash check.sh
-lake env lean --run Examples/Monitoring.lean verify Examples/Monitoring/Evidence
+lake env lean --run LakatosExamples/Monitoring.lean verify LakatosExamples/Monitoring/Evidence
 study=$(mktemp -d)
-lake env lean --run Examples/Monitoring.lean create "$study"
-lake env lean --run Examples/Monitoring.lean verify "$study"
+lake env lean --run LakatosExamples/Monitoring.lean create "$study"
+lake env lean --run LakatosExamples/Monitoring.lean verify "$study"
 ~~~
 
 The full check compiles the proofs, audits their axioms and runs the supplied records. The `verify` command opens the two files read-only, recomputes every reply and checks the ordered actions and private inputs against the Lean records. It rejects missing rows and substitutions even when the last signal matches. For independent review, use an existing study directory with the same source revision and run only the verification mode after building.

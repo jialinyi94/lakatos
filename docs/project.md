@@ -5,17 +5,17 @@ A research project lets a second scientist check two different claims.
 - **Validity.** Under the stated assumptions, how often could this research procedure make a false report?
 - **Result.** Given the actual record, which reports did the procedure authorize?
 
-Use [Monitoring](../Examples/Monitoring/README.md) for a study with a combined budget or [Rain](../Examples/Rain/README.md) to compare alternative designs. This specification describes the reviewable contents. File names, discovery strategies and statistical methods are open.
+Use [Monitoring](../LakatosExamples/Monitoring/README.md) for a study with a combined budget or [Rain](../LakatosExamples/Rain/README.md) to compare alternative designs. This specification describes the reviewable contents. File names, discovery strategies and statistical methods are open.
 
 ## What to hand off
 
 | Part | Required information | Example |
 |---|---|---|
-| Question | The goal, target, unit, population, direction, error event and risk limit. Distinguish exploration from formal reporting. | [Study README](../Examples/Monitoring/README.md) |
-| Game | The possible actions, signals, inputs, reporting and stopping rules. Include the timing of decisions and what participating agents can share. Pin the definitions and parameters used. | [Host rules](../Examples/SequentialEnvironments.lean) |
-| Validity | State the sampling and information assumptions. Give a Lean proof for each guarantee and, when requested, a proof covering the entire project. | [One bound for two streams](../Examples/Monitoring/Validity.lean) |
-| Evidence | Identify the input versions, commitments and recorded decisions that the result depends on. Provide a reproduction path for authorized reviewers, including private inputs when needed. | [Synthetic records and replay](../Examples/Monitoring.lean) |
-| Statements and result proofs | State each supported conclusion precisely. Connect each conclusion or formal refutation to its rule and evidence. Keep unresolved hypotheses and missing evidence visible in the README. | [Forecast](../Examples/Monitoring/Forecast.lean) and [sensor](../Examples/Monitoring/Sensor.lean) |
+| Question | The goal, target, unit, population, direction, error event and risk limit. Distinguish exploration from formal reporting. | [Study README](../LakatosExamples/Monitoring/README.md) |
+| Game | The possible actions, signals, inputs, reporting and stopping rules. Include the timing of decisions and what participating agents can share. Pin the definitions and parameters used. | [Host rules](../LakatosExamples/SequentialEnvironments.lean) |
+| Validity | State the sampling and information assumptions. Give a Lean proof for each guarantee and, when requested, a proof covering the entire project. | [One bound for two streams](../LakatosExamples/Monitoring/Validity.lean) |
+| Evidence | Identify the input versions, commitments and recorded decisions that the result depends on. Provide a reproduction path for authorized reviewers, including private inputs when needed. | [Synthetic records and replay](../LakatosExamples/Monitoring.lean) |
+| Statements and result proofs | State each supported conclusion precisely. Connect each conclusion or formal refutation to its rule and evidence. Keep unresolved hypotheses and missing evidence visible in the README. | [Forecast](../LakatosExamples/Monitoring/Forecast.lean) and [sensor](../LakatosExamples/Monitoring/Sensor.lean) |
 | Verification | Give a clean build command, exact dependencies, review commands and expected results. State which facts rely on the host or external evidence. | [Pinned Lean](../lean-toolchain), [dependencies](../lake-manifest.json) and [checks](../check.sh) |
 
 A deterministic fixture can establish a calculation. It cannot establish that the real data satisfy a sampling assumption. A failure to certify a claim leaves it open unless a separate argument justifies its opposite.

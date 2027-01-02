@@ -1,5 +1,5 @@
 import Lakatos.Project
-import Examples.SequentialEnvironments
+import LakatosExamples.SequentialEnvironments
 
 /- One project, two monitoring questions, a single 5% bound. The two
 experiments share a clock and a filtration. They can inform one another.

@@ -1,5 +1,5 @@
 import LakatosRuntime.Thresholdout
-import Examples.Environments
+import LakatosExamples.Environments
 
 namespace LakatosExamples
 open Lakatos.Mechanisms.Thresholdout LakatosRuntime

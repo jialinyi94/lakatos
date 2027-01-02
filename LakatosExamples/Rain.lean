@@ -1,4 +1,4 @@
-import Examples.Rain.Statement
+import LakatosExamples.Rain.Statement
 
 open RainStudy.Demo
 

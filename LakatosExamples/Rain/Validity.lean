@@ -1,6 +1,6 @@
 import Lakatos.Mechanisms.Holdout
 import Lakatos.Mechanisms.RandomizedResponse
-import Examples.Rain.Model
+import LakatosExamples.Rain.Model
 
 /- Two designs for the same rain forecast and the same project risk limit.
 The first gets fresh data after each nomination. The second uses one table

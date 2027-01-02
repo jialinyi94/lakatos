@@ -1,9 +1,9 @@
-import Examples.Encoding
+import LakatosExamples.Encoding
 import Lakatos.Mechanisms.Disclosure
 import Lakatos.Mechanisms.Ladder
-import Examples.Fixtures
+import LakatosExamples.Fixtures
 import LakatosRuntime
-import Examples.Rain.Model
+import LakatosExamples.Rain.Model
 
 /- These environments use the same local host. The identifiers name fixed
 synthetic data and rules defined in this module and its imports. -/

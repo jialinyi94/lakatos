@@ -1,4 +1,4 @@
-import Examples.Fixtures
+import LakatosExamples.Fixtures
 import Lakatos
 
 /- A small game, run to check the definitions. The world holds the winners of

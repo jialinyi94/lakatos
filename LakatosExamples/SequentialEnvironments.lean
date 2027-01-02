@@ -1,12 +1,12 @@
 import Lakatos.Mechanisms.ForecastComparison
 import Lakatos.Mechanisms.CatoniMean
 import Lakatos.Mechanisms.PairedComparison
-import Examples.Encoding
+import LakatosExamples.Encoding
 import LakatosRuntime
 import Mathlib.Data.Rat.Floor
 import Lakatos.Mechanisms.BernoulliTesting
 import Lakatos.Mechanisms.SequentialMean
-import Examples.Fixtures
+import LakatosExamples.Fixtures
 import Lakatos.Mechanisms.AlphaSpending
 
 /- Exact rational examples for the same host as the holdout. The byte source

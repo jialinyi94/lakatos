@@ -1,5 +1,5 @@
-import Examples.ThresholdoutEnvironment
-import Examples.SequentialEnvironments
+import LakatosExamples.ThresholdoutEnvironment
+import LakatosExamples.SequentialEnvironments
 
 /- Commands for the trusted host. An analyst can drive an existing game
 over stdin with one JSON action per line, receiving only the replies. -/

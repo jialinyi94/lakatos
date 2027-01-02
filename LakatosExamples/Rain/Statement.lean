@@ -1,4 +1,4 @@
-import Examples.Rain.Record
+import LakatosExamples.Rain.Record
 
 namespace RainStudy.Demo
 

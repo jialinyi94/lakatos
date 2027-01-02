@@ -9,7 +9,7 @@ Choose your own research strategy. Reuse, combine, or invent methods. The constr
 - **Validity.** Prove the requested guarantee under explicit assumptions. A project-wide limit covers the combined reporting opportunities of all agents and branches. The proof must cover the choices the study allows.
 - **Evidence.** Connect the reported result to the observations and the rule actually used. Give a reviewer a way to check the proof and reproduce the result while preserving access restrictions. Identify which facts require verification outside Lean.
 
-[Project handoff and review](docs/project.md) · [A worked project with two claims and one budget](Examples/Monitoring/README.md)
+[Project handoff and review](docs/project.md) · [A worked project with two claims and one budget](LakatosExamples/Monitoring/README.md)
 
 ## Worked decisions
 

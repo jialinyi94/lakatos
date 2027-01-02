@@ -1,4 +1,4 @@
-import Examples.SequentialEnvironments
+import LakatosExamples.SequentialEnvironments
 
 /- A sensor reports signed errors. The experiment asks whether their common
 conditional mean is above zero and below six, with error probability at most 2%. -/

@@ -1,6 +1,6 @@
-import Examples.Monitoring.Forecast
-import Examples.Monitoring.Sensor
-import Examples.Monitoring.Validity
+import LakatosExamples.Monitoring.Forecast
+import LakatosExamples.Monitoring.Sensor
+import LakatosExamples.Monitoring.Validity
 
 /- Trusted local reproduction of both synthetic records. Each mode can run in
 a separate process. The review never draws an input or opens a file for writing. -/

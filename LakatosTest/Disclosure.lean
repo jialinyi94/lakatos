@@ -1,4 +1,4 @@
-import Examples.Fixtures
+import LakatosExamples.Fixtures
 import Lakatos.Selection.Disclosure
 
 /- The best feedback on 32 equally likely worlds. The task is to tell whether the world

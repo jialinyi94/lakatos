@@ -51,7 +51,7 @@ flowchart LR
 
 ## Run a game
 
-Can a rain forecast beat a baseline that always predicts dry? In the [worked example](Examples/Rain/Model.lean), an agent can try up to five forecast thresholds on the same hidden table of 1,100 observations. It sees only pass or fail and stops at the first pass.
+Can a rain forecast beat a baseline that always predicts dry? In the [worked example](LakatosExamples/Rain/Model.lean), an agent can try up to five forecast thresholds on the same hidden table of 1,100 observations. It sees only pass or fail and stops at the first pass.
 
 A model must make at least 108 more correct predictions than the baseline. Under the sampling assumptions, a fixed model that is no better than the baseline has at most a 1% chance of passing. Even if the agent changes its next proposal after every reply, the chance of **ever passing a model that is no better** is at most 5%.
 
@@ -67,8 +67,8 @@ lake env lean --run Demo.lean rain "$study/rain" replay
 
 Replay prints `[false,false,false,true]`. Threshold 3 improved the count by 107. Threshold 4 improved it by 108. The agent got a single bit each time.
 
-- [`Rain.result`](Examples/Environments.lean) checks those replies on the synthetic table.
-- [`Rain.project_valid`](Examples/Rain/Model.lean) proves the 5% bound for every analyst under independent sampling from one population and exploration independent of the hidden table.
+- [`Rain.result`](LakatosExamples/Environments.lean) checks those replies on the synthetic table.
+- [`Rain.project_valid`](LakatosExamples/Rain/Model.lean) proves the 5% bound for every analyst under independent sampling from one population and exploration independent of the hidden table.
 
 The 5% limit applies to the procedure across repeated studies. The probability that this particular forecast is better remains a separate question.
 
@@ -78,12 +78,12 @@ The 5% limit applies to the procedure across repeated studies. The probability t
 
 Suppose one agent revises a rain forecast while another watches a sensor for bias. They share results and can stop whenever they like. You want **one 5% limit** on the chance that either team ever makes a false report.
 
-In [Monitoring](Examples/Monitoring/README.md), a Lean proof assigns 3% to the forecast interval and 2% to the sensor comparisons. Both guarantees must hold given the information the team shares. On the supplied synthetic records, the forecast interval lies entirely above zero at observation 40. The sensor reports a mean between 0 and 6 at reading 3.
+In [Monitoring](LakatosExamples/Monitoring/README.md), a Lean proof assigns 3% to the forecast interval and 2% to the sensor comparisons. Both guarantees must hold given the information the team shares. On the supplied synthetic records, the forecast interval lies entirely above zero at observation 40. The sensor reports a mean between 0 and 6 at reading 3.
 
-After the build, verify the [two ledgers](Examples/Monitoring/Evidence) against the inputs used in the proofs.
+After the build, verify the [two ledgers](LakatosExamples/Monitoring/Evidence) against the inputs used in the proofs.
 
 ~~~sh
-lake env lean --run Examples/Monitoring.lean verify Examples/Monitoring/Evidence
+lake env lean --run LakatosExamples/Monitoring.lean verify LakatosExamples/Monitoring/Evidence
 ~~~
 
 [See the project handoff](docs/project.md) for what another scientist needs to reproduce a result and judge its assumptions.
@@ -94,7 +94,7 @@ lake env lean --run Examples/Monitoring.lean verify Examples/Monitoring/Evidence
 
 Give the [local runtime](LakatosRuntime.lean) an executable rule and a source of inputs. It uses the same rule for live replies and replay.
 
-[Compare four designs for one research goal](Examples/Rain/README.md). The choice depends on what evidence the agent can obtain.
+[Compare four designs for one research goal](LakatosExamples/Rain/README.md). The choice depends on what evidence the agent can obtain.
 
 ### When fresh data will arrive
 

@@ -1,6 +1,6 @@
-import Examples.ThresholdoutEnvironment
-import Examples.Environments
-import Examples.SequentialEnvironments
+import LakatosExamples.ThresholdoutEnvironment
+import LakatosExamples.Environments
+import LakatosExamples.SequentialEnvironments
 import LakatosTest.Fractions
 
 namespace LakatosTest

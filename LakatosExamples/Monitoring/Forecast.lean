@@ -1,4 +1,4 @@
-import Examples.SequentialEnvironments
+import LakatosExamples.SequentialEnvironments
 
 /- One self-contained statement about a supplied sequence of forecasts.
 This synthetic trace is for verification, not evidence about real weather. -/

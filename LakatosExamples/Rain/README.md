@@ -19,7 +19,7 @@ Each panel is assumed to contain 1,100 independent draws from one population. A 
 
 ## Reproduce the results
 
-From the repository root, run `bash check.sh` and then `lake env lean -DwarningAsError=true Examples/Rain.lean`. The latter displays the four records checked by the kernel.
+From the repository root, run `bash check.sh` and then `lake env lean -DwarningAsError=true LakatosExamples/Rain.lean`. The latter displays the four records checked by the kernel.
 
 - In order, the leaderboard losses in hundredths are 30, 26, 22, 20 and 20.
 - Threshold 3 fails on its forward panel. Threshold 4 passes on the next one.

@@ -1,5 +1,5 @@
-import Examples.Rain.Validity
-import Examples.Environments
+import LakatosExamples.Rain.Validity
+import LakatosExamples.Environments
 
 namespace RainStudy
 open Lakatos LakatosExamples.Rain

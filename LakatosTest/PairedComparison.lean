@@ -1,5 +1,5 @@
 import LakatosTest.Fractions
-import Examples.Fixtures
+import LakatosExamples.Fixtures
 import Lakatos.Mechanisms.PairedComparison
 import LakatosTest.Fresh
 

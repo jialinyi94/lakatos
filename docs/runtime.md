@@ -12,7 +12,7 @@ Install [elan](https://github.com/leanprover/elan), the Lean version manager. Fr
 bash check.sh
 ~~~
 
-The first run downloads the Lean version named in `lean-toolchain`, [Mathlib](https://github.com/leanprover-community/mathlib4) and the compiled Mathlib files that Lakatos needs. Expect about 3.5 GB in `.lake`, plus the Lean toolchain and a download cache. The script builds the library and the tests, runs all eleven games on the local host and verifies the two [Monitoring ledgers](../Examples/Monitoring/Evidence), and ends with `All checks passed.` It fails if a proof is unfinished, or if a theorem on the acceptance list is missing or uses an axiom other than Lean's three standard ones.
+The first run downloads the Lean version named in `lean-toolchain`, [Mathlib](https://github.com/leanprover-community/mathlib4) and the compiled Mathlib files that Lakatos needs. Expect about 3.5 GB in `.lake`, plus the Lean toolchain and a download cache. The script builds the library and the tests, runs all eleven games on the local host and verifies the two [Monitoring ledgers](../LakatosExamples/Monitoring/Evidence), and ends with `All checks passed.` It fails if a proof is unfinished, or if a theorem on the acceptance list is missing or uses an axiom other than Lean's three standard ones.
 
 To run `lake build` directly, first run `lake exe cache get`. Otherwise Lake compiles Mathlib from source, which can take hours.
 
@@ -22,7 +22,7 @@ Follow the [rain commands](../README.md#run-a-game) to create a private ledger, 
 
 For repeated runs, build the optional native executable with `lake build lakatos-demo`. Use `.lake/build/bin/lakatos-demo` in place of `lake env lean --run Demo.lean`. The first native build also compiles the imported Mathlib modules.
 
-In the rain game the initial signal is `null`. Each number proposes a forecast threshold. The host replies `false`, `false`, `false`, then `true`, and the first pass closes the study. Replay checks each recorded answer and prints `[false,false,false,true]`. The [test](../Examples/Rain/Model.lean) requires at least 108 more correct predictions than an always-dry baseline on 1,100 cases. Thresholds 3 and 4 improve by 107 and 108 respectively. The Lean kernel checks all four replies in [`Rain.result`](../Examples/Environments.lean). The 5% bound in `project_valid` assumes independent draws from one distribution and independent exploration.
+In the rain game the initial signal is `null`. Each number proposes a forecast threshold. The host replies `false`, `false`, `false`, then `true`, and the first pass closes the study. Replay checks each recorded answer and prints `[false,false,false,true]`. The [test](../LakatosExamples/Rain/Model.lean) requires at least 108 more correct predictions than an always-dry baseline on 1,100 cases. Thresholds 3 and 4 improve by 107 and 108 respectively. The Lean kernel checks all four replies in [`Rain.result`](../LakatosExamples/Environments.lean). The 5% bound in `project_valid` assumes independent draws from one distribution and independent exploration.
 
 ## Randomized response
 
@@ -82,10 +82,10 @@ printf '[[1,1],[[0,1],[6,1]]]\n' | lake env lean --run Demo.lean catoni "$study/
 lake env lean --run Demo.lean catoni "$study/sensor" replay
 ~~~
 
-These demos draw fresh inputs. To review a fixed project, use the [Monitoring example](../Examples/Monitoring/README.md). Its proof accounts for the shared information and combines both bounds. The command below checks all 44 recorded rounds against the evidence used by the result proofs.
+These demos draw fresh inputs. To review a fixed project, use the [Monitoring example](../LakatosExamples/Monitoring/README.md). Its proof accounts for the shared information and combines both bounds. The command below checks all 44 recorded rounds against the evidence used by the result proofs.
 
 ~~~sh
-lake env lean --run Examples/Monitoring.lean verify Examples/Monitoring/Evidence
+lake env lean --run LakatosExamples/Monitoring.lean verify LakatosExamples/Monitoring/Evidence
 ~~~
 
 ## Try Thresholdout
