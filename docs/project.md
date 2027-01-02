@@ -18,7 +18,7 @@ Use [Monitoring](../LakatosExamples/Monitoring/README.md) for a study with a com
 | Statements and result proofs | State each supported conclusion precisely. Connect each conclusion or formal refutation to its rule and evidence. Keep unresolved hypotheses and missing evidence visible in the README. | [Forecast](../LakatosExamples/Monitoring/Forecast.lean) and [sensor](../LakatosExamples/Monitoring/Sensor.lean) |
 | Verification | Give a clean build command, exact dependencies, review commands and expected results. State which facts rely on the host or external evidence. | [Pinned Lean](../lean-toolchain), [dependencies](../lake-manifest.json) and [checks](../check.sh) |
 
-A deterministic fixture can establish a calculation. It cannot establish that the real data satisfy a sampling assumption. When a game reports `certified = false`, the claim stays open unless a separate argument establishes its opposite.
+A deterministic fixture can establish a calculation. It cannot establish that the real data satisfy a sampling assumption. When a game does not certify a claim, the claim stays open unless a separate argument establishes its opposite.
 
 ## Evidence boundary
 
