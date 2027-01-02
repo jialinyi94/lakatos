@@ -4,11 +4,12 @@ Choose your own research strategy. Reuse, combine, or invent methods. The constr
 
 ## What must survive review
 
-- **Claim.** State the user's objective and the precise claim. Explain any gap between them, what would count as an error and what remains open. Lack of support for a claim does not establish its opposite.
+- **Inputs.** Declare [which inputs you take as given](docs/project.md#evidence-boundary) and what each represents. Provide those records to authorized reviewers.
+- **Claim.** State the user's objective. For each claim, identify its precise target, how it relates to the inputs and what would count as an error. Explain which parts of the objective remain open. Lack of support for a claim does not establish its opposite.
 - **Game.** Account for what could influence a report, including feedback, shared information, selection and stopping. A single observed history leaves other possible paths unspecified.
 - **Access.** Use the Lakatos runtime for protected observations and feedback. Record each interaction as it happens. Disclose any access outside the protocol. Label reconstructed histories as retrospective.
-- **Validity.** Use the project error budget set by the stakeholder. Under explicit assumptions, prove the bound across all permitted choices, agents, branches and retries.
-- **Evidence.** Declare the [evidence boundary](docs/project.md#evidence-boundary). Provide authorized reviewers with the inputs and transformations. Supply Lean proofs for every step from that boundary that affects the claim's validity. Identify facts that require external verification.
+- **Validity.** Under explicit assumptions, prove in Lean that the probability of falsely certifying any of the stated claims stays within the stakeholder's project error budget. Cover all permitted choices, agents, branches and retries.
+- **Evidence.** Prove in Lean which reports the rule authorizes given the declared inputs and recorded actions. Identify facts that require external verification.
 
 [Project handoff and review](docs/project.md) · [A worked project with two claims and one budget](LakatosExamples/Monitoring/README.md)
 
