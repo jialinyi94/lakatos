@@ -25,29 +25,35 @@ To tell the two studies apart, you need to know what the researcher **could have
 
 ## How Lakatos works
 
-A **research game** describes what an agent can do and what it gets to see after every possible sequence of actions. The **mechanism** is the rule that produces that feedback. The **analyst** is the agent deciding what to try next.
+You set the research question and the maximum chance of a false report across the study. The AI scientist uses the [agent guide](AGENTS.md) and the [Lean library](docs/design.md) to design a **research game**. The game specifies what the agent can do and what it can learn after each action.
 
 ~~~mermaid
-flowchart LR
-    A["AI scientist"] -->|Action| M["Feedback rule"]
-    D["Private inputs"] --> M
-    M -->|Signal| A
-    M -->|Record| L["Private ledger"]
+flowchart TD
+    accTitle: How an AI scientist uses Lakatos
+    accDescr: The researcher sets a question and an error budget. The AI designs a game and learns from permitted feedback. An independent reviewer checks the claims, proofs and recorded evidence.
+    U["Your question<br/>and error budget"] --> A["AI scientist"]
+    S["AGENTS.md"] -.-> A
+    A -->|Designs| G["Research game"]
+    M["Lakatos library<br/>Lean theorems"] -.-> G
+    G -->|Feedback rule| R["Lakatos runtime"]
+    D["Private data<br/>and observations"] --> R
+    A -->|Action| R
+    R -->|Feedback| A
+    R --> L["Private ledger"]
+    A -->|Claims| P["Research project"]
+    M -->|Proofs| P
+    L -->|Evidence| P
+    P --> V["Independent review"]
 ~~~
 
-The agent can change its mind after every reply. The history of visible signals determines what the agent knows. The way that information grows over time is called a *filtration*. The runtime keeps a private ledger of actions, inputs and replies. The host controls who can read it.
+The agent is the **analyst**. It can revise its next action after every reply. The **mechanism** determines which feedback it receives. The information available to the agent grows over time, forming a *filtration*.
 
-Two different checks make a result useful to another scientist.
+The [runtime](docs/runtime.md) appends actions, private inputs and replies to a ledger file. The host controls who can read the ledger and must [protect it from later changes](docs/design.md#local-execution). An independent reviewer can check the [research project](docs/project.md) in two ways.
 
-~~~mermaid
-flowchart LR
-    G["Game and assumptions"] --> V["Lean checks the risk bound"]
-    L["Rule and recorded inputs"] --> R["Replay checks the replies"]
-    V --> C["Review the claim"]
-    R --> C
-~~~
+- **Validity.** Lean checks the proof that the reporting rules respect the error budget across all allowed paths, under the stated assumptions.
+- **Replay.** With access to the private ledger, the reviewer can use the runtime to recompute each reply. They can also compare the recorded actions and inputs with those used in a result proof.
 
-**Validity** covers the possible paths through the experiment. **Replay** checks the path that was recorded. The reviewer still checks where the data came from, whether the record is complete, and what the agent could see.
+The reviewer still needs to establish where the data came from, whether the record is complete and what the agent could actually see.
 
 ## Run a game
 
