@@ -48,7 +48,7 @@ flowchart TD
 
 The agent is the **analyst**. It can revise its next action after every reply. The **mechanism** determines which feedback it receives. The information available to the agent grows over time, forming a *filtration*.
 
-The [runtime](docs/runtime.md) records actions, private inputs and replies in an append-only ledger. The host controls who can read the ledger. An independent reviewer can check the [research project](docs/project.md) in two ways.
+The [runtime](docs/runtime.md) appends actions, private inputs and replies to a ledger file. The host controls who can read the ledger and must [protect it from later changes](docs/design.md#local-execution). An independent reviewer can check the [research project](docs/project.md) in two ways.
 
 - **Validity.** Lean checks the proof that the reporting rules respect the error budget across all allowed paths, under the stated assumptions.
 - **Replay.** With access to the private ledger, the reviewer can use the runtime to recompute each reply. They can also compare the recorded actions and inputs with those used in a result proof.
