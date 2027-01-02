@@ -4,10 +4,11 @@ Choose your own research strategy. Reuse, combine, or invent methods. The constr
 
 ## What must survive review
 
-- **Claim.** Preserve the user's question. State exactly what you established, what would count as an error, and what remains open. Lack of support for a claim does not establish its opposite.
+- **Claim.** State the user's objective and the precise claim. Explain any gap between them, what would count as an error and what remains open. Lack of support for a claim does not establish its opposite.
 - **Game.** Account for what could influence a report, including feedback, shared information, selection and stopping. A single observed history leaves other possible paths unspecified.
-- **Validity.** Prove the requested guarantee under explicit assumptions. A project-wide limit covers the combined reporting opportunities of all agents and branches. The proof must cover the choices the study allows.
-- **Evidence.** Connect the reported result to the observations and the rule actually used. Give a reviewer a way to check the proof and reproduce the result while preserving access restrictions. Identify which facts require verification outside Lean.
+- **Access.** Use the Lakatos runtime for protected observations and feedback. Record each interaction as it happens. Disclose any access outside the protocol. Label reconstructed histories as retrospective.
+- **Validity.** Use the project error budget set by the stakeholder. Under explicit assumptions, prove the bound across all permitted choices, agents, branches and retries.
+- **Evidence.** Declare the [evidence boundary](docs/project.md#evidence-boundary). Provide authorized reviewers with the inputs and transformations. Supply Lean proofs for every step from that boundary that affects the claim's validity. Identify facts that require external verification.
 
 [Project handoff and review](docs/project.md) · [A worked project with two claims and one budget](LakatosExamples/Monitoring/README.md)
 

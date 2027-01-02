@@ -55,6 +55,22 @@ The [runtime](docs/runtime.md) appends actions, private inputs and replies to a 
 
 The reviewer still needs to establish where the data came from, whether the record is complete and what the agent could actually see.
 
+## Who is responsible for what?
+
+The stakeholder sets one error budget for the project. The AI scientist chooses how to use it. For example, a 5% limit on **any false certification** applies across all agents and attempts together.
+
+| Decision or task | Stakeholder | AI scientist | Experiment host | Lakatos + Lean |
+|---|---|---|---|---|
+| Research question | Set the goal | State the claim and explain any gap | | |
+| Error budget | Set the risk limit | Allocate it across claims | Enforce the agreed limits | Check the joint bound |
+| Data | Authorize access | Find sources and declare the [evidence boundary](docs/project.md#evidence-boundary) | Protect inputs and record access | |
+| Statistical method | | Choose or invent a method and prove its validity | | Check the proof under the stated assumptions |
+| Interaction | | Design the game and adapt to feedback | Run the rule and release permitted signals | Check formal information constraints |
+| Evidence | | Supply inputs, transformations and proofs | Preserve the ordered record for replay | Check the derivation from inputs to results |
+| Decision | Decide whether to act | Interpret the findings and limitations | | |
+
+The [agent guide](AGENTS.md) tells an AI how to handle protected evidence. The local runtime executes the rule and records interactions. The host must prevent unauthorized data access, hidden retries and reuse of the same budget by different agents.
+
 ## Run a game
 
 Can a rain forecast beat a baseline that always predicts dry? In the [worked example](LakatosExamples/Rain/Model.lean), an agent can try up to five forecast thresholds on the same hidden table of 1,100 observations. It sees only pass or fail and stops at the first pass.

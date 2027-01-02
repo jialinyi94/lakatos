@@ -13,16 +13,22 @@ Use [Monitoring](../LakatosExamples/Monitoring/README.md) for a study with a com
 |---|---|---|
 | Question | The goal, target, unit, population, direction, error event and risk limit. Distinguish exploration from formal reporting. | [Study README](../LakatosExamples/Monitoring/README.md) |
 | Game | The possible actions, signals, inputs, reporting and stopping rules. Include the timing of decisions and what participating agents can share. Pin the definitions and parameters used. | [Host rules](../LakatosExamples/SequentialEnvironments.lean) |
-| Validity | State the sampling and information assumptions. Give a Lean proof for each guarantee and, when requested, a proof covering the entire project. | [One bound for two streams](../LakatosExamples/Monitoring/Validity.lean) |
+| Validity | State the sampling and information assumptions. Prove each guarantee in Lean and show how the reporting rules jointly respect the project budget. | [One bound for two streams](../LakatosExamples/Monitoring/Validity.lean) |
 | Evidence | Identify the input versions, commitments and recorded decisions that the result depends on. Provide a reproduction path for authorized reviewers, including private inputs when needed. | [Synthetic records and replay](../LakatosExamples/Monitoring.lean) |
 | Statements and result proofs | State each supported conclusion precisely. Connect each conclusion or formal refutation to its rule and evidence. Keep unresolved hypotheses and missing evidence visible in the README. | [Forecast](../LakatosExamples/Monitoring/Forecast.lean) and [sensor](../LakatosExamples/Monitoring/Sensor.lean) |
 | Verification | Give a clean build command, exact dependencies, review commands and expected results. State which facts rely on the host or external evidence. | [Pinned Lean](../lean-toolchain), [dependencies](../lake-manifest.json) and [checks](../check.sh) |
 
-A deterministic fixture can establish a calculation. It cannot establish that the real data satisfy a sampling assumption. A failure to certify a claim leaves it open unless a separate argument justifies its opposite.
+A deterministic fixture can establish a calculation. It cannot establish that the real data satisfy a sampling assumption. When a game reports `certified = false`, the claim stays open unless a separate argument establishes its opposite.
+
+## Evidence boundary
+
+Name the inputs the study takes as given. Provide those records to authorized reviewers and specify how they become the observations used by the game. For a claim about the original inputs, prove in Lean both that the transformation produced the recorded observations and that the statistical guarantee transfers to the original target. State any assumptions about the world separately. Checking a finite record cannot establish a bound on all possible future observations.
+
+For example, a sensor clips readings above 100. A recorded value of 100 could come from a reading of 100 or 130. Replay of the clipped record cannot distinguish them. A claim about the mean of the clipped readings can start there. A claim about the original mean needs a justified link to it. If a necessary premise fails, disclose the failure and withhold that certification.
 
 ## One budget for the project
 
-For a project limit on **any false certification**, define the event of at least one such report, including both directions if both can be published. Include all branches, restarts and agents in scope. Use a single probability model for the combined study. Every component guarantee must hold in that model, with the information actually available.
+Fix the project risk limit before using protected feedback. For a limit on **any false certification**, define the event of at least one such report, including both directions if both can be published. Include all branches, restarts and agents in scope. Use a single probability model for the combined study. Every component guarantee must hold in that model, with the information actually available.
 
 Choose a proof suited to the design.
 
